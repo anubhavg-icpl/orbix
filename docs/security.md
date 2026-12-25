@@ -96,9 +96,7 @@ The release service is the one `ORBIX_RELEASES_URL` names; none is built in, and
 This trusts the release service and HTTPS; a checksum is not an independently signed release manifest.
 The manifest is not verified with a separate signing key.
 
-Windows release signing is conditional in the release workflow.
-When the signing profile is configured, the workflow signs and verifies the executable with Azure Artifact Signing.
-If the profile is unset, it publishes unsigned builds. Windows may block those builds.
+Windows builds are not signed, and Windows may block them.
 Do not assume every downloaded build is signed.
 
 `oc update --from /path/to/orbix-core` installs a local build instead of downloading one.
