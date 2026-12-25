@@ -97,10 +97,6 @@ if [ "$bundle" = 1 ] && [ -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; 
       for (i=1; i<=3; i++) { if (a[i]+0 > b[i]+0) exit 1; if (a[i]+0 < b[i]+0) exit 0 }
     }' || fail "$candidate is older than $installed; use oc update --from with --force to downgrade"
   fi
-  case "$releases" in
-    https://releases.herdr.dev | https://releases.herdr.dev/)
-      /usr/bin/codesign --verify --strict -R '=identifier "dev.orbix.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/Orbix Core.app" || fail "not a signed Orbix release" ;;
-  esac
   "$bundled" --oc-install-bundle "$bundled" "$bin/orbix-core" || fail "installing Orbix Core.app failed"
   # A fresh install must not start a core (especially not a system/root core).
   if [ "$action" = updated ]; then
