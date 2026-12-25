@@ -30,7 +30,7 @@ describe("official publishing workflow boundaries", () => {
   test("each publishing job rechecks both actors before using credentials", () => {
     for (const [workflow, names] of [
       [preview, ["preflight", "publish"]],
-      [release, ["validate-release-source", "release", "update-nix-package", "close-released-issues", "update-latest-json"]],
+      [release, ["validate-release-source", "release", "close-released-issues", "update-latest-json"]],
     ] as const) {
       for (const name of names) {
         const job = workflow.jobs[name];
