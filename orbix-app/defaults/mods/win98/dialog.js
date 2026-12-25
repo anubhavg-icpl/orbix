@@ -575,8 +575,8 @@ export default class Dialog {
             );
         }),
       );
-    const desktop = shared("win98.desktop") ?? "#008080";
-    const colors = [["(None)", "#008080"], ["Black", "#000000"], ["Navy", "#000080"], ["Plum", "#5c3566"], ["Forest", "#004000"], ["Clouds", "clouds"]];
+    const desktop = shared("win98.desktop") ?? "#3b070e";
+    const colors = [["(Bloodhound)", "#3b070e"], ["Obsidian", "#100407"], ["Crimson", "#7a0210"], ["Arterial", "#b1060f"], ["Charcoal", "#1f080c"], ["Clouds", "clouds"]];
     const scaleNow = scale();
     const page = [
       v_flex()
@@ -597,7 +597,7 @@ export default class Dialog {
                     .top(u(16))
                     .w(u(152))
                     .h(u(112))
-                    .bg(desktop === "clouds" ? "#6fa8dc" : desktop)
+                    .bg(desktop === "clouds" ? "#a3051e" : desktop)
                     .when(desktop === "clouds", (el) => el.child(image(`${ASSETS}/img/clouds.png`).size_full())),
                 ),
             ),
@@ -797,7 +797,7 @@ export default class Dialog {
           .flex()
           .items_center()
           .px(u(16))
-          .child(gradient("#ffffff", "#6aa6e8"))
+          .child(gradient("#ffffff", "#d90429"))
           .child(
             h_flex()
               .relative()
@@ -806,7 +806,7 @@ export default class Dialog {
               .child(icon(u, "start", 32))
               .child(div().text_size(u(22)).line_height(`${u(26)}px`).text_color(C.navy).child("Welcome to"))
               .child(div().text_size(u(22)).line_height(`${u(26)}px`).font_weight(700).text_color(C.text).child("Orbix"))
-              .child(div().text_size(u(22)).line_height(`${u(26)}px`).text_color("#d07000").child("98")),
+              .child(div().text_size(u(22)).line_height(`${u(26)}px`).text_color("#ff1a2d").child("98")),
           ),
       )
       .child(
@@ -818,7 +818,7 @@ export default class Dialog {
               .w(u(190))
               .p(u(8))
               .gap(u(2))
-              .bg("#000080")
+              .bg("#59020b")
               .child(div().pb(u(4)).text_color("#ffff80").font_weight(700).child("CONTENTS"))
               .children(
                 items.map((x, i) =>
@@ -942,7 +942,7 @@ function clockFace(u, d) {
     const r = (i * 30 * Math.PI) / 180;
     const x = size / 2 + Math.sin(r) * 40 - 2;
     const y = size / 2 - Math.cos(r) * 40 - 2;
-    ticks.push(div().absolute().left(u(Math.round(x))).top(u(Math.round(y))).w(u(4)).h(u(4)).bg(i % 3 === 0 ? C.navy : "#008080"));
+    ticks.push(div().absolute().left(u(Math.round(x))).top(u(Math.round(y))).w(u(4)).h(u(4)).bg(i % 3 === 0 ? C.navy : "#8b0000"));
   }
   const h = d.getHours() % 12;
   const m = d.getMinutes();

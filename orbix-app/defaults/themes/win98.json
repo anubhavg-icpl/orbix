@@ -1,7 +1,7 @@
 {
   "background": "#ffffff",
   "foreground": "#c0c0c0",
-  "selection": "#000080",
+  "selection": "#7a0210",
   "cursor": "#c0c0c0",
   "ansi": [
     "#555555", "#aa0000", "#00aa00", "#aa5500", "#0000bb", "#aa00aa", "#00aaaa", "#aaaaaa",
@@ -18,12 +18,12 @@
     "input": "#ffffff",
     "muted": "#404040",
     "dim": "#808080",
-    "accent": "#000080",
+    "accent": "#7a0210",
     "accent_foreground": "#ffffff",
     "ring": "#000000",
     "working": "#808000",
     "blocked": "#ff0000",
-    "done": "#0000ff",
+    "done": "#b1060f",
     "idle": "#808080",
     "unknown": "#808080"
   }
