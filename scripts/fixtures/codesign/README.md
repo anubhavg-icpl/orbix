@@ -1,5 +1,5 @@
-Captured on macOS with `/usr/bin/codesign -dvv Orbix.app` from the published 0.1.8 macos-aarch64 tarball (SHA-256 `adc225fe8b6826737357ba7065d72e6ab7bb583e568a57d0e9bf48506f2db0a2`). All output was on stderr; stdout was empty.
+`/usr/bin/codesign -dvv Orbix.app` output for the three signatures the updater and the installer tell apart (`release_signature` in `src/update.rs`, `distribution/install.sh`). All output was on stderr; stdout was empty. The signing identity and team are examples, not a real certificate.
 
-- `developer-id.txt`: original release, exit 0.
+- `developer-id.txt`: a Developer ID-signed bundle, exit 0.
 - `adhoc.txt`: after `codesign --force --sign - Orbix.app`, exit 0.
 - `unsigned.txt`: after `codesign --remove-signature Orbix.app`, exit 1.
