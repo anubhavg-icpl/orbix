@@ -5,13 +5,13 @@ usage() {
   cat <<'USAGE'
 usage: scripts/seed_navigator_demo.sh [--allow-main]
 
-Seeds a running herdr server with navigator demo workspaces, tabs, panes,
+Seeds a running orbix server with navigator demo workspaces, tabs, panes,
 and fake agent states for recording the session navigator.
 
 Environment:
   ORBIX_NAV_SOCKET_PATH  API socket to target. Defaults to $HOME/.config/orbix-dev/orbix.sock.
   ORBIX_NAV_CWD          Workspace cwd for created panes. Defaults to the repo root.
-  ORBIX_NAV_BIN          Herdr binary to call. Defaults to cargo run from the repo.
+  ORBIX_NAV_BIN          Orbix binary to call. Defaults to cargo run from the repo.
 USAGE
 }
 
@@ -43,13 +43,13 @@ main_socket="$config_home/orbix/orbix.sock"
 export ORBIX_SOCKET_PATH="${ORBIX_NAV_SOCKET_PATH:-$dev_socket}"
 
 if [[ "$allow_main" != 1 && "$ORBIX_SOCKET_PATH" == "$main_socket" ]]; then
-  echo "refusing to seed main herdr session: $ORBIX_SOCKET_PATH" >&2
+  echo "refusing to seed main orbix session: $ORBIX_SOCKET_PATH" >&2
   echo "use ORBIX_NAV_SOCKET_PATH for a dev socket, or pass --allow-main intentionally" >&2
   exit 1
 fi
 
 if [[ ! -S "$ORBIX_SOCKET_PATH" ]]; then
-  echo "herdr socket not found: $ORBIX_SOCKET_PATH" >&2
+  echo "orbix socket not found: $ORBIX_SOCKET_PATH" >&2
   echo "start a dev server first, or set ORBIX_NAV_SOCKET_PATH" >&2
   exit 1
 fi

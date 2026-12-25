@@ -25,7 +25,7 @@ class WindowsConptyPackageTests(unittest.TestCase):
                 {
                     "reason": "compiler-artifact",
                     "manifest_path": str(package.PROJECT_ROOT / "Cargo.toml"),
-                    "target": {"name": "herdr", "kind": ["bin"]},
+                    "target": {"name": "orbix", "kind": ["bin"]},
                     "executable": str(executable),
                 }
             )
@@ -163,10 +163,10 @@ class WindowsConptyPackageTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            herdr = root / "input-orbix.exe"
-            herdr.write_bytes(self._pe_with_imports(0x8664, ["KERNEL32.dll"]))
+            orbix = root / "input-orbix.exe"
+            orbix.write_bytes(self._pe_with_imports(0x8664, ["KERNEL32.dll"]))
             stage = root / "stage"
-            package.stage_bundle(metadata_path, "x86_64", nupkg, herdr, stage)
+            package.stage_bundle(metadata_path, "x86_64", nupkg, orbix, stage)
             package.validate_stage(metadata_path, "x86_64", stage)
 
             (stage / "orbix.exe").write_bytes(
@@ -178,7 +178,7 @@ class WindowsConptyPackageTests(unittest.TestCase):
                 self._pe_with_imports(0x8664, ["KERNEL32.dll"])
             )
 
-            output = root / "herdr.zip"
+            output = root / "orbix.zip"
             package.archive_bundle(metadata_path, "x86_64", stage, output)
             with zipfile.ZipFile(output) as archive:
                 self.assertEqual(
@@ -191,11 +191,11 @@ class WindowsConptyPackageTests(unittest.TestCase):
             local = root / "local" / "release"
             local.mkdir(parents=True)
             local_exe = local / "orbix.exe"
-            local_exe.write_bytes(herdr.read_bytes())
+            local_exe.write_bytes(orbix.read_bytes())
             package.install_local_bundle(metadata_path, "x86_64", nupkg, local_exe)
             self.assertEqual((local / "conpty" / "conpty.dll").read_bytes(), dll)
             self.assertEqual(
-                (local / "conpty" / "herdr-conpty.json").read_bytes(),
+                (local / "conpty" / "orbix-conpty.json").read_bytes(),
                 package.marker_data(package.load_metadata(metadata_path), "x86_64"),
             )
             for notice in notice_paths:
@@ -226,7 +226,7 @@ class WindowsConptyPackageTests(unittest.TestCase):
             dangling_root = root / "dangling-root"
             dangling_root.mkdir()
             dangling_exe = dangling_root / "orbix.exe"
-            dangling_exe.write_bytes(herdr.read_bytes())
+            dangling_exe.write_bytes(orbix.read_bytes())
             try:
                 (dangling_root / "conpty").symlink_to("missing", target_is_directory=True)
             except OSError:
@@ -331,14 +331,14 @@ class WindowsConptyPackageTests(unittest.TestCase):
                 ),
                 encoding="utf-8",
             )
-            herdr = root / "orbix.exe"
-            herdr.write_bytes(self._pe_with_imports(0x8664, ["VCRUNTIME140.dll"]))
+            orbix = root / "orbix.exe"
+            orbix.write_bytes(self._pe_with_imports(0x8664, ["VCRUNTIME140.dll"]))
             with self.assertRaisesRegex(ValueError, "dynamic Microsoft"):
                 package.stage_bundle(
                     metadata_path,
                     "x86_64",
                     root / "missing.nupkg",
-                    herdr,
+                    orbix,
                     root / "stage",
                 )
 

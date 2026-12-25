@@ -40,14 +40,14 @@ function New-GauntletProcess($Exe, $Arguments, $Plan, [switch] $Capture) {
         $info.Environment['XDG_CONFIG_HOME'] = $Plan.config_home
         $info.Environment['ORBIX_SESSION'] = $Plan.session
         if ($Plan.profile -ne 'default') { $info.Environment['ORBIX_WINDOWS_INPUT_PROBE'] = $Plan.profile }
-        if ($Plan.path -in @('herdr', 'herdr-remote')) { $info.Environment['ORBIX_WINDOWS_INPUT_TRACE_FILE'] = $Plan.input_trace }
-        if ($Plan.path -in @('herdr', 'herdr-remote')) {
+        if ($Plan.path -in @('orbix', 'orbix-remote')) { $info.Environment['ORBIX_WINDOWS_INPUT_TRACE_FILE'] = $Plan.input_trace }
+        if ($Plan.path -in @('orbix', 'orbix-remote')) {
             # Enable the mapper's client-event trace so a report can distinguish a
             # terminal-issued paste from a bridge reaction (see README, #4314).
             $info.Environment['ORBIX_WINDOWS_INPUT_TRACE'] = '1'
             $info.Environment['ORBIX_LOG'] = 'orbix=info'
         }
-        if ($Plan.path -eq 'herdr-remote') {
+        if ($Plan.path -eq 'orbix-remote') {
             $info.Environment['ORBIX_REMOTE_KEYBINDINGS'] = 'local'
         }
     }

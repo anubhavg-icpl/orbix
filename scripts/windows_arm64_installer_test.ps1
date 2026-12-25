@@ -11,7 +11,7 @@ if ($architecture -ne "Arm64") {
     throw "This test requires Windows ARM64, found $architecture."
 }
 
-$root = Join-Path $env:RUNNER_TEMP "herdr-windows-arm64-installer-test"
+$root = Join-Path $env:RUNNER_TEMP "orbix-windows-arm64-installer-test"
 $env:ORBIX_HOME = Join-Path $root "home"
 $env:ORBIX_INSTALL_DIR = Join-Path $root "bin"
 $env:ORBIX_CHANNEL = "preview"
@@ -32,13 +32,13 @@ if ($installerExitCode -ne 0) {
     throw "The installer failed on Windows ARM64 with exit code $installerExitCode."
 }
 
-$installedHerdr = Join-Path $env:ORBIX_INSTALL_DIR "orbix.exe"
-if (-not (Test-Path -LiteralPath $installedHerdr -PathType Leaf)) {
+$installedOrbix = Join-Path $env:ORBIX_INSTALL_DIR "orbix.exe"
+if (-not (Test-Path -LiteralPath $installedOrbix -PathType Leaf)) {
     throw "The installer exited successfully without activating orbix.exe."
 }
-& $installedHerdr --version
+& $installedOrbix --version
 if ($LASTEXITCODE -ne 0) {
-    throw "The installed x86_64 Herdr executable failed with exit code $LASTEXITCODE."
+    throw "The installed x86_64 Orbix executable failed with exit code $LASTEXITCODE."
 }
 
 $releases = Join-Path $env:ORBIX_HOME "packages\standalone\releases"

@@ -28,7 +28,7 @@ esac
 case "$platform" in linux) platform_tag=l ;; macos) platform_tag=m ;; *) exit 2 ;; esac
 variant_tag=${variant:0:1}
 name="rps${platform_tag}${variant_tag}${scenario_tag}r${round}x$$"
-state="/var/tmp/herdr-release-perf-$name"
+state="/var/tmp/orbix-release-perf-$name"
 xdg="$state/xdg"
 runtime="$state/run"
 gate="$state/start-output"

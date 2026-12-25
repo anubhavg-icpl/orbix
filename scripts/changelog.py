@@ -29,7 +29,7 @@ CORE_ASSET_TARGETS = (
 ASSET_TARGETS = (*CORE_ASSET_TARGETS, "windows-x86_64")
 EXPECTED_ASSET_NAMES = {
     **{target: f"orbix-{target}" for target in CORE_ASSET_TARGETS},
-    "windows-x86_64": "herdr-windows-x86_64.zip",
+    "windows-x86_64": "orbix-windows-x86_64.zip",
 }
 
 

@@ -11,10 +11,10 @@ $env:XDG_CONFIG_HOME = $plan.config_home
 $env:ORBIX_SESSION = $plan.session
 if ($plan.profile -ne 'default') { $env:ORBIX_WINDOWS_INPUT_PROBE = $plan.profile }
 Add-Type -Path "$PSScriptRoot/Native.cs"
-$before = [HerdrInputGauntlet.ConsoleProbe]::Geometry()
+$before = [OrbixInputGauntlet.ConsoleProbe]::Geometry()
 $child = $null
 try {
-    if ($plan.path -in @('herdr', 'herdr-remote')) {
+    if ($plan.path -in @('orbix', 'orbix-remote')) {
         $child = New-GauntletProcess $plan.exe @('--session', $plan.session) $plan
     } else {
         $child = New-GauntletProcess $plan.pwsh @('-NoProfile', '-File', "$PSScriptRoot/Probe.ps1", '-PlanPath', $PlanPath) $plan
@@ -24,7 +24,7 @@ try {
         $sequence++
         Write-GauntletJson (Join-Path $plan.work 'outer.json') @{
             nonce = $plan.nonce; pid = $PID; child_pid = $child.Id; sequence = $sequence
-            geometry = [HerdrInputGauntlet.ConsoleProbe]::Geometry(); before = $before
+            geometry = [OrbixInputGauntlet.ConsoleProbe]::Geometry(); before = $before
         }
         Start-Sleep -Milliseconds 100
     }
@@ -40,6 +40,6 @@ try {
         $child.Dispose()
     }
     Write-GauntletJson (Join-Path $plan.work 'bootstrap-exit.json') @{
-        nonce = $plan.nonce; before = $before; after = [HerdrInputGauntlet.ConsoleProbe]::Geometry(); cleanup_errors = $cleanup
+        nonce = $plan.nonce; before = $before; after = [OrbixInputGauntlet.ConsoleProbe]::Geometry(); cleanup_errors = $cleanup
     }
 }

@@ -17,7 +17,7 @@ ASSET_TARGETS = (
 )
 EXPECTED_ASSET_NAMES = {
     **{target: f"orbix-{target}" for target in ASSET_TARGETS},
-    "windows-x86_64": "herdr-windows-x86_64.zip",
+    "windows-x86_64": "orbix-windows-x86_64.zip",
 }
 ENDPOINT_PROTOCOL_SOURCE_PATH = Path("src/protocol/endpoint.rs")
 

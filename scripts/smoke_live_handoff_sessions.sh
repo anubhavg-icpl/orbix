@@ -3,7 +3,7 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 ORBIX_BIN="${ORBIX_BIN:-$ROOT/target/debug/orbix}"
-BASE="${BASE:-$(mktemp -d /tmp/herdr-handoff-smoke.XXXXXX)}"
+BASE="${BASE:-$(mktemp -d /tmp/orbix-handoff-smoke.XXXXXX)}"
 CONFIG_HOME="$BASE/config"
 RUNTIME_DIR="$BASE/runtime"
 STATE_DIR="$BASE/state"
@@ -20,7 +20,7 @@ server_pids=()
 cleanup() {
   set +e
   for session in "${sessions[@]}"; do
-    run_herdr "$session" server stop >/dev/null 2>&1 || true
+    run_orbix "$session" server stop >/dev/null 2>&1 || true
   done
   for pid in "${server_pids[@]}"; do
     kill "$pid" >/dev/null 2>&1 || true
@@ -28,7 +28,7 @@ cleanup() {
 }
 trap cleanup EXIT
 
-run_herdr() {
+run_orbix() {
   local session="$1"
   shift
   local socket
@@ -178,7 +178,7 @@ smoke_http_count() {
   printf '%s\n' "$count"
 }
 
-echo "using herdr: $ORBIX_BIN"
+echo "using orbix: $ORBIX_BIN"
 echo "smoke base: $BASE"
 
 cargo build --locked --manifest-path "$ROOT/Cargo.toml" >/dev/null
@@ -187,7 +187,7 @@ printf 'onboarding = false\n' > "$CONFIG_HOME/orbix-dev/config.toml"
 
 for session in "${sessions[@]}"; do
   echo "starting smoke session $session at $(api_socket "$session")"
-  run_herdr "$session" server >/dev/null 2>&1 &
+  run_orbix "$session" server >/dev/null 2>&1 &
   server_pids+=("$!")
   wait_for_socket "$(api_socket "$session")"
 done
