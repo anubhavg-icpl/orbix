@@ -834,7 +834,7 @@ fn install_windows_update_with_installer(
 #[cfg(windows)]
 fn windows_installed_herdr_exe_path() -> Result<PathBuf, String> {
     if let Some(install_dir) = env::var_os("HERDR_INSTALL_DIR").filter(|value| !value.is_empty()) {
-        return Ok(PathBuf::from(install_dir).join("herdr.exe"));
+        return Ok(PathBuf::from(install_dir).join("orbix.exe"));
     }
 
     let local_app_data = env::var_os("LOCALAPPDATA")
@@ -843,7 +843,7 @@ fn windows_installed_herdr_exe_path() -> Result<PathBuf, String> {
         .join("Programs")
         .join("Herdr")
         .join("bin")
-        .join("herdr.exe"))
+        .join("orbix.exe"))
 }
 
 // ---------------------------------------------------------------------------

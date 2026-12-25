@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-BIN="herdr"
+BIN="orbix"
 MANIFEST_URL="https://herdr.dev/latest.json"
 INSTALL_DIR="${HERDR_INSTALL_DIR:-$HOME/.local/bin}"
 

@@ -125,9 +125,9 @@ mod tests {
         for (os, path, valid) in [
             ("linux", "/home/a b/herdr", true),
             ("macos", "/opt/homebrew/bin/herdr", true),
-            ("windows", r"C:\Program Files\herdr.exe", true),
-            ("windows", r"\\server\share\herdr.exe", true),
-            ("windows", "herdr.exe", false),
+            ("windows", r"C:\Program Files\orbix.exe", true),
+            ("windows", r"\\server\share\orbix.exe", true),
+            ("windows", "orbix.exe", false),
             ("linux", "$HOME/.local/bin/herdr", false),
             ("linux", "/home/user/.local/share/mise/shims/herdr", false),
             ("linux", "/bin/herdr\nmalformed", false),
