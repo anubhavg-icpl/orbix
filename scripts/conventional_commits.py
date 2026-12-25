@@ -18,11 +18,20 @@ ALLOWED_TYPES = {
     "release",
 }
 SUBJECT_RE = re.compile(r"^(?P<kind>[a-z]+)(?:\([^)]+\))?!?:\s+\S")
+ZERO_SHA = "0" * 40
 
 
 def git_subjects(rev_range: str) -> list[str]:
+    before, separator, after = rev_range.partition("..")
+    if separator and before == ZERO_SHA:
+        # An initial push (new branch or empty repository) reports an all-zero
+        # "before" SHA, which names no revision: inspect only the pushed tip, as
+        # .github/workflows/label-next-release-issues.yml does.
+        revision_args = ["-1", after]
+    else:
+        revision_args = [rev_range]
     output = subprocess.check_output(
-        ["git", "log", "--pretty=format:%s", rev_range], text=True
+        ["git", "log", "--pretty=format:%s", *revision_args], text=True
     ).strip()
     return [line.strip() for line in output.splitlines() if line.strip()]
 
