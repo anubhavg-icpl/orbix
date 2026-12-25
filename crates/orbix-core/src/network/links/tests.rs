@@ -621,7 +621,7 @@ async fn client_only_network_member_connects_and_keeps_line_after_stream_attempt
 
     let host_addr = EndpointAddr::new(host_ep.id()).with_ip_addr(host_ep.bound_sockets()[0]);
 
-    // 1. Client-only member (like herdr-mobile) connects with each shipped hello, runs RPCs,
+    // 1. Client-only member (like orbix-mobile) connects with each shipped hello, runs RPCs,
     // gets a structured error on stream attempts, and keeps its control line alive.
     let phone_conn = phone_ep.connect(host_addr.clone(), SHARED_CORE_ALPN).await.unwrap();
     for raw_hello in SHIPPED_CLIENT_HELLOS {

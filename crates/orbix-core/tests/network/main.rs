@@ -231,8 +231,8 @@ fn hosted_login_invite_join_remote_run_access_narrowing_and_p2p_revoke_while_mir
     let size = code.width() + 8;
     assert!(qr.contains(&format!("viewBox=\"0 0 {size} {size}\"")), "{qr}");
     assert!(qr.contains("fill=\"white\"") && qr.contains("fill=\"black\""), "{qr}");
-    assert!(!cloud.saw_substring(&parsed_invite.join_token), "join_token must never be sent to herdr-cloud");
-    assert!(!cloud.saw_substring(&invite_code), "raw invite token must never be sent to herdr-cloud");
+    assert!(!cloud.saw_substring(&parsed_invite.join_token), "join_token must never be sent to orbix-cloud");
+    assert!(!cloud.saw_substring(&invite_code), "raw invite token must never be sent to orbix-cloud");
     let expected_hash = sha256_hex(parsed_invite.bootstrap_secret.as_deref().unwrap().as_bytes());
     assert!(cloud.saw_substring(&expected_hash), "cloud should receive SHA256(bootstrap_secret)");
 

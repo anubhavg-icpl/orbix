@@ -772,7 +772,7 @@ mod tests {
     }
 
     #[test]
-    fn golden_sign_cloud_request_matches_herdr_cloud_wire_format() {
+    fn golden_sign_cloud_request_matches_orbix_cloud_wire_format() {
         let key = SecretKey::from_bytes(&[0x42; 32]);
         let body = br#"{"network_id":"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"}"#;
         let action = "POST /api/v1/ticket";
@@ -785,7 +785,7 @@ mod tests {
         assert_eq!(headers.ts, "1750000123");
         assert_eq!(headers.nonce, nonce);
 
-        // Independently construct the exact wire message checked by herdr-cloud/src/tickets.ts.
+        // Independently construct the exact wire message checked by orbix-cloud/src/tickets.ts.
         let expected_body_hash = sha256_hex(body);
         let expected_msg = format!("orbix-api/1\0{action}\n{expected_body_hash}\n{ts}\n{nonce}");
         let sig = decode_sig_hex(&headers.sig);
@@ -825,7 +825,7 @@ mod tests {
     }
 
     #[test]
-    fn golden_sign_login_v2_matches_herdr_cloud_machines_ts() {
+    fn golden_sign_login_v2_matches_orbix_cloud_machines_ts() {
         let key = SecretKey::from_bytes(&[0x77; 32]);
         let challenge = "abc123.1750000300.deadbeef";
         let hostname = "macbook";
@@ -849,7 +849,7 @@ mod tests {
     }
 
     #[test]
-    fn golden_sign_self_hosted_auth_matches_herdr_relay_mirror() {
+    fn golden_sign_self_hosted_auth_matches_orbix_relay_mirror() {
         let key = SecretKey::from_bytes(&[0x33; 32]);
         let network_id = [0xab; 32];
         let challenge = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef";
@@ -958,7 +958,7 @@ mod tests {
 
     #[test]
     fn member_ticket_and_self_hosted_conflict_deserialize_exact_wire_shapes() {
-        // Real herdr-cloud POST /api/v1/ticket omits network_id.
+        // Real orbix-cloud POST /api/v1/ticket omits network_id.
         let ticket: MemberTicketResponse = serde_json::from_slice(
             br#"{"ticket":"abc.def","exp":1750086400,"relays":["https://relay-eu1.example.com"]}"#,
         )

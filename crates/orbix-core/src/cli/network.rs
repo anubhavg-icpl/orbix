@@ -96,7 +96,7 @@ pub(super) struct NetworkNewArgs {
     /// Custom QUIC address discovery UDP port on the relay.
     #[arg(long, value_name = "PORT")]
     pub qad_port: Option<u16>,
-    /// One-time claim token printed by `herdr-relay --self-hosted` to register genesis.
+    /// One-time claim token printed by `orbix-relay --self-hosted` to register genesis.
     #[arg(long, value_name = "TOKEN")]
     pub claim: Option<String>,
     /// Name for this device in the network.

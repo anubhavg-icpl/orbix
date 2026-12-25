@@ -26,7 +26,7 @@ static PQ_PROVIDER: LazyLock<Arc<CryptoProvider>> = LazyLock::new(|| {
 
 static CLOUD_PROVIDER: LazyLock<Arc<CryptoProvider>> = LazyLock::new(|| Arc::new(aws_lc_rs::default_provider()));
 
-/// Strict post-quantum hybrid (`X25519MLKEM768`) provider for P2P QUIC and `herdr-relay`.
+/// Strict post-quantum hybrid (`X25519MLKEM768`) provider for P2P QUIC and `orbix-relay`.
 pub(crate) fn pq_provider() -> Arc<CryptoProvider> {
     PQ_PROVIDER.clone()
 }

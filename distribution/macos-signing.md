@@ -1,7 +1,7 @@
 # macOS release signing and notarization
 
 In orbix-core's GitHub **release** environment, add these secrets with the
-**same values as herdr-app's release environment**:
+**same values as orbix-app's release environment**:
 
 - `APPLE_CERTIFICATE_P12`: base64-encoded Developer ID Application certificate
   exported as a `.p12`, including its private key.
