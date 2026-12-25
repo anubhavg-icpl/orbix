@@ -1,0 +1,274 @@
+namespace orbix_verify
+
+// ============================================================================
+// Model 1: Exhaustive BFS Agent State Authority + Fail-First Mutation Gate
+// ============================================================================
+
+test "model 1: exhaustive BFS proves Orbix agent state authority invariants" {
+    let report = verify_agent_model(agent_step_spec)
+    assert report.ok
+    assert report.states_explored == 72u64
+    assert report.transitions_checked == 546u64
+    assert report.counterexample.is_empty()
+}
+
+test "model 1 mutation gate: BFS catches ScreenIdle clearing hook Blocked with minimal trace" {
+    let report = verify_agent_model(agent_step_mutant_screen_clears_hook)
+    assert !report.ok
+    assert report.counterexample.len() == 2u64
+    assert report.counterexample[0u64] == AgentAction.HookBlocked
+    assert report.counterexample[1u64] == AgentAction.ScreenIdle
+}
+
+test "model 1: authority precedence rules across hook, screen, sub-agents, and detach" {
+    // Hook Idle takes precedence over stale ScreenWorking when no blocked children exist.
+    let s1 = AgentState {
+        hook_status: .Idle,
+        screen_status: .Working,
+        blocked_children: 0u8,
+        attached: true,
+    }
+    assert s1.effective() == EffectiveStatus.Idle
+
+    // Active blocked sub-agent overrides even HookIdle and HookWorking.
+    let s2 = AgentState { blocked_children: 1u8, ..s1 }
+    assert s2.effective() == EffectiveStatus.Blocked
+
+    // Hook None falls back to ScreenWorking -> Working, ScreenIdle/None -> Idle.
+    let s3 = AgentState {
+        hook_status: .None,
+        screen_status: .Working,
+        blocked_children: 0u8,
+        attached: false,
+    }
+    assert s3.effective() == EffectiveStatus.Working
+}
+
+// ============================================================================
+// Model 2: Exhaustive BFS Workspace / Tab / Pane & Popup Focus + Mutation Gate
+// ============================================================================
+
+test "model 2: exhaustive BFS proves Orbix workspace, tab, pane, and popup focus invariants" {
+    let report = verify_workspace_model(workspace_step_spec)
+    assert report.ok
+    assert report.states_explored == 714u64
+    assert report.transitions_checked == 4998u64
+    assert report.counterexample.is_empty()
+}
+
+test "model 2 mutation gate: BFS catches ClosePane leaving focused_pane unclamped" {
+    let report = verify_workspace_model(workspace_step_mutant_unclamped_focus)
+    assert !report.ok
+    assert report.counterexample.len() == 2u64
+    assert report.counterexample[0u64] == WorkspaceAction.SplitPane
+    assert report.counterexample[1u64] == WorkspaceAction.ClosePane
+}
+
+// ============================================================================
+// Property Suite 1: Bloodhound Palette Luminance, Contrast & Hex Round-Trip
+// ============================================================================
+
+test "bloodhound palette meets WCAG contrast floors and hex codec contracts" {
+    let obsidian = Rgb.bloodhound_obsidian()
+    let primary = Rgb.bloodhound_primary()
+    let arterial = Rgb.bloodhound_arterial()
+    let crimson = Rgb.bloodhound_crimson()
+
+    assert obsidian.to_hex() == "#100407"
+    assert primary.to_hex() == "#f7e8eb"
+    assert arterial.to_hex() == "#ff1a2d"
+    assert crimson.to_hex() == "#d90429"
+
+    assert Rgb.from_hex("#100407") == .Some(obsidian)
+    assert Rgb.from_hex("#f7e8eb") == .Some(primary)
+    assert Rgb.from_hex("#ff1a2d") == .Some(arterial)
+    assert Rgb.from_hex("#d90429") == .Some(crimson)
+    assert Rgb.from_hex("#FF1A2D") == .Some(arterial)
+
+    assert contrast_ratio_milli(obsidian, primary) >= 12000u64
+    assert contrast_ratio_milli(obsidian, arterial) >= 4500u64
+    assert contrast_ratio_milli(obsidian, crimson) >= 3500u64
+    assert contrast_ratio_milli(Rgb { r: 0u8, g: 0u8, b: 0u8 }, Rgb { r: 255u8, g: 255u8, b: 255u8 }) == 21000u64
+
+    // Malformed hex inputs rejected cleanly.
+    assert Rgb.from_hex("") == .None
+    assert Rgb.from_hex("100407") == .None
+    assert Rgb.from_hex("#10040") == .None
+    assert Rgb.from_hex("#1004070") == .None
+    assert Rgb.from_hex("#10040g") == .None
+}
+
+test "property: luminance and contrast monotonicity across randomized RGB steps and hex round-trip" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let r1 = t.pick(256u64).to_u8()
+    let g1 = t.pick(256u64).to_u8()
+    let b1 = t.pick(256u64).to_u8()
+
+    let dr = t.pick(256u64 - r1.to_u64()).to_u8()
+    let dg = t.pick(256u64 - g1.to_u64()).to_u8()
+    let db = t.pick(256u64 - b1.to_u64()).to_u8()
+
+    let c1 = Rgb { r: r1, g: g1, b: b1 }
+    let c2 = Rgb { r: r1 + dr, g: g1 + dg, b: b1 + db }
+
+    // Hex encode/decode round-trip for both colors.
+    assert Rgb.from_hex(c1.to_hex()) == .Some(c1)
+    assert Rgb.from_hex(c2.to_hex()) == .Some(c2)
+
+    // Strict channel-wise luminance monotonicity.
+    let l1 = c1.luminance_scaled()
+    let l2 = c2.luminance_scaled()
+    if dr > 0u8 || dg > 0u8 || db > 0u8 {
+        assert l2 > l1
+    } else {
+        assert l2 == l1
+    }
+
+    // Contrast symmetry, identity, and WCAG [1:1, 21:1] bounds.
+    let cr_12 = contrast_ratio_milli(c1, c2)
+    let cr_21 = contrast_ratio_milli(c2, c1)
+    assert cr_12 == cr_21
+    assert cr_12 >= 1000u64 && cr_12 <= 21000u64
+    assert contrast_ratio_milli(c1, c1) == 1000u64
+
+    // Contrast monotonicity against dark Bloodhound obsidian background when both are lighter.
+    let obsidian = Rgb.bloodhound_obsidian()
+    if l1 >= obsidian.luminance_scaled() {
+        assert contrast_ratio_milli(obsidian, c2) >= contrast_ratio_milli(obsidian, c1)
+    }
+}
+
+// ============================================================================
+// Property Suite 2: Fast Byte-Pattern Scanner & OSC 10/11 Hex Parser
+// ============================================================================
+
+test "scanner and OSC 10/11 parser handle edge cases cleanly" {
+    // Overlapping matches and boundary conditions.
+    let overlap_fast = find_all_fast(b"aaaa", b"aa")
+    let overlap_naive = find_all_naive(b"aaaa", b"aa")
+    assert overlap_fast.len() == 3u64 && overlap_naive.len() == 3u64
+    assert overlap_fast[0u64] == 0u64 && overlap_fast[1u64] == 1u64 && overlap_fast[2u64] == 2u64
+    assert find_all_fast(b"abc", b"").is_empty()
+    assert find_all_fast(b"", b"a").is_empty()
+    assert find_all_fast(b"ab", b"abc").is_empty()
+
+    // OSC 10/11 1-digit, 2-digit, 3-digit, 4-digit hex forms and rejection of malformed channels.
+    assert parse_osc_color(b"\x1b]10;rgb:f/0/a\x07") == .Some(OscColorResponse {
+        kind: .Foreground,
+        color: Rgb { r: 0xffu8, g: 0x00u8, b: 0xaau8 },
+    })
+    assert parse_osc_color(b"\x1b]11;rgb:10/04/07\x1b\\") == .Some(OscColorResponse {
+        kind: .Background,
+        color: Rgb.bloodhound_obsidian(),
+    })
+    assert parse_osc_color(b"\x1b]10;rgb:123/456/789\x07") == .Some(OscColorResponse {
+        kind: .Foreground,
+        color: Rgb { r: 0x12u8, g: 0x45u8, b: 0x78u8 },
+    })
+    // Extra channel, empty channel, and >4 hex digits must be rejected.
+    assert parse_osc_color(b"\x1b]10;rgb:1111/2222/3333/4444\x07") == .None
+    assert parse_osc_color(b"\x1b]10;rgb:1111//3333\x07") == .None
+    assert parse_osc_color(b"\x1b]10;rgb:11111/2222/3333\x07") == .None
+}
+
+test "property: fast byte-pattern scanner matches naive reference on dense small-alphabet haystacks" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let alphabet_size = 2u64 + t.pick(5u64) // 2..=6 symbols to produce frequent overlapping matches
+    let hlen = t.pick(65u64)
+    let nlen = t.pick(6u64)
+
+    let hay: Vec<u8> = []
+    for _ in 0u64..hlen {
+        hay.push((97u64 + t.pick(alphabet_size)).to_u8())
+    }
+    let needle: Vec<u8> = []
+    for _ in 0u64..nlen {
+        needle.push((97u64 + t.pick(alphabet_size)).to_u8())
+    }
+
+    let fast = find_all_fast(hay, needle)
+    let naive = find_all_naive(hay, needle)
+    assert fast.len() == naive.len()
+    for i in 0u64..fast.len() {
+        assert fast[i] == naive[i]
+    }
+}
+
+test "property: fast byte-pattern scanner matches naive reference on arbitrary full-range bytes" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let hay = t.bytes(64u64)
+    let nlen = t.pick(5u64)
+    let needle: Vec<u8> = []
+    for _ in 0u64..nlen {
+        needle.push(t.pick(256u64).to_u8())
+    }
+
+    let fast = find_all_fast(hay, needle)
+    let naive = find_all_naive(hay, needle)
+    assert fast.len() == naive.len()
+    for i in 0u64..fast.len() {
+        assert fast[i] == naive[i]
+    }
+}
+
+test "property: OSC 10/11 16-bit RGB parser extracts exact top bytes and rejects malformed payloads" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let kind = if t.bool() { OscColorKind.Foreground } else { OscColorKind.Background }
+    let r16 = t.pick(65536u64).to_u16()
+    let g16 = t.pick(65536u64).to_u16()
+    let b16 = t.pick(65536u64).to_u16()
+    let terminator = if t.bool() { OscTerminator.St } else { OscTerminator.Bel }
+    let hex_case = if t.bool() { HexCase.Upper } else { HexCase.Lower }
+
+    let valid = format_osc_rgb16(kind, r16, g16, b16, terminator, hex_case)
+    let expected = OscColorResponse {
+        kind,
+        color: Rgb {
+            r: (r16 >> 8).to_u8(),
+            g: (g16 >> 8).to_u8(),
+            b: (b16 >> 8).to_u8(),
+        },
+    }
+    assert parse_osc_color(valid) == .Some(expected)
+
+    // 1. Truncated payload at any strict prefix must be rejected without trapping.
+    let cut = t.pick(valid.len())
+    assert parse_osc_color(valid.view_of()[0u64..cut]) == .None
+
+    // 2. Corrupting any hex digit inside "rgb:rrrr/gggg/bbbb" with a non-hex byte must reject.
+    let bad_hex = valid.clone()
+    let hex_offsets: [u64; 12] = [9u64, 10u64, 11u64, 12u64, 14u64, 15u64, 16u64, 17u64, 19u64, 20u64, 21u64, 22u64]
+    let pos = hex_offsets[t.pick(12u64)]
+    let bad_bytes: [u8; 6] = [47u8, 103u8, 71u8, 32u8, 0u8, 255u8]
+    bad_hex[pos] = bad_bytes[t.pick(6u64)]
+    assert parse_osc_color(bad_hex) == .None
+
+    // 3. Trailing garbage after terminator must be rejected.
+    let with_tail = valid.clone()
+    with_tail.push(t.pick(256u64).to_u8())
+    assert parse_osc_color(with_tail) == .None
+
+    // 4. Wrong OSC command number (not 10 or 11) must be rejected.
+    let bad_cmd = valid.clone()
+    bad_cmd[3u64] = 50u8 // '2' -> OSC 12
+    assert parse_osc_color(bad_cmd) == .None
+
+    // 5. Completely arbitrary random byte slices must never trap.
+    let fuzz_bytes = t.bytes(48u64)
+    if parse_osc_color(fuzz_bytes) is .Some(_) {
+        assert fuzz_bytes.len() >= 15u64
+        assert fuzz_bytes[0u64] == 0x1bu8 && fuzz_bytes[1u64] == 93u8
+    }
+}

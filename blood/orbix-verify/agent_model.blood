@@ -1,0 +1,327 @@
+namespace orbix_verify
+
+// Model 1: Exhaustive BFS State-Space Model Checker for Orbix Agent State Authority.
+//
+// Proves Orbix's agent status authority invariants across all reachable states:
+// 1. Hook `Blocked` is never cleared by stale `ScreenIdle` or `ScreenWorking`.
+// 2. Any active blocked sub-agent (`blocked_children > 0`) keeps effective status `Blocked`.
+// 3. `Detach` and `Reattach` never alter effective agent status.
+// 4. Reachable state space is non-empty, bounded, and every transition preserves invariants.
+
+@derive(Copy, Eq, Hash, Show)
+pub enum HookStatus {
+    None,
+    Working,
+    Blocked,
+    Idle,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub enum ScreenStatus {
+    None,
+    Working,
+    Idle,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub enum EffectiveStatus {
+    Working,
+    Blocked,
+    Idle,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub enum AgentAction {
+    HookWorking,
+    HookBlocked,
+    HookReply,
+    HookIdle,
+    ScreenWorking,
+    ScreenIdle,
+    ChildBlocked,
+    ChildDone,
+    Detach,
+    Reattach,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub struct AgentState {
+    pub hook_status: HookStatus
+    pub screen_status: ScreenStatus
+    pub blocked_children: u8
+    pub attached: bool
+}
+
+pub struct AgentVerifyReport {
+    pub ok: bool
+    pub states_explored: u64
+    pub transitions_checked: u64
+    pub violation: str
+    pub counterexample: Vec<AgentAction>
+}
+
+@derive(Copy)
+priv struct AgentBfsNode {
+    state: AgentState
+    parent_idx: u64
+    has_parent: bool
+    via: AgentAction
+}
+
+pub fn AgentState.init() -> AgentState {
+    AgentState {
+        hook_status: .None,
+        screen_status: .None,
+        blocked_children: 0u8,
+        attached: true,
+    }
+}
+
+pub fn AgentState.effective(s: AgentState) -> EffectiveStatus {
+    if s.hook_status is .Blocked || s.blocked_children > 0u8 {
+        return .Blocked
+    }
+    match s.hook_status {
+        .Blocked => .Blocked,
+        .Working => .Working,
+        .Idle => .Idle,
+        .None => match s.screen_status {
+            .Working => .Working,
+            .None | .Idle => .Idle,
+        },
+    }
+}
+
+pub fn AgentState.key(s: AgentState) -> u64 {
+    let h: u64 = match s.hook_status {
+        .None => 0u64,
+        .Working => 1u64,
+        .Blocked => 2u64,
+        .Idle => 3u64,
+    }
+    let sc: u64 = match s.screen_status {
+        .None => 0u64,
+        .Working => 1u64,
+        .Idle => 2u64,
+    }
+    let ch = s.blocked_children.to_u64()
+    let att: u64 = if s.attached { 1u64 } else { 0u64 }
+    h | (sc << 2) | (ch << 4) | (att << 6)
+}
+
+pub fn agent_all_actions() -> [AgentAction; 10] {
+    [
+        AgentAction.HookWorking,
+        AgentAction.HookBlocked,
+        AgentAction.HookReply,
+        AgentAction.HookIdle,
+        AgentAction.ScreenWorking,
+        AgentAction.ScreenIdle,
+        AgentAction.ChildBlocked,
+        AgentAction.ChildDone,
+        AgentAction.Detach,
+        AgentAction.Reattach,
+    ]
+}
+
+// Authoritative Orbix agent state transition function.
+pub fn agent_step_spec(s: AgentState, action: AgentAction) -> Option<AgentState> {
+    match action {
+        .HookWorking => .Some(AgentState { hook_status: .Working, ..s }),
+        .HookBlocked => .Some(AgentState { hook_status: .Blocked, ..s }),
+        .HookReply => {
+            if s.hook_status is .Blocked {
+                .Some(AgentState { hook_status: .Working, ..s })
+            } else {
+                .None
+            }
+        },
+        .HookIdle => .Some(AgentState { hook_status: .Idle, ..s }),
+        .ScreenWorking => .Some(AgentState { screen_status: .Working, ..s }),
+        .ScreenIdle => .Some(AgentState { screen_status: .Idle, ..s }),
+        .ChildBlocked => {
+            if s.blocked_children < 2u8 {
+                .Some(AgentState { blocked_children: s.blocked_children + 1u8, ..s })
+            } else {
+                .None
+            }
+        },
+        .ChildDone => {
+            if s.blocked_children > 0u8 {
+                .Some(AgentState { blocked_children: s.blocked_children - 1u8, ..s })
+            } else {
+                .None
+            }
+        },
+        .Detach => {
+            if s.attached {
+                .Some(AgentState { attached: false, ..s })
+            } else {
+                .None
+            }
+        },
+        .Reattach => {
+            if !s.attached {
+                .Some(AgentState { attached: true, ..s })
+            } else {
+                .None
+            }
+        },
+    }
+}
+
+// Fail-first mutant: `ScreenIdle` erroneously clears `hook_status` to `Idle`.
+pub fn agent_step_mutant_screen_clears_hook(s: AgentState, action: AgentAction) -> Option<AgentState> {
+    match action {
+        .ScreenIdle => .Some(AgentState {
+            hook_status: .Idle,
+            screen_status: .Idle,
+            ..s
+        }),
+        _ => agent_step_spec(s, action),
+    }
+}
+
+priv fn check_agent_state_invariants(s: AgentState) -> Option<str> {
+    if s.blocked_children > 2u8 {
+        return .Some("blocked_children exceeded bound 2")
+    }
+    let eff = s.effective()
+    // Invariant 2: any active blocked sub-agent keeps effective status Blocked (never Idle).
+    if s.blocked_children > 0u8 && !(eff is .Blocked) {
+        return .Some("blocked sub-agent failed to keep effective status Blocked")
+    }
+    if s.hook_status is .Blocked && !(eff is .Blocked) {
+        return .Some("hook Blocked failed to keep effective status Blocked")
+    }
+    if s.blocked_children == 0u8 {
+        match s.hook_status {
+            .Working => {
+                if !(eff is .Working) {
+                    return .Some("hook Working must yield effective Working")
+                }
+            },
+            .Idle => {
+                if !(eff is .Idle) {
+                    return .Some("hook Idle must yield effective Idle")
+                }
+            },
+            .None => {
+                let want_working = s.screen_status is .Working
+                if want_working && !(eff is .Working) {
+                    return .Some("screen Working fallback must yield Working")
+                }
+                if !want_working && !(eff is .Idle) {
+                    return .Some("screen Idle/None fallback must yield Idle")
+                }
+            },
+            .Blocked => {},
+        }
+    }
+    .None
+}
+
+priv fn check_agent_transition_invariants(
+    prev: AgentState,
+    action: AgentAction,
+    next: AgentState,
+) -> Option<str> {
+    // Invariant 1: Hook Blocked is NEVER cleared by stale ScreenIdle or ScreenWorking.
+    if prev.hook_status is .Blocked && (action is .ScreenIdle || action is .ScreenWorking) {
+        if !(next.hook_status is .Blocked) || !(next.effective() is .Blocked) {
+            return .Some("stale screen update cleared hook Blocked status")
+        }
+    }
+    // Invariant 3: Detach and Reattach NEVER alter effective agent status.
+    if action is .Detach || action is .Reattach {
+        if next.effective() != prev.effective() {
+            return .Some("detach/reattach altered effective agent status")
+        }
+    }
+    check_agent_state_invariants(next)
+}
+
+priv fn reconstruct_agent_trace(
+    queue: [AgentBfsNode],
+    from_idx: u64,
+    last_action: AgentAction,
+) -> Vec<AgentAction> {
+    let trace: Vec<AgentAction> = []
+    trace.push(last_action)
+    let cur = from_idx
+    while queue[cur].has_parent {
+        trace.push(queue[cur].via)
+        cur = queue[cur].parent_idx
+    }
+    trace.reverse()
+    trace
+}
+
+// Exhaustive BFS verifier parameterized by transition function so the exact same engine
+// checks both the authoritative specification and the fail-first mutation gate.
+pub fn verify_agent_model(
+    step: fn(AgentState, AgentAction) -> Option<AgentState>,
+) -> AgentVerifyReport {
+    let init = AgentState.init()
+    if check_agent_state_invariants(init) is .Some(msg) {
+        return AgentVerifyReport {
+            ok: false,
+            states_explored: 1u64,
+            transitions_checked: 0u64,
+            violation: msg,
+            counterexample: [],
+        }
+    }
+
+    let visited = Set.new<u64>()
+    let _ = visited.insert(init.key())
+
+    let queue: Vec<AgentBfsNode> = []
+    queue.push(AgentBfsNode {
+        state: init,
+        parent_idx: 0u64,
+        has_parent: false,
+        via: .HookWorking,
+    })
+
+    let actions = agent_all_actions()
+    let head: u64 = 0
+    let transitions: u64 = 0
+
+    while head < queue.len() {
+        let cur_state = queue[head].state
+        for action in actions {
+            if step(cur_state, action) is .Some(next) {
+                transitions = transitions + 1u64
+                if check_agent_transition_invariants(cur_state, action, next) is .Some(msg) {
+                    let trace = reconstruct_agent_trace(queue, head, action)
+                    return AgentVerifyReport {
+                        ok: false,
+                        states_explored: visited.len(),
+                        transitions_checked: transitions,
+                        violation: msg,
+                        counterexample: trace,
+                    }
+                }
+                let next_key = next.key()
+                if visited.insert(next_key) {
+                    queue.push(AgentBfsNode {
+                        state: next,
+                        parent_idx: head,
+                        has_parent: true,
+                        via: action,
+                    })
+                }
+            }
+        }
+        head = head + 1u64
+    }
+
+    AgentVerifyReport {
+        ok: true,
+        states_explored: visited.len(),
+        transitions_checked: transitions,
+        violation: "",
+        counterexample: [],
+    }
+}

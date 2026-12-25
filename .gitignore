@@ -26,3 +26,9 @@ __pycache__/
 
 /.wrangler/
 **/.wrangler/
+.blood/
+blood/*/build/
+blood/orbix-verify/orbix_verify
+plugins/orbix-blood/bin/
+plugins/orbix-blood/build/
+plugins/orbix-blood/orbix_blood

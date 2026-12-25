@@ -1,0 +1,1344 @@
+namespace orbix_blood
+
+const ANSI_CRIMSON: str = "\x1b[38;2;217;4;41m"
+const ANSI_CRIMSON_BOLD: str = "\x1b[1;38;2;217;4;41m"
+const ANSI_ARTERIAL: str = "\x1b[38;2;255;26;45m"
+const ANSI_ARTERIAL_BOLD: str = "\x1b[1;38;2;255;26;45m"
+const ANSI_AMBER: str = "\x1b[38;2;255;179;71m"
+const ANSI_SAGE: str = "\x1b[38;2;120;214;156m"
+const ANSI_MUTED: str = "\x1b[38;2;158;122;130m"
+const ANSI_TEXT: str = "\x1b[38;2;247;232;235m"
+const ANSI_RESET: str = "\x1b[0m"
+
+const MAX_SCAN_DEPTH: u64 = 4u64
+const MAX_SCAN_FILE_BYTES: u64 = 4194304u64
+const MAX_SCAN_MATCHES: u64 = 200u64
+const MAX_PULSE_AGENTS: u64 = 8u64
+const MAX_PULSE_EVENTS: u64 = 5u64
+const MAX_SNIPPET_BYTES: u64 = 160u64
+
+@derive(std.Eq, std.Show)
+pub struct CliError {
+    pub message: str,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct AgentRecord {
+    pub pane_id: str = "",
+    pub agent: str = "",
+    pub status: str = "",
+    pub workspace: str = "",
+    pub summary: str = "",
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct AgentListEnvelope {
+    pub agents: Vec<AgentRecord> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliAgent {
+    pub pane_id: str = "",
+    pub agent: Option<str> = Option.None,
+    pub display_agent: Option<str> = Option.None,
+    pub name: Option<str> = Option.None,
+    pub title: Option<str> = Option.None,
+    pub terminal_title_stripped: Option<str> = Option.None,
+    pub agent_status: str = "",
+    pub status: str = "",
+    pub workspace_id: str = "",
+    pub workspace: str = "",
+    pub summary: str = "",
+    pub cwd: Option<str> = Option.None,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliAgentListResult {
+    pub agents: Vec<OrbixCliAgent> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliResponse {
+    pub result: OrbixCliAgentListResult,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct RankedAgent {
+    pub rank: u64,
+    pub priority: u64,
+    pub pane_id: str,
+    pub agent: str,
+    pub status: str,
+    pub workspace: str,
+    pub summary: str,
+}
+
+@derive(Copy, std.Eq, std.Show, std.Json)
+pub struct TriageSummary {
+    pub total: u64,
+    pub blocked: u64,
+    pub working: u64,
+    pub done: u64,
+    pub idle: u64,
+    pub other: u64,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct TriageReport {
+    pub summary: TriageSummary,
+    pub agents: Vec<RankedAgent>,
+}
+
+@derive(std.Eq, std.Show)
+pub struct LogMatch {
+    pub path: str,
+    pub line_num: u64,
+    pub snippet: str,
+}
+
+@derive(std.Eq, std.Show)
+pub struct ScanResult {
+    pub files_scanned: u64,
+    pub total_matches: u64,
+    pub truncated: bool,
+    pub matches: Vec<LogMatch>,
+}
+
+priv fn ascii_lower_byte(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 {
+        b + 32u8
+    } else {
+        b
+    }
+}
+
+priv fn ascii_upper_byte(b: u8) -> u8 {
+    if b >= 97u8 && b <= 122u8 {
+        b - 32u8
+    } else {
+        b
+    }
+}
+
+pub fn normalize_status(status: str) -> str {
+    let trimmed = std.text.trim(status)
+    let raw: [u8] = trimmed
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        out.push_byte(ascii_lower_byte(raw[i]))
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => trimmed,
+    }
+}
+
+priv fn ascii_upper_str(s: str) -> str {
+    let raw: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        out.push_byte(ascii_upper_byte(raw[i]))
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => s.clone(),
+    }
+}
+
+pub fn status_priority(status: str) -> u64 {
+    let norm = normalize_status(status)
+    if norm == "blocked" {
+        0u64
+    } else if norm == "working" {
+        1u64
+    } else if norm == "done" {
+        2u64
+    } else if norm == "idle" {
+        3u64
+    } else {
+        4u64
+    }
+}
+
+priv fn compare_agents(a: AgentRecord, b: AgentRecord) -> Ordering {
+    let pa = status_priority(a.status)
+    let pb = status_priority(b.status)
+    if pa < pb {
+        Ordering.Less
+    } else if pa > pb {
+        Ordering.Greater
+    } else {
+        std.text.cmp(a.pane_id, b.pane_id)
+    }
+}
+
+pub fn rank_agents(agents: Vec<AgentRecord>) -> Vec<AgentRecord> {
+    let sorted = Vec.with_capacity<AgentRecord>(agents.len())
+    for a in agents {
+        sorted.push(AgentRecord {
+            pane_id: a.pane_id.clone(),
+            agent: a.agent.clone(),
+            status: normalize_status(a.status),
+            workspace: a.workspace.clone(),
+            summary: a.summary.clone(),
+        })
+    }
+    sorted.sort_by { (a: AgentRecord, b: AgentRecord) -> Ordering => compare_agents(a, b) }
+    sorted
+}
+
+pub fn select_first_blocked(agents: Vec<AgentRecord>) -> Option<str> {
+    let ranked = rank_agents(agents)
+    for a in ranked {
+        if status_priority(a.status) == 0u64 && !a.pane_id.is_empty() {
+            return Option.Some(a.pane_id.clone())
+        }
+    }
+    Option.None
+}
+
+priv fn first_non_empty(a: str, b: str) -> str {
+    let ta = std.text.trim(a)
+    if !ta.is_empty() {
+        ta
+    } else {
+        std.text.trim(b)
+    }
+}
+
+priv fn opt_non_empty(v: Option<str>) -> str {
+    match v {
+        .Some(s) => std.text.trim(s),
+        .None => "",
+    }
+}
+
+priv fn convert_orbix_cli_agents(raw_agents: Vec<OrbixCliAgent>) -> Vec<AgentRecord> {
+    let out = Vec.with_capacity<AgentRecord>(raw_agents.len())
+    for item in raw_agents {
+        let agent_name = first_non_empty(
+            opt_non_empty(item.display_agent),
+            first_non_empty(opt_non_empty(item.agent), opt_non_empty(item.name)),
+        )
+        let status_val = first_non_empty(item.status, item.agent_status)
+        let ws_val = first_non_empty(item.workspace, item.workspace_id)
+        let summary_val = first_non_empty(
+            item.summary,
+            first_non_empty(
+                opt_non_empty(item.title),
+                first_non_empty(
+                    opt_non_empty(item.terminal_title_stripped),
+                    opt_non_empty(item.cwd),
+                ),
+            ),
+        )
+        out.push(AgentRecord {
+            pane_id: item.pane_id.clone(),
+            agent: if agent_name.is_empty() { "agent" } else { agent_name },
+            status: status_val,
+            workspace: ws_val,
+            summary: summary_val,
+        })
+    }
+    out
+}
+
+priv fn needs_orbix_normalization(records: Vec<AgentRecord>) -> bool {
+    for r in records {
+        if r.status.is_empty() || r.workspace.is_empty() {
+            return true
+        }
+    }
+    false
+}
+
+pub fn parse_agents_json(raw: str) -> Vec<AgentRecord> fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(raw)
+    let kind = cursor.kind()?
+    match kind {
+        .Array => {
+            let direct = std.json.decode<Vec<AgentRecord>>(raw)?
+            if !direct.is_empty() && needs_orbix_normalization(direct) {
+                let alt = std.json.decode<Vec<OrbixCliAgent>>(raw)?
+                return convert_orbix_cli_agents(alt)
+            }
+            direct
+        },
+        .Object => {
+            let res_field = cursor.opt_field("result")?
+            if res_field is .Some(_) {
+                let resp = std.json.decode<OrbixCliResponse>(raw)?
+                return convert_orbix_cli_agents(resp.result.agents)
+            }
+            let agents_field = cursor.opt_field("agents")?
+            if agents_field is .Some(_) {
+                let env = std.json.decode<AgentListEnvelope>(raw)?
+                if !env.agents.is_empty() && needs_orbix_normalization(env.agents) {
+                    let alt = std.json.decode<OrbixCliAgentListResult>(raw)?
+                    return convert_orbix_cli_agents(alt.agents)
+                }
+                return env.agents
+            }
+            let _ = cursor.field("agents")?
+            Vec.new<AgentRecord>()
+        },
+        _ => std.json.decode<Vec<AgentRecord>>(raw)?,
+    }
+}
+
+pub fn summarize_agents(ranked: Vec<AgentRecord>) -> TriageSummary {
+    let blocked: u64 = 0u64
+    let working: u64 = 0u64
+    let done: u64 = 0u64
+    let idle: u64 = 0u64
+    let other: u64 = 0u64
+    for a in ranked {
+        let p = status_priority(a.status)
+        if p == 0u64 {
+            blocked = blocked + 1u64
+        } else if p == 1u64 {
+            working = working + 1u64
+        } else if p == 2u64 {
+            done = done + 1u64
+        } else if p == 3u64 {
+            idle = idle + 1u64
+        } else {
+            other = other + 1u64
+        }
+    }
+    TriageSummary {
+        total: ranked.len(),
+        blocked,
+        working,
+        done,
+        idle,
+        other,
+    }
+}
+
+pub fn build_triage_report(agents: Vec<AgentRecord>) -> TriageReport {
+    let ranked = rank_agents(agents)
+    let summary = summarize_agents(ranked)
+    let entries = Vec.with_capacity<RankedAgent>(ranked.len())
+    for i in 0u64..ranked.len() {
+        let a = ranked[i]
+        entries.push(RankedAgent {
+            rank: i + 1u64,
+            priority: status_priority(a.status),
+            pane_id: a.pane_id.clone(),
+            agent: a.agent.clone(),
+            status: a.status.clone(),
+            workspace: a.workspace.clone(),
+            summary: a.summary.clone(),
+        })
+    }
+    TriageReport {
+        summary,
+        agents: entries,
+    }
+}
+
+pub fn encode_triage_report_json(report: TriageReport) -> str {
+    let out = std.bytes.Bytes.new()
+    let opts = std.json.PrettyOptions { indent: 2u64, max_output: 0u64, escape_non_ascii: false }
+    std.json.encode_pretty_into<TriageReport>(report, opts, mut out)
+    out.push_str("\n")
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => std.json.encode<TriageReport>(report),
+    }
+}
+
+priv fn truncate_text(s: str, max_bytes: u64) -> str {
+    if s.len() <= max_bytes {
+        return s.clone()
+    }
+    if max_bytes <= 3u64 {
+        let cut = s.floor_char_boundary(max_bytes)
+        let view_part: view str = s[0u64..cut]
+        return view_part.to_owned()
+    }
+    let cut = s.floor_char_boundary(max_bytes - 3u64)
+    let out = std.text.with_capacity(cut + 3u64)
+    let prefix: view str = s[0u64..cut]
+    out.push(prefix)
+    out.push("...")
+    out
+}
+
+priv fn push_padded(mut out: str, text: str, width: u64) {
+    let clamped = truncate_text(text, width)
+    out.push(clamped)
+    if clamped.len() < width {
+        let pad = width - clamped.len()
+        for _ in 0u64..pad {
+            std.text.push_byte(mut out, 32u8)
+        }
+    }
+}
+
+priv fn status_ansi_color(status: str) -> str {
+    let p = status_priority(status)
+    if p == 0u64 {
+        ANSI_ARTERIAL_BOLD
+    } else if p == 1u64 {
+        ANSI_AMBER
+    } else if p == 2u64 {
+        ANSI_SAGE
+    } else {
+        ANSI_MUTED
+    }
+}
+
+priv fn status_label(status: str) -> str {
+    let norm = normalize_status(status)
+    if norm.is_empty() {
+        "UNKNOWN"
+    } else {
+        ascii_upper_str(norm)
+    }
+}
+
+priv fn push_crimson_rule(mut out: str, width: u64) {
+    out.push(ANSI_CRIMSON)
+    for _ in 0u64..width {
+        out.push("━")
+    }
+    out.push(ANSI_RESET)
+    out.push("\n")
+}
+
+pub fn render_triage_table(agents: Vec<AgentRecord>) -> str {
+    let ranked = rank_agents(agents)
+    let summary = summarize_agents(ranked)
+    let out = std.text.with_capacity(512u64)
+
+    push_crimson_rule(mut out, 74u64)
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("ORBIX BLOOD TRIAGE")
+    out.push(ANSI_RESET)
+    out.push("  ")
+    out.push(ANSI_ARTERIAL)
+    out.push("blocked:")
+    std.text.push_u64(mut out, summary.blocked)
+    out.push(ANSI_MUTED)
+    out.push("  |  ")
+    out.push(ANSI_AMBER)
+    out.push("working:")
+    std.text.push_u64(mut out, summary.working)
+    out.push(ANSI_MUTED)
+    out.push("  |  ")
+    out.push(ANSI_SAGE)
+    out.push("done:")
+    std.text.push_u64(mut out, summary.done)
+    out.push(ANSI_MUTED)
+    out.push("  |  idle:")
+    std.text.push_u64(mut out, summary.idle)
+    out.push("  |  total:")
+    std.text.push_u64(mut out, summary.total)
+    out.push(ANSI_RESET)
+    out.push("\n")
+    push_crimson_rule(mut out, 74u64)
+
+    if ranked.is_empty() {
+        out.push(ANSI_MUTED)
+        out.push("No active Orbix agents reported.\n")
+        out.push(ANSI_RESET)
+        push_crimson_rule(mut out, 74u64)
+        return out
+    }
+
+    out.push(ANSI_CRIMSON)
+    push_padded(mut out, "RANK", 6u64)
+    push_padded(mut out, "STATUS", 10u64)
+    push_padded(mut out, "PANE", 14u64)
+    push_padded(mut out, "AGENT", 12u64)
+    push_padded(mut out, "WORKSPACE", 14u64)
+    out.push("SUMMARY")
+    out.push(ANSI_RESET)
+    out.push("\n")
+
+    for i in 0u64..ranked.len() {
+        let a = ranked[i]
+        let rank_num = i + 1u64
+        let rank_str = "#${rank_num}"
+        let badge = status_label(a.status)
+        let color = status_ansi_color(a.status)
+
+        out.push(ANSI_MUTED)
+        push_padded(mut out, rank_str, 6u64)
+        out.push(color)
+        push_padded(mut out, badge, 10u64)
+        out.push(if status_priority(a.status) == 0u64 { ANSI_ARTERIAL } else { ANSI_TEXT })
+        push_padded(mut out, a.pane_id, 14u64)
+        out.push(ANSI_TEXT)
+        push_padded(mut out, a.agent, 12u64)
+        out.push(ANSI_MUTED)
+        push_padded(mut out, a.workspace, 14u64)
+        out.push(ANSI_TEXT)
+        out.push(truncate_text(a.summary, 42u64))
+        out.push(ANSI_RESET)
+        out.push("\n")
+    }
+
+    push_crimson_rule(mut out, 74u64)
+    out
+}
+
+pub fn render_pulse_dashboard(agents: Vec<AgentRecord>, events: Vec<str>) -> str {
+    let ranked = rank_agents(agents)
+    let summary = summarize_agents(ranked)
+    let out = std.text.with_capacity(768u64)
+
+    push_crimson_rule(mut out, 70u64)
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("ORBIX BLOOD PULSE")
+    out.push(ANSI_MUTED)
+    out.push("  //  Bloodhound Telemetry")
+    out.push(ANSI_RESET)
+    out.push("\n")
+    push_crimson_rule(mut out, 70u64)
+
+    out.push(ANSI_ARTERIAL_BOLD)
+    out.push("BLOCKED ")
+    std.text.push_u64(mut out, summary.blocked)
+    out.push(ANSI_MUTED)
+    out.push("   ")
+    out.push(ANSI_AMBER)
+    out.push("WORKING ")
+    std.text.push_u64(mut out, summary.working)
+    out.push(ANSI_MUTED)
+    out.push("   ")
+    out.push(ANSI_SAGE)
+    out.push("DONE ")
+    std.text.push_u64(mut out, summary.done)
+    out.push(ANSI_MUTED)
+    out.push("   IDLE ")
+    std.text.push_u64(mut out, summary.idle)
+    if summary.other > 0u64 {
+        out.push("   OTHER ")
+        std.text.push_u64(mut out, summary.other)
+    }
+    out.push(ANSI_RESET)
+    out.push("\n\n")
+
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("RANKED AGENTS")
+    out.push(ANSI_RESET)
+    out.push("\n")
+
+    if ranked.is_empty() {
+        out.push(ANSI_MUTED)
+        out.push("  (no active agents)\n")
+        out.push(ANSI_RESET)
+    } else {
+        let shown = if ranked.len() > MAX_PULSE_AGENTS { MAX_PULSE_AGENTS } else { ranked.len() }
+        for i in 0u64..shown {
+            let a = ranked[i]
+            let color = status_ansi_color(a.status)
+            let badge = status_label(a.status)
+            let rank_num = i + 1u64
+
+            out.push(ANSI_MUTED)
+            out.push("  #")
+            std.text.push_u64(mut out, rank_num)
+            out.push(" ")
+            out.push(color)
+            push_padded(mut out, badge, 9u64)
+            out.push(if status_priority(a.status) == 0u64 { ANSI_ARTERIAL } else { ANSI_TEXT })
+            push_padded(mut out, a.pane_id, 12u64)
+            out.push(ANSI_TEXT)
+            push_padded(mut out, a.agent, 11u64)
+            out.push(ANSI_MUTED)
+            push_padded(mut out, a.workspace, 12u64)
+            out.push(ANSI_TEXT)
+            out.push(truncate_text(a.summary, 28u64))
+            out.push(ANSI_RESET)
+            out.push("\n")
+        }
+        if ranked.len() > shown {
+            let hidden = ranked.len() - shown
+            out.push(ANSI_MUTED)
+            out.push("  ... and ")
+            std.text.push_u64(mut out, hidden)
+            out.push(" more agent(s)\n")
+            out.push(ANSI_RESET)
+        }
+    }
+
+    out.push("\n")
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("RECENT WORKTREE EVENTS")
+    out.push(ANSI_RESET)
+    out.push("\n")
+
+    if events.is_empty() {
+        out.push(ANSI_MUTED)
+        out.push("  (no worktree events recorded yet)\n")
+        out.push(ANSI_RESET)
+    } else {
+        for ev in events {
+            out.push(ANSI_CRIMSON)
+            out.push("  > ")
+            out.push(ANSI_TEXT)
+            out.push(truncate_text(ev, 64u64))
+            out.push(ANSI_RESET)
+            out.push("\n")
+        }
+    }
+
+    push_crimson_rule(mut out, 70u64)
+    out
+}
+
+pub fn bytes_contains_ci(haystack: [u8], needle: [u8]) -> bool {
+    let nlen = needle.len()
+    let hlen = haystack.len()
+    if nlen == 0u64 {
+        return true
+    }
+    if nlen > hlen {
+        return false
+    }
+    let first = ascii_lower_byte(needle[0u64])
+    let last_start = hlen - nlen
+    for i in 0u64..=last_start {
+        if ascii_lower_byte(haystack[i]) == first {
+            let matched = for j in 1u64..nlen {
+                if ascii_lower_byte(haystack[i + j]) != ascii_lower_byte(needle[j]) {
+                    break false
+                }
+            } else {
+                true
+            }
+            if matched {
+                return true
+            }
+        }
+    }
+    false
+}
+
+priv fn line_matches_default_markers(line: [u8]) -> bool {
+    bytes_contains_ci(line, "error")
+        || bytes_contains_ci(line, "panic")
+        || bytes_contains_ci(line, "blocked")
+        || bytes_contains_ci(line, "failed")
+        || bytes_contains_ci(line, "fatal")
+}
+
+priv fn looks_binary(data: [u8]) -> bool {
+    let check_len = if data.len() > 512u64 { 512u64 } else { data.len() }
+    for i in 0u64..check_len {
+        if data[i] == 0u8 {
+            return true
+        }
+    }
+    false
+}
+
+pub fn scan_bytes_for_matches(
+    path: str,
+    data: [u8],
+    pattern: Option<str>,
+    max_matches: u64,
+) -> Vec<LogMatch> {
+    let matches = Vec.new<LogMatch>()
+    if data.is_empty() || looks_binary(data) {
+        return matches
+    }
+    let total = data.len()
+    let start: u64 = 0u64
+    let line_num: u64 = 1u64
+
+    while start < total {
+        let end = start
+        while end < total && data[end] != 10u8 {
+            end = end + 1u64
+        }
+        let line_end = if end > start && data[end - 1u64] == 13u8 {
+            end - 1u64
+        } else {
+            end
+        }
+        let line: [u8] = data[start..line_end]
+        let is_hit = match pattern {
+            .Some(pat) if !pat.is_empty() => bytes_contains_ci(line, pat),
+            _ => line_matches_default_markers(line),
+        }
+        if is_hit {
+            let trimmed = std.bytes.trim_ascii(line)
+            let snippet = truncate_text(std.text.from_utf8_lossy(trimmed), MAX_SNIPPET_BYTES)
+            matches.push(LogMatch {
+                path: path.clone(),
+                line_num,
+                snippet,
+            })
+            if max_matches > 0u64 && matches.len() >= max_matches {
+                break
+            }
+        }
+        start = if end < total { end + 1u64 } else { total }
+        line_num = line_num + 1u64
+    }
+    matches
+}
+
+priv fn should_skip_dir_name(name: str) -> bool {
+    name == ".git"
+        || name == "target"
+        || name == "node_modules"
+        || name == ".blood"
+        || name == "build"
+        || name == "bin"
+}
+
+priv fn scan_file_into(
+    file_path: str,
+    pattern: Option<str>,
+    mut acc: ScanResult,
+) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if acc.truncated {
+        return
+    }
+    let st = std.sys.Fs.stat(file_path)?
+    if st.kind != std.sys.FileKind.File || st.len > MAX_SCAN_FILE_BYTES {
+        return
+    }
+    let raw = std.sys.Fs.read(file_path)?
+    acc.files_scanned = acc.files_scanned + 1u64
+    let remaining = if acc.matches.len() < MAX_SCAN_MATCHES {
+        MAX_SCAN_MATCHES - acc.matches.len()
+    } else {
+        0u64
+    }
+    if remaining == 0u64 {
+        acc.truncated = true
+        return
+    }
+    let found = scan_bytes_for_matches(file_path, raw.view_of(), pattern, remaining)
+    for item in move found {
+        acc.matches.push(move item)
+        acc.total_matches = acc.total_matches + 1u64
+    }
+    if acc.matches.len() >= MAX_SCAN_MATCHES {
+        acc.truncated = true
+    }
+}
+
+priv fn scan_dir_recursive(
+    dir_path: str,
+    pattern: Option<str>,
+    depth: u64,
+    mut acc: ScanResult,
+) needs { std.sys.Fs } fails { std.sys.IoError } {
+    if acc.truncated || depth > MAX_SCAN_DEPTH {
+        return
+    }
+    let entries = std.sys.Fs.list(dir_path)?
+    for entry in entries {
+        if acc.truncated {
+            break
+        }
+        let child_path = std.path.join(dir_path, entry.name)
+        match entry.kind {
+            .File => scan_file_into(child_path, pattern, mut acc)?,
+            .Dir => {
+                if !should_skip_dir_name(entry.name) {
+                    scan_dir_recursive(child_path, pattern, depth + 1u64, mut acc)?
+                }
+            },
+            _ => (),
+        }
+    }
+}
+
+pub fn scan_path(target: str, pattern: Option<str>) -> ScanResult needs { std.sys.Fs } fails { std.sys.IoError } {
+    let acc = ScanResult {
+        files_scanned: 0u64,
+        total_matches: 0u64,
+        truncated: false,
+        matches: Vec.new<LogMatch>(),
+    }
+    let st = std.sys.Fs.stat(target)?
+    match st.kind {
+        .File => scan_file_into(target, pattern, mut acc)?,
+        .Dir => scan_dir_recursive(target, pattern, 0u64, mut acc)?,
+        _ => (),
+    }
+    acc
+}
+
+pub fn render_scan_result(target: str, pattern: Option<str>, result: ScanResult) -> str {
+    let out = std.text.with_capacity(512u64)
+    let pat_label = match pattern {
+        .Some(p) if !p.is_empty() => p.clone(),
+        _ => "error|panic|blocked|failed|fatal",
+    }
+
+    push_crimson_rule(mut out, 74u64)
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("ORBIX BLOOD LOG SCAN")
+    out.push(ANSI_MUTED)
+    out.push("  path=")
+    out.push(ANSI_TEXT)
+    out.push(target)
+    out.push(ANSI_MUTED)
+    out.push("  pattern=")
+    out.push(ANSI_ARTERIAL)
+    out.push(pat_label)
+    out.push(ANSI_RESET)
+    out.push("\n")
+    push_crimson_rule(mut out, 74u64)
+
+    if result.matches.is_empty() {
+        out.push(ANSI_SAGE)
+        out.push("Clean: no matching log lines found.\n")
+        out.push(ANSI_RESET)
+    } else {
+        for m in result.matches {
+            out.push(ANSI_CRIMSON)
+            out.push(m.path)
+            out.push(ANSI_MUTED)
+            out.push(":")
+            out.push(ANSI_ARTERIAL_BOLD)
+            std.text.push_u64(mut out, m.line_num)
+            out.push(ANSI_MUTED)
+            out.push(": ")
+            out.push(ANSI_TEXT)
+            out.push(m.snippet)
+            out.push(ANSI_RESET)
+            out.push("\n")
+        }
+    }
+
+    push_crimson_rule(mut out, 74u64)
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("Matches: ")
+    out.push(if result.total_matches > 0u64 { ANSI_ARTERIAL_BOLD } else { ANSI_SAGE })
+    std.text.push_u64(mut out, result.total_matches)
+    out.push(ANSI_MUTED)
+    out.push("  |  Files scanned: ")
+    std.text.push_u64(mut out, result.files_scanned)
+    if result.truncated {
+        out.push("  |  (limit reached)")
+    }
+    out.push(ANSI_RESET)
+    out.push("\n")
+    out
+}
+
+pub fn normalize_event_line(raw: str) -> str {
+    let trimmed = std.text.trim(raw)
+    if trimmed.is_empty() {
+        return "{}"
+    }
+    let bytes: [u8] = trimmed
+    let out = std.bytes.Bytes.with_capacity(bytes.len())
+    for i in 0u64..bytes.len() {
+        let b = bytes[i]
+        if b == 10u8 || b == 13u8 {
+            out.push_byte(32u8)
+        } else {
+            out.push_byte(b)
+        }
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => trimmed,
+    }
+}
+
+pub fn record_worktree_event(
+    state_dir: str,
+    raw_event: str,
+) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.make_dir_all(state_dir)?
+    let events_path = std.path.join(state_dir, "events.jsonl")
+    let existing = if std.sys.Fs.exists(events_path)? {
+        std.sys.Fs.read_text(events_path)?
+    } else {
+        ""
+    }
+    let record = normalize_event_line(raw_event)
+    let out = std.bytes.Bytes.with_capacity(existing.len() + record.len() + 2u64)
+    if !existing.is_empty() {
+        out.push_str(existing)
+        if !existing.ends_with("\n") {
+            out.push_str("\n")
+        }
+    }
+    out.push_str(record)
+    out.push_str("\n")
+    let content = out.to_str()?
+    std.sys.write_text(events_path, content)?
+    events_path
+}
+
+pub fn read_recent_events(
+    state_dir: str,
+    limit: u64,
+) -> Vec<str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let recent = Vec.new<str>()
+    if state_dir.is_empty() || limit == 0u64 {
+        return recent
+    }
+    let events_path = std.path.join(state_dir, "events.jsonl")
+    if !std.sys.Fs.exists(events_path)? {
+        return recent
+    }
+    let raw = std.sys.Fs.read_text(events_path)?
+    let all = Vec.new<str>()
+    for line in raw.lines() {
+        let trimmed = std.text.trim(line)
+        if !trimmed.is_empty() {
+            all.push(trimmed)
+        }
+    }
+    let count = all.len()
+    let take = if count > limit { limit } else { count }
+    for i in 0u64..take {
+        let idx = count - 1u64 - i
+        recent.push(all[idx].clone())
+    }
+    recent
+}
+
+priv fn resolve_orbix_bin() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("ORBIX_BIN_PATH") {
+        .Some(v) => {
+            let trimmed = std.text.trim(v)
+            if trimmed.is_empty() { "orbix" } else { trimmed }
+        },
+        .None => "orbix",
+    }
+}
+
+priv fn resolve_state_dir() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("ORBIX_PLUGIN_STATE_DIR") {
+        .Some(v) => {
+            let trimmed = std.text.trim(v)
+            if trimmed.is_empty() { ".orbix-blood-state" } else { trimmed }
+        },
+        .None => ".orbix-blood-state",
+    }
+}
+
+priv fn load_agents(
+    input_path: Option<str>,
+) -> Vec<AgentRecord> needs { std.sys.Fs, std.sys.Env, std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    match input_path {
+        .Some(path) => {
+            let raw = std.sys.Fs.read_text(path)?
+            parse_agents_json(raw)?
+        },
+        .None => {
+            let bin = resolve_orbix_bin()
+            let cmd = std.sys.command(bin)
+            std.sys.arg(mut cmd, "agent")
+            std.sys.arg(mut cmd, "list")
+            std.sys.arg(mut cmd, "--json")
+            let output = std.sys.Process.run(cmd)?
+            parse_agents_json(output.stdout)?
+        },
+    }
+}
+
+priv fn write_stdout(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(text)?
+}
+
+pub fn render_help() -> str {
+    let out = std.text.with_capacity(512u64)
+    push_crimson_rule(mut out, 68u64)
+    out.push(ANSI_CRIMSON_BOLD)
+    out.push("orbix-blood")
+    out.push(ANSI_MUTED)
+    out.push("  //  Native Blood Workflow Plugin for Orbix\n")
+    out.push(ANSI_RESET)
+    push_crimson_rule(mut out, 68u64)
+    out.push(ANSI_TEXT)
+    out.push("Usage:\n")
+    out.push("  orbix-blood triage [--input FILE] [--json]\n")
+    out.push("  orbix-blood focus-blocked [--input FILE] [--dry-run]\n")
+    out.push("  orbix-blood scan-logs [PATH] [PATTERN]\n")
+    out.push("  orbix-blood pulse [--input FILE]\n")
+    out.push("  orbix-blood on-worktree-created [--event JSON]\n")
+    out.push("  orbix-blood help\n")
+    out.push(ANSI_RESET)
+    push_crimson_rule(mut out, 68u64)
+    out
+}
+
+priv fn cmd_triage(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let input_path: Option<str> = Option.None
+    let as_json = false
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--json" {
+            as_json = true
+            i = i + 1u64
+        } else if a == "--input" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "triage: --input requires a file path" }
+            }
+            input_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else {
+            fail CliError { message: "triage: unknown argument '${a}'" }
+        }
+    }
+    let agents = load_agents(input_path)?
+    if as_json {
+        let report = build_triage_report(agents)
+        write_stdout(encode_triage_report_json(report))?
+    } else {
+        write_stdout(render_triage_table(agents))?
+    }
+}
+
+priv fn cmd_focus_blocked(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let input_path: Option<str> = Option.None
+    let dry_run = false
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--dry-run" {
+            dry_run = true
+            i = i + 1u64
+        } else if a == "--input" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "focus-blocked: --input requires a file path" }
+            }
+            input_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else {
+            fail CliError { message: "focus-blocked: unknown argument '${a}'" }
+        }
+    }
+    let agents = load_agents(input_path)?
+    let ranked = rank_agents(agents)
+    let chosen = select_first_blocked(ranked)
+    match chosen {
+        .None => {
+            write_stdout("${ANSI_MUTED}No blocked Orbix agents found.${ANSI_RESET}\n")?
+        },
+        .Some(pane_id) => {
+            if dry_run {
+                let reason = "blocked (highest triage priority)"
+                write_stdout("${ANSI_ARTERIAL_BOLD}${pane_id}${ANSI_RESET} ${ANSI_MUTED}(dry-run: ${reason})${ANSI_RESET}\n")?
+            } else {
+                let bin = resolve_orbix_bin()
+                let cmd = std.sys.command(bin)
+                std.sys.arg(mut cmd, "pane")
+                std.sys.arg(mut cmd, "focus")
+                std.sys.arg(mut cmd, pane_id)
+                let _ = std.sys.Process.run(cmd)?
+                write_stdout("${ANSI_CRIMSON}Focused blocked pane:${ANSI_RESET} ${ANSI_ARTERIAL_BOLD}${pane_id}${ANSI_RESET}\n")?
+            }
+        },
+    }
+}
+
+priv fn cmd_scan_logs(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Stdio } fails { CliError, std.sys.IoError } {
+    if args.len() > 3u64 {
+        fail CliError { message: "scan-logs: expected at most [PATH] [PATTERN]" }
+    }
+    let target = if args.len() >= 2u64 { args[1u64].clone() } else { "." }
+    let pattern: Option<str> = if args.len() >= 3u64 {
+        Option.Some(args[2u64].clone())
+    } else {
+        Option.None
+    }
+    let result = scan_path(target, pattern)?
+    write_stdout(render_scan_result(target, pattern, result))?
+}
+
+priv fn cmd_pulse(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let input_path: Option<str> = Option.None
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--input" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "pulse: --input requires a file path" }
+            }
+            input_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else {
+            fail CliError { message: "pulse: unknown argument '${a}'" }
+        }
+    }
+    let agents = load_agents(input_path)?
+    let state_dir = match std.sys.Env.var("ORBIX_PLUGIN_STATE_DIR") {
+        .Some(v) => std.text.trim(v),
+        .None => "",
+    }
+    let events = read_recent_events(state_dir, MAX_PULSE_EVENTS)?
+    write_stdout(render_pulse_dashboard(agents, events))?
+}
+
+priv fn cmd_on_worktree_created(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { CliError, std.sys.IoError, std.Malformed } {
+    let event_opt: Option<str> = Option.None
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--event" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "on-worktree-created: --event requires a JSON payload" }
+            }
+            event_opt = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else {
+            fail CliError { message: "on-worktree-created: unknown argument '${a}'" }
+        }
+    }
+    let raw_event = match event_opt {
+        .Some(v) => v,
+        .None => match std.sys.Env.var("ORBIX_PLUGIN_EVENT_JSON") {
+            .Some(v) => v,
+            .None => "{}",
+        },
+    }
+    let state_dir = resolve_state_dir()
+    let written = record_worktree_event(state_dir, raw_event)?
+    write_stdout("${ANSI_CRIMSON}Recorded worktree event:${ANSI_RESET} ${ANSI_TEXT}${written}${ANSI_RESET}\n")?
+}
+
+priv fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.is_empty() {
+        return try {
+            write_stdout(render_help())?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("orbix-blood: io error on '${path}': ${kind.message()}")
+                1u8
+            },
+        }
+    }
+    let sub = args[0u64]
+    if sub == "help" || sub == "--help" || sub == "-h" {
+        return try {
+            write_stdout(render_help())?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("orbix-blood: io error on '${path}': ${kind.message()}")
+                1u8
+            },
+        }
+    }
+    try {
+        if sub == "triage" {
+            cmd_triage(args)?
+        } else if sub == "focus-blocked" {
+            cmd_focus_blocked(args)?
+        } else if sub == "scan-logs" {
+            cmd_scan_logs(args)?
+        } else if sub == "pulse" {
+            cmd_pulse(args)?
+        } else if sub == "on-worktree-created" {
+            cmd_on_worktree_created(args)?
+        } else {
+            fail CliError { message: "unknown command '${sub}' (run 'orbix-blood help')" }
+        }
+        0u8
+    } catch {
+        CliError { message } => {
+            std.sys.Stdio.eprintln("orbix-blood: ${message}")
+            2u8
+        },
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("orbix-blood: io error on '${path}': ${kind.message()}")
+            1u8
+        },
+        std.sys.Nonzero { output } => {
+            let detail = std.text.trim(output.stderr)
+            if detail.is_empty() {
+                std.sys.Stdio.eprintln("orbix-blood: command exited nonzero (${output.status})")
+            } else {
+                std.sys.Stdio.eprintln("orbix-blood: command failed: ${detail}")
+            }
+            1u8
+        },
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("orbix-blood: invalid JSON at byte ${at} (expected ${expected})")
+            1u8
+        },
+        std.Malformed { at } => {
+            std.sys.Stdio.eprintln("orbix-blood: malformed UTF-8 at byte ${at}")
+            1u8
+        },
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_cli()
+    }
+}
+
+test "json decode array and wrapper plus deterministic ranking" {
+    let raw_array = r#"[{"pane_id":"pane-3","agent":"codex","status":"idle","workspace":"ws-b","summary":"waiting"},{"pane_id":"pane-9","agent":"claude","status":"blocked","workspace":"ws-a","summary":"approval"},{"pane_id":"pane-2","agent":"gemini","status":"working","workspace":"ws-a","summary":"building"},{"pane_id":"pane-1","agent":"claude","status":"blocked","workspace":"ws-a","summary":"merge conflict"},{"pane_id":"pane-5","agent":"codex","status":"done","workspace":"ws-b","summary":"tests green"}]"#
+    let parsed_array = parse_agents_json(raw_array)?
+    assert parsed_array.len() == 5u64
+    let ranked = rank_agents(parsed_array)
+    assert ranked[0u64].pane_id == "pane-1"
+    assert ranked[0u64].status == "blocked"
+    assert ranked[1u64].pane_id == "pane-9"
+    assert ranked[1u64].status == "blocked"
+    assert ranked[2u64].pane_id == "pane-2"
+    assert ranked[2u64].status == "working"
+    assert ranked[3u64].pane_id == "pane-5"
+    assert ranked[3u64].status == "done"
+    assert ranked[4u64].pane_id == "pane-3"
+    assert ranked[4u64].status == "idle"
+
+    let raw_wrapped = r#"{"agents":[{"pane_id":"p-b","agent":"claude","status":"done","workspace":"core","summary":"ok"},{"pane_id":"p-a","agent":"codex","status":"working","workspace":"core","summary":"compiling"}]}"#
+    let wrapped = parse_agents_json(raw_wrapped)?
+    let ranked_wrapped = rank_agents(wrapped)
+    assert ranked_wrapped.len() == 2u64
+    assert ranked_wrapped[0u64].pane_id == "p-a"
+    assert ranked_wrapped[1u64].pane_id == "p-b"
+
+    let raw_orbix = r#"{"id":"cli:agent:list","result":{"type":"agent_list","agents":[{"pane_id":"pane-42","agent":"claude","display_agent":"Claude Code","agent_status":"blocked","workspace_id":"ws-main","title":"needs permission"}]}}"#
+    let orbix_agents = parse_agents_json(raw_orbix)?
+    assert orbix_agents.len() == 1u64
+    assert orbix_agents[0u64].pane_id == "pane-42"
+    assert orbix_agents[0u64].agent == "Claude Code"
+    assert orbix_agents[0u64].status == "blocked"
+    assert orbix_agents[0u64].workspace == "ws-main"
+    assert orbix_agents[0u64].summary == "needs permission"
+}
+
+test "select_first_blocked picks lowest pane_id or None" {
+    let with_blocked: Vec<AgentRecord> = [
+        AgentRecord { pane_id: "pane-7", agent: "codex", status: "working", workspace: "ws", summary: "run" },
+        AgentRecord { pane_id: "pane-4", agent: "claude", status: "blocked", workspace: "ws", summary: "ask" },
+        AgentRecord { pane_id: "pane-2", agent: "gemini", status: "blocked", workspace: "ws", summary: "gate" },
+    ]
+    let picked = select_first_blocked(with_blocked)
+    assert picked == Option.Some("pane-2")
+
+    let without_blocked: Vec<AgentRecord> = [
+        AgentRecord { pane_id: "pane-1", agent: "codex", status: "working", workspace: "ws", summary: "run" },
+        AgentRecord { pane_id: "pane-2", agent: "claude", status: "done", workspace: "ws", summary: "ok" },
+        AgentRecord { pane_id: "pane-3", agent: "gemini", status: "idle", workspace: "ws", summary: "ready" },
+    ]
+    let none = select_first_blocked(without_blocked)
+    assert none == Option.None
+}
+
+test "bloodhound ansi renderer emits truecolor escapes and all rows" {
+    let agents: Vec<AgentRecord> = [
+        AgentRecord { pane_id: "pane-b", agent: "claude", status: "blocked", workspace: "core", summary: "needs confirm" },
+        AgentRecord { pane_id: "pane-w", agent: "codex", status: "working", workspace: "ui", summary: "running tests" },
+        AgentRecord { pane_id: "pane-i", agent: "gemini", status: "idle", workspace: "docs", summary: "ready" },
+    ]
+    let rendered = render_triage_table(agents)
+    assert rendered.contains("38;2;217;4;41")
+    assert rendered.contains("38;2;255;26;45")
+    assert rendered.contains("38;2;247;232;235")
+    assert rendered.contains("ORBIX BLOOD TRIAGE")
+    assert rendered.contains("pane-b")
+    assert rendered.contains("pane-w")
+    assert rendered.contains("pane-i")
+    assert rendered.contains("needs confirm")
+    assert rendered.contains("running tests")
+
+    let report = build_triage_report(agents)
+    let json_text = encode_triage_report_json(report)
+    let roundtrip = std.json.decode<TriageReport>(json_text)?
+    assert roundtrip.summary.total == 3u64
+    assert roundtrip.summary.blocked == 1u64
+    assert roundtrip.agents[0u64].pane_id == "pane-b"
+}
+
+test "native byte log scanner finds expected lines and ignores clean lines" {
+    let sample = "INFO boot complete\nWARN cache warm\nERROR failed to open socket\nDEBUG heartbeat ok\nthread main PANIC: index out of bounds\nstatus: BLOCKED waiting for approval\nINFO shutdown clean\n"
+    let default_hits = scan_bytes_for_matches("app.log", sample, Option.None, 50u64)
+    assert default_hits.len() == 3u64
+    assert default_hits[0u64].line_num == 3u64
+    assert default_hits[0u64].snippet.contains("failed to open socket")
+    assert default_hits[1u64].line_num == 5u64
+    assert default_hits[1u64].snippet.contains("PANIC")
+    assert default_hits[2u64].line_num == 6u64
+    assert default_hits[2u64].snippet.contains("BLOCKED")
+
+    let custom_hits = scan_bytes_for_matches("app.log", sample, Option.Some("heartbeat"), 50u64)
+    assert custom_hits.len() == 1u64
+    assert custom_hits[0u64].line_num == 4u64
+    assert custom_hits[0u64].path == "app.log"
+}
+
+test "worktree event persistence and pulse dashboard under MemFs" {
+    provide { std.sys.MemFs } {
+        let state_dir = "/state/orbix-blood"
+        let p1 = record_worktree_event(state_dir, r#"{"event":"worktree.created","branch":"feat/one"}"#)?
+        let p2 = record_worktree_event(state_dir, "  {\"event\":\"worktree.created\",\"branch\":\"feat/two\"}\n")?
+        assert p1 == "/state/orbix-blood/events.jsonl"
+        assert p2 == "/state/orbix-blood/events.jsonl"
+
+        let saved = std.sys.Fs.read_text(p1)?
+        let lines = saved.lines()
+        assert lines.len() == 2u64
+
+        let recent = read_recent_events(state_dir, 5u64)?
+        assert recent.len() == 2u64
+        assert recent[0u64].contains("feat/two")
+        assert recent[1u64].contains("feat/one")
+
+        let agents: Vec<AgentRecord> = [
+            AgentRecord { pane_id: "pane-1", agent: "claude", status: "blocked", workspace: "wt-two", summary: "awaiting input" },
+            AgentRecord { pane_id: "pane-2", agent: "codex", status: "done", workspace: "wt-one", summary: "ready to merge" },
+        ]
+        let pulse = render_pulse_dashboard(agents, recent)
+        assert pulse.contains("ORBIX BLOOD PULSE")
+        assert pulse.contains("38;2;217;4;41")
+        assert pulse.contains("38;2;255;26;45")
+        assert pulse.contains("BLOCKED 1")
+        assert pulse.contains("pane-1")
+        assert pulse.contains("feat/two")
+        assert pulse.contains("feat/one")
+    }
+}
+
+test "directory log scanner skips .git and binary files under MemFs" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/logs/sub")?
+        std.sys.Fs.make_dir_all("/logs/.git")?
+        std.sys.write_text("/logs/app.log", "INFO ok\nERROR socket reset\n")?
+        std.sys.write_text("/logs/sub/worker.log", "PANIC: worker died\n")?
+        std.sys.write_text("/logs/.git/HEAD", "ERROR should be skipped\n")?
+        let bin_bytes: Vec<u8> = [0u8, 69u8, 82u8, 82u8, 79u8, 82u8]
+        std.sys.Fs.write("/logs/blob.bin", bin_bytes)?
+
+        let res = scan_path("/logs", Option.None)?
+        assert res.files_scanned == 3u64
+        assert res.total_matches == 2u64
+
+        let rendered = render_scan_result("/logs", Option.None, res)
+        assert rendered.contains("ORBIX BLOOD LOG SCAN")
+        assert rendered.contains("38;2;217;4;41")
+        assert rendered.contains("Matches:")
+        assert rendered.contains("socket reset")
+        assert rendered.contains("worker died")
+    }
+}

@@ -1,0 +1,135 @@
+namespace orbix_verify
+
+// Bloodhound Palette WCAG 2.1 Integer/Scaled Relative Luminance, Contrast Ratio, and Hex Codec.
+
+@derive(Copy, Eq, Hash, Show)
+pub struct Rgb {
+    pub r: u8
+    pub g: u8
+    pub b: u8
+}
+
+// Exact WCAG 2.1 sRGB linearization lookup table scaled by 1_000_000:
+//   s = c / 255.0
+//   lin(c) = s / 12.92                 if s <= 0.04045
+//          = ((s + 0.055) / 1.055)^2.4 otherwise
+// Strictly increasing for all c in 0..=255, with lin(0) = 0 and lin(255) = 1_000_000.
+const SRGB_LINEAR_LUT: [u64; 256] = [
+    0u64, 304u64, 607u64, 911u64, 1214u64, 1518u64, 1821u64, 2125u64,
+    2428u64, 2732u64, 3035u64, 3347u64, 3677u64, 4025u64, 4391u64, 4777u64,
+    5182u64, 5605u64, 6049u64, 6512u64, 6995u64, 7499u64, 8023u64, 8568u64,
+    9134u64, 9721u64, 10330u64, 10960u64, 11612u64, 12286u64, 12983u64, 13702u64,
+    14444u64, 15209u64, 15996u64, 16807u64, 17642u64, 18500u64, 19382u64, 20289u64,
+    21219u64, 22174u64, 23153u64, 24158u64, 25187u64, 26241u64, 27321u64, 28426u64,
+    29557u64, 30713u64, 31896u64, 33105u64, 34340u64, 35601u64, 36889u64, 38204u64,
+    39546u64, 40915u64, 42311u64, 43735u64, 45186u64, 46665u64, 48172u64, 49707u64,
+    51269u64, 52861u64, 54480u64, 56128u64, 57805u64, 59511u64, 61246u64, 63010u64,
+    64803u64, 66626u64, 68478u64, 70360u64, 72272u64, 74214u64, 76185u64, 78187u64,
+    80220u64, 82283u64, 84376u64, 86500u64, 88656u64, 90842u64, 93059u64, 95307u64,
+    97587u64, 99899u64, 102242u64, 104616u64, 107023u64, 109462u64, 111932u64, 114435u64,
+    116971u64, 119538u64, 122139u64, 124772u64, 127438u64, 130136u64, 132868u64, 135633u64,
+    138432u64, 141263u64, 144128u64, 147027u64, 149960u64, 152926u64, 155926u64, 158961u64,
+    162029u64, 165132u64, 168269u64, 171441u64, 174647u64, 177888u64, 181164u64, 184475u64,
+    187821u64, 191202u64, 194618u64, 198069u64, 201556u64, 205079u64, 208637u64, 212231u64,
+    215861u64, 219526u64, 223228u64, 226966u64, 230740u64, 234551u64, 238398u64, 242281u64,
+    246201u64, 250158u64, 254152u64, 258183u64, 262251u64, 266356u64, 270498u64, 274677u64,
+    278894u64, 283149u64, 287441u64, 291771u64, 296138u64, 300544u64, 304987u64, 309469u64,
+    313989u64, 318547u64, 323143u64, 327778u64, 332452u64, 337164u64, 341914u64, 346704u64,
+    351533u64, 356400u64, 361307u64, 366253u64, 371238u64, 376262u64, 381326u64, 386429u64,
+    391572u64, 396755u64, 401978u64, 407240u64, 412543u64, 417885u64, 423268u64, 428690u64,
+    434154u64, 439657u64, 445201u64, 450786u64, 456411u64, 462077u64, 467784u64, 473531u64,
+    479320u64, 485150u64, 491021u64, 496933u64, 502886u64, 508881u64, 514918u64, 520996u64,
+    527115u64, 533276u64, 539479u64, 545724u64, 552011u64, 558340u64, 564712u64, 571125u64,
+    577580u64, 584078u64, 590619u64, 597202u64, 603827u64, 610496u64, 617207u64, 623960u64,
+    630757u64, 637597u64, 644480u64, 651406u64, 658375u64, 665387u64, 672443u64, 679542u64,
+    686685u64, 693872u64, 701102u64, 708376u64, 715694u64, 723055u64, 730461u64, 737910u64,
+    745404u64, 752942u64, 760525u64, 768151u64, 775822u64, 783538u64, 791298u64, 799103u64,
+    806952u64, 814847u64, 822786u64, 830770u64, 838799u64, 846873u64, 854993u64, 863157u64,
+    871367u64, 879622u64, 887923u64, 896269u64, 904661u64, 913099u64, 921582u64, 930111u64,
+    938686u64, 947307u64, 955973u64, 964686u64, 973445u64, 982251u64, 991102u64, 1000000u64,
+]
+
+pub fn Rgb.bloodhound_obsidian() -> Rgb {
+    Rgb { r: 0x10u8, g: 0x04u8, b: 0x07u8 }
+}
+
+pub fn Rgb.bloodhound_primary() -> Rgb {
+    Rgb { r: 0xf7u8, g: 0xe8u8, b: 0xebu8 }
+}
+
+pub fn Rgb.bloodhound_arterial() -> Rgb {
+    Rgb { r: 0xffu8, g: 0x1au8, b: 0x2du8 }
+}
+
+pub fn Rgb.bloodhound_crimson() -> Rgb {
+    Rgb { r: 0xd9u8, g: 0x04u8, b: 0x29u8 }
+}
+
+pub fn srgb_linear_scaled(channel: u8) -> u64 {
+    SRGB_LINEAR_LUT[channel.to_u64()]
+}
+
+// Relative luminance scaled by 10_000_000_000 (10^10):
+//   L = 0.2126 * R_lin + 0.7152 * G_lin + 0.0722 * B_lin
+pub fn Rgb.luminance_scaled(c: Rgb) -> u64 {
+    2126u64 * srgb_linear_scaled(c.r)
+        + 7152u64 * srgb_linear_scaled(c.g)
+        + 722u64 * srgb_linear_scaled(c.b)
+}
+
+// WCAG contrast ratio scaled by 1000 (milli-ratio):
+//   4500 = 4.500:1, 12000 = 12.000:1, 21000 = 21.000:1.
+pub fn contrast_ratio_milli(a: Rgb, b: Rgb) -> u64 {
+    let la = a.luminance_scaled()
+    let lb = b.luminance_scaled()
+    let hi = std.num.max(la, lb)
+    let lo = std.num.min(la, lb)
+    let offset = 500000000u64
+    ((hi + offset) * 1000u64) / (lo + offset)
+}
+
+priv fn hex_nibble_lower(n: u8) -> u8 {
+    let v = n & 0x0fu8
+    if v < 10u8 { 48u8 + v } else { 87u8 + v }
+}
+
+priv fn hex_nibble_upper(n: u8) -> u8 {
+    let v = n & 0x0fu8
+    if v < 10u8 { 48u8 + v } else { 55u8 + v }
+}
+
+priv fn parse_hex_nibble(b: u8) -> Option<u8> {
+    if b >= 48u8 && b <= 57u8 {
+        .Some(b - 48u8)
+    } else if b >= 97u8 && b <= 102u8 {
+        .Some(b - 87u8)
+    } else if b >= 65u8 && b <= 70u8 {
+        .Some(b - 55u8)
+    } else {
+        .None
+    }
+}
+
+priv fn parse_hex_byte(hi: u8, lo: u8) -> Option<u8> {
+    let h = parse_hex_nibble(hi)?
+    let l = parse_hex_nibble(lo)?
+    .Some((h << 4) | l)
+}
+
+pub fn Rgb.to_hex(c: Rgb) -> str {
+    let out = "#"
+    std.text.push_hex_u64(mut out, c.r.to_u64(), 2u64)
+    std.text.push_hex_u64(mut out, c.g.to_u64(), 2u64)
+    std.text.push_hex_u64(mut out, c.b.to_u64(), 2u64)
+    out
+}
+
+pub fn Rgb.from_hex(text: str) -> Option<Rgb> {
+    if text.len() != 7u64 || text.byte(0u64) != 35u8 {
+        return .None
+    }
+    let r = parse_hex_byte(text.byte(1u64), text.byte(2u64))?
+    let g = parse_hex_byte(text.byte(3u64), text.byte(4u64))?
+    let b = parse_hex_byte(text.byte(5u64), text.byte(6u64))?
+    .Some(Rgb { r, g, b })
+}

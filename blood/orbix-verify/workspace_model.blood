@@ -1,0 +1,444 @@
+namespace orbix_verify
+
+// Model 2: Exhaustive BFS State-Space Model Checker for Orbix Workspace / Tab / Pane & Popup Focus.
+//
+// Bounded model: up to 3 tabs, up to 3 panes per tab.
+// Proves across every reachable state and transition:
+// 1. `tab_count >= 1`, every open tab `i < tab_count` has `pane_count(i) >= 1`,
+//    and inactive tab slots have `0` panes and `0` focus.
+// 2. `active_tab < tab_count` and every open tab's focused pane `< pane_count(i)`.
+// 3. Opening a popup snapshots `(active_tab, focused_pane)` and closing it restores
+//    exact `(active_tab, focused_pane)` without modifying any tab or pane counts.
+// 4. While `popup_open` is true, tiled mutations are rejected/no-ops so background
+//    layout never drifts under popup focus.
+
+@derive(Copy, Eq, Hash, Show)
+pub enum WorkspaceAction {
+    SplitPane,
+    ClosePane,
+    FocusNext,
+    NewTab,
+    CloseTab,
+    OpenPopup,
+    ClosePopup,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub struct WorkspaceState {
+    pub tab_count: u8
+    pub panes_t0: u8
+    pub panes_t1: u8
+    pub panes_t2: u8
+    pub active_tab: u8
+    pub focus_t0: u8
+    pub focus_t1: u8
+    pub focus_t2: u8
+    pub popup_open: bool
+    pub saved_tab: u8
+    pub saved_pane: u8
+}
+
+pub struct WorkspaceVerifyReport {
+    pub ok: bool
+    pub states_explored: u64
+    pub transitions_checked: u64
+    pub violation: str
+    pub counterexample: Vec<WorkspaceAction>
+}
+
+@derive(Copy)
+priv struct WorkspaceBfsNode {
+    state: WorkspaceState
+    parent_idx: u64
+    has_parent: bool
+    via: WorkspaceAction
+}
+
+pub fn WorkspaceState.init() -> WorkspaceState {
+    WorkspaceState {
+        tab_count: 1u8,
+        panes_t0: 1u8,
+        panes_t1: 0u8,
+        panes_t2: 0u8,
+        active_tab: 0u8,
+        focus_t0: 0u8,
+        focus_t1: 0u8,
+        focus_t2: 0u8,
+        popup_open: false,
+        saved_tab: 0u8,
+        saved_pane: 0u8,
+    }
+}
+
+pub fn WorkspaceState.pane_count(s: WorkspaceState, tab: u8) -> u8 {
+    match tab {
+        0u8 => s.panes_t0,
+        1u8 => s.panes_t1,
+        2u8 => s.panes_t2,
+        _ => 0u8,
+    }
+}
+
+pub fn WorkspaceState.focus_of(s: WorkspaceState, tab: u8) -> u8 {
+    match tab {
+        0u8 => s.focus_t0,
+        1u8 => s.focus_t1,
+        2u8 => s.focus_t2,
+        _ => 0u8,
+    }
+}
+
+pub fn WorkspaceState.focused_pane(s: WorkspaceState) -> u8 {
+    s.focus_of(s.active_tab)
+}
+
+pub fn WorkspaceState.with_tab_slot(
+    s: WorkspaceState,
+    tab: u8,
+    panes: u8,
+    focus: u8,
+) -> WorkspaceState {
+    match tab {
+        0u8 => WorkspaceState { panes_t0: panes, focus_t0: focus, ..s },
+        1u8 => WorkspaceState { panes_t1: panes, focus_t1: focus, ..s },
+        2u8 => WorkspaceState { panes_t2: panes, focus_t2: focus, ..s },
+        _ => s,
+    }
+}
+
+pub fn WorkspaceState.with_focus(s: WorkspaceState, tab: u8, focus: u8) -> WorkspaceState {
+    match tab {
+        0u8 => WorkspaceState { focus_t0: focus, ..s },
+        1u8 => WorkspaceState { focus_t1: focus, ..s },
+        2u8 => WorkspaceState { focus_t2: focus, ..s },
+        _ => s,
+    }
+}
+
+pub fn WorkspaceState.same_counts(a: WorkspaceState, b: WorkspaceState) -> bool {
+    a.tab_count == b.tab_count
+        && a.panes_t0 == b.panes_t0
+        && a.panes_t1 == b.panes_t1
+        && a.panes_t2 == b.panes_t2
+}
+
+// 3 bits per u8 field + 1 bit for popup_open (31 bits total) so even out-of-range
+// mutant focus values never collide in the BFS visited set.
+pub fn WorkspaceState.key(s: WorkspaceState) -> u64 {
+    let pop: u64 = if s.popup_open { 1u64 } else { 0u64 }
+    s.tab_count.to_u64()
+        | (s.panes_t0.to_u64() << 3)
+        | (s.panes_t1.to_u64() << 6)
+        | (s.panes_t2.to_u64() << 9)
+        | (s.active_tab.to_u64() << 12)
+        | (s.focus_t0.to_u64() << 15)
+        | (s.focus_t1.to_u64() << 18)
+        | (s.focus_t2.to_u64() << 21)
+        | (pop << 24)
+        | (s.saved_tab.to_u64() << 25)
+        | (s.saved_pane.to_u64() << 28)
+}
+
+pub fn workspace_all_actions() -> [WorkspaceAction; 7] {
+    [
+        WorkspaceAction.SplitPane,
+        WorkspaceAction.ClosePane,
+        WorkspaceAction.FocusNext,
+        WorkspaceAction.NewTab,
+        WorkspaceAction.CloseTab,
+        WorkspaceAction.OpenPopup,
+        WorkspaceAction.ClosePopup,
+    ]
+}
+
+priv fn is_tiled_action(action: WorkspaceAction) -> bool {
+    action is .SplitPane | .ClosePane | .FocusNext | .NewTab | .CloseTab
+}
+
+priv fn close_active_tab(s: WorkspaceState) -> WorkspaceState {
+    if s.tab_count <= 1u8 {
+        return s
+    }
+    let new_count = s.tab_count - 1u8
+    let shifted = match s.active_tab {
+        0u8 => WorkspaceState {
+            tab_count: new_count,
+            panes_t0: s.panes_t1,
+            focus_t0: s.focus_t1,
+            panes_t1: s.panes_t2,
+            focus_t1: s.focus_t2,
+            panes_t2: 0u8,
+            focus_t2: 0u8,
+            ..s
+        },
+        1u8 => WorkspaceState {
+            tab_count: new_count,
+            panes_t1: s.panes_t2,
+            focus_t1: s.focus_t2,
+            panes_t2: 0u8,
+            focus_t2: 0u8,
+            ..s
+        },
+        _ => WorkspaceState {
+            tab_count: new_count,
+            panes_t2: 0u8,
+            focus_t2: 0u8,
+            ..s
+        },
+    }
+    let clamped_tab = if shifted.active_tab >= new_count {
+        new_count - 1u8
+    } else {
+        shifted.active_tab
+    }
+    WorkspaceState { active_tab: clamped_tab, ..shifted }
+}
+
+// Authoritative Orbix workspace / tab / pane / popup transition function.
+pub fn workspace_step_spec(s: WorkspaceState, action: WorkspaceAction) -> WorkspaceState {
+    if s.popup_open {
+        return match action {
+            .ClosePopup => {
+                let restored = s.with_focus(s.saved_tab, s.saved_pane)
+                WorkspaceState {
+                    active_tab: s.saved_tab,
+                    popup_open: false,
+                    saved_tab: 0u8,
+                    saved_pane: 0u8,
+                    ..restored
+                }
+            },
+            // Tiled mutations and redundant OpenPopup are rejected/no-ops while popup is open.
+            .SplitPane | .ClosePane | .FocusNext | .NewTab | .CloseTab | .OpenPopup => s,
+        }
+    }
+
+    match action {
+        .SplitPane => {
+            let p = s.pane_count(s.active_tab)
+            if p >= 3u8 {
+                s
+            } else {
+                let new_p = p + 1u8
+                s.with_tab_slot(s.active_tab, new_p, new_p - 1u8)
+            }
+        },
+        .ClosePane => {
+            let p = s.pane_count(s.active_tab)
+            if p > 1u8 {
+                let new_p = p - 1u8
+                let f = s.focus_of(s.active_tab)
+                let new_f = if f >= new_p { new_p - 1u8 } else { f }
+                s.with_tab_slot(s.active_tab, new_p, new_f)
+            } else if s.tab_count > 1u8 {
+                close_active_tab(s)
+            } else {
+                s
+            }
+        },
+        .FocusNext => {
+            let p = s.pane_count(s.active_tab)
+            let f = s.focus_of(s.active_tab)
+            if f + 1u8 < p {
+                s.with_focus(s.active_tab, f + 1u8)
+            } else {
+                let wrapped = s.with_focus(s.active_tab, 0u8)
+                let next_tab = (s.active_tab + 1u8) % s.tab_count
+                WorkspaceState { active_tab: next_tab, ..wrapped }
+            }
+        },
+        .NewTab => {
+            if s.tab_count >= 3u8 {
+                s
+            } else {
+                let new_idx = s.tab_count
+                let with_slot = s.with_tab_slot(new_idx, 1u8, 0u8)
+                WorkspaceState {
+                    tab_count: s.tab_count + 1u8,
+                    active_tab: new_idx,
+                    ..with_slot
+                }
+            }
+        },
+        .CloseTab => close_active_tab(s),
+        .OpenPopup => WorkspaceState {
+            popup_open: true,
+            saved_tab: s.active_tab,
+            saved_pane: s.focused_pane(),
+            ..s
+        },
+        .ClosePopup => s,
+    }
+}
+
+// Fail-first mutant: `ClosePane` fails to clamp `focused_pane` when closing the last pane in a tab.
+pub fn workspace_step_mutant_unclamped_focus(
+    s: WorkspaceState,
+    action: WorkspaceAction,
+) -> WorkspaceState {
+    if !s.popup_open && action is .ClosePane {
+        let p = s.pane_count(s.active_tab)
+        if p > 1u8 {
+            let new_p = p - 1u8
+            let f = s.focus_of(s.active_tab)
+            // Bug: leaves `f` unclamped instead of clamping to `new_p - 1`.
+            return s.with_tab_slot(s.active_tab, new_p, f)
+        }
+    }
+    workspace_step_spec(s, action)
+}
+
+priv fn check_workspace_state_invariants(s: WorkspaceState) -> Option<str> {
+    if s.tab_count < 1u8 || s.tab_count > 3u8 {
+        return .Some("tab_count out of bounds 1..=3")
+    }
+    if s.active_tab >= s.tab_count {
+        return .Some("active_tab out of bounds for tab_count")
+    }
+    for i in 0u8..3u8 {
+        let panes = s.pane_count(i)
+        let focus = s.focus_of(i)
+        if i < s.tab_count {
+            if panes < 1u8 || panes > 3u8 {
+                return .Some("open tab has invalid pane_count")
+            }
+            if focus >= panes {
+                return .Some("focused pane index out of bounds for tab pane_count")
+            }
+        } else {
+            if panes != 0u8 {
+                return .Some("inactive tab slot has non-zero pane_count")
+            }
+            if focus != 0u8 {
+                return .Some("inactive tab slot has non-zero focus")
+            }
+        }
+    }
+    if s.popup_open {
+        if s.saved_tab >= s.tab_count {
+            return .Some("popup saved_tab out of bounds")
+        }
+        if s.saved_pane >= s.pane_count(s.saved_tab) {
+            return .Some("popup saved_pane out of bounds")
+        }
+    } else if s.saved_tab != 0u8 || s.saved_pane != 0u8 {
+        return .Some("closed popup retained non-zero saved snapshot")
+    }
+    .None
+}
+
+priv fn check_workspace_transition_invariants(
+    prev: WorkspaceState,
+    action: WorkspaceAction,
+    next: WorkspaceState,
+) -> Option<str> {
+    // Invariant 4: While popup_open is true, tiled mutations must be strict no-ops.
+    if prev.popup_open && is_tiled_action(action) && next != prev {
+        return .Some("tiled mutation drifted background workspace while popup was open")
+    }
+    // Invariant 3a: OpenPopup snapshots exact (active_tab, focused_pane) without changing counts.
+    if !prev.popup_open && action is .OpenPopup {
+        if !next.popup_open
+            || next.saved_tab != prev.active_tab
+            || next.saved_pane != prev.focused_pane()
+            || !prev.same_counts(next)
+        {
+            return .Some("OpenPopup failed to snapshot focus or altered counts")
+        }
+    }
+    // Invariant 3b: ClosePopup restores exact (active_tab, focused_pane) without changing counts.
+    if prev.popup_open && action is .ClosePopup {
+        if next.popup_open
+            || next.active_tab != prev.saved_tab
+            || next.focused_pane() != prev.saved_pane
+            || !prev.same_counts(next)
+        {
+            return .Some("ClosePopup failed to restore focus or altered counts")
+        }
+    }
+    check_workspace_state_invariants(next)
+}
+
+priv fn reconstruct_workspace_trace(
+    queue: [WorkspaceBfsNode],
+    from_idx: u64,
+    last_action: WorkspaceAction,
+) -> Vec<WorkspaceAction> {
+    let trace: Vec<WorkspaceAction> = []
+    trace.push(last_action)
+    let cur = from_idx
+    while queue[cur].has_parent {
+        trace.push(queue[cur].via)
+        cur = queue[cur].parent_idx
+    }
+    trace.reverse()
+    trace
+}
+
+// Exhaustive BFS verifier parameterized by transition function so the exact same engine
+// checks both the authoritative specification and the fail-first mutation gate.
+pub fn verify_workspace_model(
+    step: fn(WorkspaceState, WorkspaceAction) -> WorkspaceState,
+) -> WorkspaceVerifyReport {
+    let init = WorkspaceState.init()
+    if check_workspace_state_invariants(init) is .Some(msg) {
+        return WorkspaceVerifyReport {
+            ok: false,
+            states_explored: 1u64,
+            transitions_checked: 0u64,
+            violation: msg,
+            counterexample: [],
+        }
+    }
+
+    let visited = Set.new<u64>()
+    let _ = visited.insert(init.key())
+
+    let queue: Vec<WorkspaceBfsNode> = []
+    queue.push(WorkspaceBfsNode {
+        state: init,
+        parent_idx: 0u64,
+        has_parent: false,
+        via: .SplitPane,
+    })
+
+    let actions = workspace_all_actions()
+    let head: u64 = 0
+    let transitions: u64 = 0
+
+    while head < queue.len() {
+        let cur_state = queue[head].state
+        for action in actions {
+            let next = step(cur_state, action)
+            transitions = transitions + 1u64
+            if check_workspace_transition_invariants(cur_state, action, next) is .Some(msg) {
+                let trace = reconstruct_workspace_trace(queue, head, action)
+                return WorkspaceVerifyReport {
+                    ok: false,
+                    states_explored: visited.len(),
+                    transitions_checked: transitions,
+                    violation: msg,
+                    counterexample: trace,
+                }
+            }
+            let next_key = next.key()
+            if visited.insert(next_key) {
+                queue.push(WorkspaceBfsNode {
+                    state: next,
+                    parent_idx: head,
+                    has_parent: true,
+                    via: action,
+                })
+            }
+        }
+        head = head + 1u64
+    }
+
+    WorkspaceVerifyReport {
+        ok: true,
+        states_explored: visited.len(),
+        transitions_checked: transitions,
+        violation: "",
+        counterexample: [],
+    }
+}

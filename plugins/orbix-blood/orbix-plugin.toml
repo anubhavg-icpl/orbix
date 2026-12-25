@@ -1,0 +1,43 @@
+id = "orbix.blood"
+name = "Orbix Blood"
+version = "1.0.0"
+min_orbix_version = "1.0.0"
+description = "Native Blood-compiled agent triage, Bloodhound pulse popup, and fast log scanner for Orbix"
+platforms = ["linux", "macos"]
+
+[[build]]
+command = ["sh", "run.sh", "--build-only"]
+
+[[actions]]
+id = "triage"
+title = "Blood Triage"
+description = "Rank active Orbix agents by urgency (blocked > working > done > idle)"
+contexts = ["global", "workspace", "tab", "pane"]
+command = ["sh", "run.sh", "triage"]
+
+[[actions]]
+id = "focus-blocked"
+title = "Focus First Blocked Agent"
+description = "Jump directly to the highest-priority blocked Orbix agent pane"
+contexts = ["global", "workspace", "tab"]
+command = ["sh", "run.sh", "focus-blocked"]
+
+[[actions]]
+id = "scan-logs"
+title = "Scan Logs (Blood Fast Scan)"
+description = "Scan workspace logs for errors, panics, and blockers"
+contexts = ["workspace", "pane"]
+command = ["sh", "run.sh", "scan-logs"]
+
+[[panes]]
+id = "pulse"
+title = "Orbix Blood Pulse"
+description = "Bloodhound-Red popup dashboard showing ranked agent status and recent worktree events"
+placement = "popup"
+width = "76%"
+height = 22
+command = ["sh", "run.sh", "pulse"]
+
+[[events]]
+on = "worktree.created"
+command = ["sh", "run.sh", "on-worktree-created"]

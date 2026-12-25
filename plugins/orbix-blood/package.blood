@@ -1,0 +1,5 @@
+Package {
+    name: "orbix_blood"
+    version: "1.0.0"
+    entry: "orbix_blood.main"
+}

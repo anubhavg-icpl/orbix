@@ -1,0 +1,232 @@
+namespace orbix_verify
+
+// Fast Byte-Pattern Scanner & OSC 10/11 `rgb:rrrr/gggg/bbbb` Hex Parser.
+
+@derive(Copy, Eq, Hash, Show)
+pub enum OscColorKind {
+    Foreground,
+    Background,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub enum OscTerminator {
+    Bel,
+    St,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub enum HexCase {
+    Lower,
+    Upper,
+}
+
+@derive(Copy, Eq, Hash, Show)
+pub struct OscColorResponse {
+    pub kind: OscColorKind
+    pub color: Rgb
+}
+
+// Optimized scanner using std.bytes SIMD-backed find / find_byte.
+// Finds every match offset (including overlapping occurrences).
+pub fn find_all_fast(haystack: [u8], needle: [u8]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let nlen = needle.len()
+    let hlen = haystack.len()
+    if nlen == 0u64 || nlen > hlen {
+        return out
+    }
+    let pos: u64 = 0u64
+    while pos + nlen <= hlen {
+        let hit = if nlen == 1u64 {
+            std.bytes.find_byte(haystack, pos, hlen, needle[0u64])
+        } else {
+            std.bytes.find(haystack, pos, hlen, needle)
+        }
+        if hit >= hlen {
+            break
+        }
+        out.push(hit)
+        pos = hit + 1u64
+    }
+    out
+}
+
+// Scalar reference byte-pattern scanner for differential verification.
+pub fn find_all_naive(haystack: [u8], needle: [u8]) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let nlen = needle.len()
+    let hlen = haystack.len()
+    if nlen == 0u64 || nlen > hlen {
+        return out
+    }
+    let limit = hlen - nlen
+    for i in 0u64..=limit {
+        let matched = for j in 0u64..nlen {
+            if haystack[i + j] != needle[j] {
+                break false
+            }
+        } else {
+            true
+        }
+        if matched {
+            out.push(i)
+        }
+    }
+    out
+}
+
+priv fn push_u16_hex4(mut out: std.bytes.Bytes, v: u16, hex_case: HexCase) {
+    let d3 = ((v >> 12) & 0x0fu16).to_u8()
+    let d2 = ((v >> 8) & 0x0fu16).to_u8()
+    let d1 = ((v >> 4) & 0x0fu16).to_u8()
+    let d0 = (v & 0x0fu16).to_u8()
+    match hex_case {
+        .Upper => {
+            out.push_byte(hex_nibble_upper(d3))
+            out.push_byte(hex_nibble_upper(d2))
+            out.push_byte(hex_nibble_upper(d1))
+            out.push_byte(hex_nibble_upper(d0))
+        },
+        .Lower => {
+            out.push_byte(hex_nibble_lower(d3))
+            out.push_byte(hex_nibble_lower(d2))
+            out.push_byte(hex_nibble_lower(d1))
+            out.push_byte(hex_nibble_lower(d0))
+        },
+    }
+}
+
+// Formats an OSC 10 (Foreground) or OSC 11 (Background) 16-bit RGB response:
+//   ESC ] 10 ; rgb:rrrr/gggg/bbbb (BEL | ESC \)
+pub fn format_osc_rgb16(
+    kind: OscColorKind,
+    r16: u16,
+    g16: u16,
+    b16: u16,
+    terminator: OscTerminator,
+    hex_case: HexCase,
+) -> Vec<u8> {
+    let out = std.bytes.Bytes.with_capacity(28u64)
+    out.push_byte(0x1bu8)
+    out.push_byte(93u8) // ']'
+    out.push_byte(49u8) // '1'
+    match kind {
+        .Foreground => out.push_byte(48u8), // '0'
+        .Background => out.push_byte(49u8), // '1'
+    }
+    out.push_byte(59u8) // ';'
+    out.push_str("rgb:")
+    push_u16_hex4(mut out, r16, hex_case)
+    out.push_byte(47u8) // '/'
+    push_u16_hex4(mut out, g16, hex_case)
+    out.push_byte(47u8) // '/'
+    push_u16_hex4(mut out, b16, hex_case)
+    match terminator {
+        .St => {
+            out.push_byte(0x1bu8)
+            out.push_byte(92u8) // '\\'
+        },
+        .Bel => out.push_byte(0x07u8),
+    }
+    std.bytes.Bytes.into_vec(move out)
+}
+
+// Parses a 1..=4 hex-digit X11 RGB channel component into its top 8-bit value:
+//   - 4 digits (16-bit rrrr): top byte (val >> 8)
+//   - 3 digits (12-bit rrr):  top byte (val >> 4)
+//   - 2 digits (8-bit  rr):   exact byte
+//   - 1 digit  (4-bit  r):    replicated nibble (val * 17)
+priv fn parse_osc_channel_top_byte(data: [u8], from: u64, to: u64) -> Option<u8> {
+    if to <= from {
+        return .None
+    }
+    let digits = to - from
+    if digits > 4u64 {
+        return .None
+    }
+    let acc: u32 = 0u32
+    for i in from..to {
+        let nib = parse_hex_nibble(data[i])?
+        acc = (acc << 4) | nib.to_u32()
+    }
+    match digits {
+        1u64 => .Some((acc * 17u32).to_u8()),
+        2u64 => .Some(acc.to_u8()),
+        3u64 => .Some((acc >> 4).to_u8()),
+        4u64 => .Some((acc >> 8).to_u8()),
+        _ => .None,
+    }
+}
+
+// Parses an OSC 10 or OSC 11 `rgb:rrrr/gggg/bbbb` color response (BEL or ST terminated)
+// into its exact top-byte `(r, g, b)` tuple. Rejects any malformed payload without trapping.
+pub fn parse_osc_color(payload: [u8]) -> Option<OscColorResponse> {
+    // Shortest valid payload: "\x1b]10;rgb:0/0/0\x07" = 15 bytes.
+    let len = payload.len()
+    if len < 15u64 {
+        return .None
+    }
+    if payload[0u64] != 0x1bu8 || payload[1u64] != 93u8 || payload[2u64] != 49u8 {
+        return .None
+    }
+    let kind = match payload[3u64] {
+        48u8 => OscColorKind.Foreground, // '0' -> OSC 10
+        49u8 => OscColorKind.Background, // '1' -> OSC 11
+        _ => return .None,
+    }
+    if payload[4u64] != 59u8 { // ';'
+        return .None
+    }
+
+    // Terminator must be BEL (0x07) or ST (0x1b 0x5c) at the exact end of payload.
+    let body_end = if payload[len - 1u64] == 0x07u8 {
+        len - 1u64
+    } else if len >= 16u64 && payload[len - 2u64] == 0x1bu8 && payload[len - 1u64] == 92u8 {
+        len - 2u64
+    } else {
+        return .None
+    }
+
+    // Expect "rgb:" starting at index 5.
+    if body_end < 9u64 {
+        return .None
+    }
+    if payload[5u64] != 114u8 // 'r'
+        || payload[6u64] != 103u8 // 'g'
+        || payload[7u64] != 98u8 // 'b'
+        || payload[8u64] != 58u8 // ':'
+    {
+        return .None
+    }
+
+    let rgb_start = 9u64
+    let slash1 = std.bytes.find_byte(payload, rgb_start, body_end, 47u8) // '/'
+    if slash1 >= body_end {
+        return .None
+    }
+    let g_start = slash1 + 1u64
+    if g_start >= body_end {
+        return .None
+    }
+    let slash2 = std.bytes.find_byte(payload, g_start, body_end, 47u8) // '/'
+    if slash2 >= body_end {
+        return .None
+    }
+    let b_start = slash2 + 1u64
+    if b_start >= body_end {
+        return .None
+    }
+    // Reject any third '/' (extra channel).
+    let extra_slash = std.bytes.find_byte(payload, b_start, body_end, 47u8)
+    if extra_slash < body_end {
+        return .None
+    }
+
+    let r = parse_osc_channel_top_byte(payload, rgb_start, slash1)?
+    let g = parse_osc_channel_top_byte(payload, g_start, slash2)?
+    let b = parse_osc_channel_top_byte(payload, b_start, body_end)?
+    .Some(OscColorResponse {
+        kind,
+        color: Rgb { r, g, b },
+    })
+}

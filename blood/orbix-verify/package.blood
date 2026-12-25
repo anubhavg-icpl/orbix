@@ -1,0 +1,5 @@
+Package {
+    name: "orbix_verify"
+    version: "1.0.0"
+    entry: "orbix_verify.main"
+}

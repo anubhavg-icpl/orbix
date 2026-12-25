@@ -1,0 +1,69 @@
+namespace orbix_verify
+
+// Entry point: runs both exhaustive BFS proofs, both fail-first mutation gates,
+// and baseline codec/scanner checks, then prints a concise verification summary to stdout.
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let agent_spec = verify_agent_model(agent_step_spec)
+    let agent_mut = verify_agent_model(agent_step_mutant_screen_clears_hook)
+
+    let ws_spec = verify_workspace_model(workspace_step_spec)
+    let ws_mut = verify_workspace_model(workspace_step_mutant_unclamped_focus)
+
+    let obsidian = Rgb.bloodhound_obsidian()
+    let primary = Rgb.bloodhound_primary()
+    let arterial = Rgb.bloodhound_arterial()
+    let crimson = Rgb.bloodhound_crimson()
+
+    let primary_cr = contrast_ratio_milli(obsidian, primary)
+    let arterial_cr = contrast_ratio_milli(obsidian, arterial)
+    let crimson_cr = contrast_ratio_milli(obsidian, crimson)
+
+    // Sanity check hex codec, OSC 10/11 parser, and SIMD vs naive byte scanner.
+    assert Rgb.from_hex(obsidian.to_hex()) == .Some(obsidian)
+    let osc_wire = format_osc_rgb16(.Background, 0x1010u16, 0x0404u16, 0x0707u16, .St, .Lower)
+    assert parse_osc_color(osc_wire) == .Some(OscColorResponse { kind: .Background, color: obsidian })
+    let scan_fast = find_all_fast(osc_wire, b"rgb:")
+    let scan_naive = find_all_naive(osc_wire, b"rgb:")
+    assert scan_fast.len() == 1u64 && scan_naive.len() == 1u64 && scan_fast[0u64] == scan_naive[0u64]
+
+    assert agent_spec.ok
+    assert !agent_mut.ok && !agent_mut.counterexample.is_empty()
+    assert ws_spec.ok
+    assert !ws_mut.ok && !ws_mut.counterexample.is_empty()
+    assert primary_cr >= 12000u64
+    assert arterial_cr >= 4500u64
+    assert crimson_cr >= 3500u64
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("orbix-verify formal state-machine summary\n")
+    out.push_str("  model 1 (agent authority): PROVED ")
+    out.push_u64(agent_spec.states_explored)
+    out.push_str(" states, ")
+    out.push_u64(agent_spec.transitions_checked)
+    out.push_str(" transitions | mutant caught (trace len ")
+    out.push_u64(agent_mut.counterexample.len())
+    out.push_str(": ")
+    out.push_str(agent_mut.violation)
+    out.push_str(")\n")
+
+    out.push_str("  model 2 (workspace/popup): PROVED ")
+    out.push_u64(ws_spec.states_explored)
+    out.push_str(" states, ")
+    out.push_u64(ws_spec.transitions_checked)
+    out.push_str(" transitions | mutant caught (trace len ")
+    out.push_u64(ws_mut.counterexample.len())
+    out.push_str(": ")
+    out.push_str(ws_mut.violation)
+    out.push_str(")\n")
+
+    out.push_str("  bloodhound palette contrast (x1000): primary=")
+    out.push_u64(primary_cr)
+    out.push_str(" arterial=")
+    out.push_u64(arterial_cr)
+    out.push_str(" crimson=")
+    out.push_u64(crimson_cr)
+    out.push_str(" | osc+scanner ok\n")
+
+    std.sys.Stdio.write_out(out)?
+}
