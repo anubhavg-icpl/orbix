@@ -26,14 +26,6 @@ Output: `/var/tmp/orbix-notes-media/<version>/<scene>.webp`.
 Override the base with `ORBIX_NOTES_MEDIA_DIR`. Host the clips wherever a
 CHANGELOG entry links them; the app downloads and caches the images.
 
-`just notes-upload <version>` uploads the version's WebP files to
-`orbix-media`, using Bun's S3Client and credentials in
-`~/.config/orbix-media/env`:
-`R2_MEDIA_ACCESS_KEY_ID=...` and `R2_MEDIA_SECRET_ACCESS_KEY=...`.
-Never commit that file. Uploads set image/webp and immutable one-year caching.
-Existing keys are refused, including concurrent writes. Upload only final
-clips: immutable URLs must never be reused for changed content.
-
 `just notes-check <version>` checks every image in that CHANGELOG entry
 for HTTP 200 and an image content type. The release publish job runs it
 before any release files or manifest are uploaded. An entry without media
