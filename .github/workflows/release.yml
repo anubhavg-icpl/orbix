@@ -184,11 +184,11 @@ jobs:
           $package = Join-Path $env:RUNNER_TEMP "Microsoft.Windows.Console.ConPTY.nupkg"
           $stage = Join-Path $env:RUNNER_TEMP "herdr-windows-x86_64"
           .\scripts\package_windows_conpty.ps1 `
-            -HerdrExe target\${{ matrix.target }}\release\orbix.exe `
+            -HerdrExe target\${{ matrix.target }}\release\herdr.exe `
             -PackagePath $package `
             -StageDir $stage `
             -OutputPath ${{ matrix.name }}
-          $version = (& (Join-Path $stage "orbix.exe") --version | Out-String).Trim()
+          $version = (& (Join-Path $stage "herdr.exe") --version | Out-String).Trim()
           $tagVersion = $env:GITHUB_REF_NAME -replace '^v', ''
           if ($version -notmatch [regex]::Escape($tagVersion) -or $version -match "preview") {
             throw "Packaged Windows binary has unexpected version identity: $version"
@@ -258,26 +258,6 @@ jobs:
             herdr-macos-aarch64/herdr-macos-aarch64
             herdr-windows-x86_64.zip/herdr-windows-x86_64.zip
           body_path: RELEASE_NOTES.md
-
-  update-nix-package:
-    needs: release
-    if: github.repository == 'herdrdev/herdr' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
-    runs-on: ubuntu-latest
-    timeout-minutes: 2
-    continue-on-error: true
-    permissions: {}
-
-    steps:
-      - *require-release-admins
-      - name: Trigger stable Nix package update
-        env:
-          GH_TOKEN: ${{ secrets.ORBIX_NIX_DISPATCH_TOKEN }}
-          GH_HOST: github.com
-        run: |
-          if ! gh workflow run update-check.yml --repo herdrdev/herdr-nix --ref main; then
-            echo "::warning::Nix update could not be triggered. The Herdr release is already published; run update-check manually in herdrdev/herdr-nix."
-            exit 1
-          fi
 
   close-released-issues:
     needs: [release, validate-release-source]
