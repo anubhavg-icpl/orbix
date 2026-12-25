@@ -19,9 +19,9 @@ use std::time::Duration;
 use tokio::io::{AsyncRead, AsyncWrite};
 use tokio::net::TcpStream;
 
-const API_AUTH_DOMAIN: &str = "herdr-api/1\0";
-const BOOTSTRAP_POP_DOMAIN: &str = "herdr-api/1 bootstrap\0";
-const MIRROR_AUTH_DOMAIN: &[u8] = b"herdr-mirror/1 auth\0";
+const API_AUTH_DOMAIN: &str = "orbix-api/1\0";
+const BOOTSTRAP_POP_DOMAIN: &str = "orbix-api/1 bootstrap\0";
+const MIRROR_AUTH_DOMAIN: &[u8] = b"orbix-mirror/1 auth\0";
 
 const DEFAULT_TIMEOUT: Duration = Duration::from_secs(10);
 const MAX_RESPONSE_BYTES: usize = 256 * 1024;
@@ -111,7 +111,7 @@ pub(crate) fn sign_login_v2(
 ) -> String {
     let pubkey = key.public();
     let msg = format!(
-        "herdr-cloud login v2\n{challenge}\n{pubkey}\n{hostname}\n{session}\n{name}\n{binding_hash}\n{network_id}"
+        "orbix-cloud login v2\n{challenge}\n{pubkey}\n{hostname}\n{session}\n{name}\n{binding_hash}\n{network_id}"
     );
     hex_encode(&key.sign(msg.as_bytes()).to_bytes())
 }
@@ -327,7 +327,7 @@ impl HttpClient {
             .uri(&uri_path)
             .header(hyper::header::HOST, &self.base.host_header)
             .header(hyper::header::CONNECTION, "close")
-            .header(hyper::header::USER_AGENT, concat!("herdr-core/", env!("CARGO_PKG_VERSION")));
+            .header(hyper::header::USER_AGENT, concat!("orbix-core/", env!("CARGO_PKG_VERSION")));
         if is_post {
             builder = builder.header(hyper::header::CONTENT_TYPE, "application/json");
         }
@@ -384,10 +384,10 @@ impl HttpClient {
         let action = self.signed_action(&method, path_and_query);
         let auth = sign_cloud_request(key, &action, &body, clock(), &fresh_nonce());
         let headers = [
-            ("x-herdr-key", auth.key.as_str()),
-            ("x-herdr-ts", auth.ts.as_str()),
-            ("x-herdr-nonce", auth.nonce.as_str()),
-            ("x-herdr-sig", auth.sig.as_str()),
+            ("x-orbix-key", auth.key.as_str()),
+            ("x-orbix-ts", auth.ts.as_str()),
+            ("x-orbix-nonce", auth.nonce.as_str()),
+            ("x-orbix-sig", auth.sig.as_str()),
         ];
         self.send(method, path_and_query, &headers, body, max_body).await
     }
@@ -600,9 +600,9 @@ impl HttpClient {
         let pubkey = key.public().to_string();
         let path = format!("/v1/net/{network_id_hex}/chain?since={since}&limit={limit}");
         let headers = [
-            ("x-herdr-key", pubkey.as_str()),
-            ("x-herdr-challenge", challenge.as_str()),
-            ("x-herdr-sig", sig.as_str()),
+            ("x-orbix-key", pubkey.as_str()),
+            ("x-orbix-challenge", challenge.as_str()),
+            ("x-orbix-sig", sig.as_str()),
         ];
         let res = self.send(Method::GET, &path, &headers, Vec::new(), MAX_CHAIN_RESPONSE_BYTES).await?;
         decode_ok(res)
@@ -787,7 +787,7 @@ mod tests {
 
         // Independently construct the exact wire message checked by herdr-cloud/src/tickets.ts.
         let expected_body_hash = sha256_hex(body);
-        let expected_msg = format!("herdr-api/1\0{action}\n{expected_body_hash}\n{ts}\n{nonce}");
+        let expected_msg = format!("orbix-api/1\0{action}\n{expected_body_hash}\n{ts}\n{nonce}");
         let sig = decode_sig_hex(&headers.sig);
         key.public().verify(expected_msg.as_bytes(), &sig).unwrap();
 
@@ -795,7 +795,7 @@ mod tests {
         let get_action = "GET /api/v1/net/aa/chain?since=5&limit=256";
         let get_headers = sign_cloud_request(&key, get_action, b"", ts, nonce);
         let empty_sha256 = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855";
-        let expected_get_msg = format!("herdr-api/1\0{get_action}\n{empty_sha256}\n{ts}\n{nonce}");
+        let expected_get_msg = format!("orbix-api/1\0{get_action}\n{empty_sha256}\n{ts}\n{nonce}");
         key.public().verify(expected_get_msg.as_bytes(), &decode_sig_hex(&get_headers.sig)).unwrap();
 
         // Fresh nonces are 32-char base64url (valid against /^[A-Za-z0-9_-]{16,128}$/) and unique.
@@ -815,12 +815,12 @@ mod tests {
         let sig = decode_sig_hex(&sig_hex);
 
         let expected_hash = sha256_hex(secret.as_bytes());
-        let expected_msg = format!("herdr-api/1 bootstrap\0{expected_hash}\n{}", key.public());
+        let expected_msg = format!("orbix-api/1 bootstrap\0{expected_hash}\n{}", key.public());
         key.public().verify(expected_msg.as_bytes(), &sig).unwrap();
 
         // Hashing decoded bytes instead of UTF-8 bytes must NOT verify.
         let decoded_hash = sha256_hex(&hex_decode_32(&secret).unwrap());
-        let wrong_msg = format!("herdr-api/1 bootstrap\0{decoded_hash}\n{}", key.public());
+        let wrong_msg = format!("orbix-api/1 bootstrap\0{decoded_hash}\n{}", key.public());
         assert!(key.public().verify(wrong_msg.as_bytes(), &sig).is_err());
     }
 
@@ -836,7 +836,7 @@ mod tests {
         // With name and network_id populated.
         let sig_hex = sign_login_v2(&key, challenge, hostname, session, "my-mac", &binding_hash, &network_id);
         let expected = format!(
-            "herdr-cloud login v2\n{challenge}\n{}\n{hostname}\n{session}\nmy-mac\n{binding_hash}\n{network_id}",
+            "orbix-cloud login v2\n{challenge}\n{}\n{hostname}\n{session}\nmy-mac\n{binding_hash}\n{network_id}",
             key.public()
         );
         key.public().verify(expected.as_bytes(), &decode_sig_hex(&sig_hex)).unwrap();
@@ -844,7 +844,7 @@ mod tests {
         // With empty optional name and network_id.
         let sig_empty = sign_login_v2(&key, challenge, hostname, session, "", &binding_hash, "");
         let expected_empty =
-            format!("herdr-cloud login v2\n{challenge}\n{}\n{hostname}\n{session}\n\n{binding_hash}\n", key.public());
+            format!("orbix-cloud login v2\n{challenge}\n{}\n{hostname}\n{session}\n\n{binding_hash}\n", key.public());
         key.public().verify(expected_empty.as_bytes(), &decode_sig_hex(&sig_empty)).unwrap();
     }
 
@@ -859,7 +859,7 @@ mod tests {
         let sig_arr: [u8; 64] = raw_sig.try_into().unwrap();
         let sig = Signature::from_bytes(&sig_arr);
 
-        let expected = [b"herdr-mirror/1 auth\0".as_slice(), &network_id, challenge.as_bytes()].concat();
+        let expected = [b"orbix-mirror/1 auth\0".as_slice(), &network_id, challenge.as_bytes()].concat();
         key.public().verify(&expected, &sig).unwrap();
     }
 
@@ -1046,9 +1046,9 @@ mod tests {
                     hdrs.insert(k.trim().to_ascii_lowercase(), v.trim().to_string());
                 }
             }
-            let ts = &hdrs["x-herdr-ts"];
-            let nonce = &hdrs["x-herdr-nonce"];
-            let sig = decode_sig_hex(&hdrs["x-herdr-sig"]);
+            let ts = &hdrs["x-orbix-ts"];
+            let nonce = &hdrs["x-orbix-nonce"];
+            let sig = decode_sig_hex(&hdrs["x-orbix-sig"]);
             let body_hash = sha256_hex(body.as_bytes());
             let signed_msg =
                 format!("{API_AUTH_DOMAIN}POST /cloud/api/v1/bootstrap/register\n{body_hash}\n{ts}\n{nonce}");

@@ -3,7 +3,7 @@ use std::future::Future;
 use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::pin::Pin;
 
-const IPV6_ALIAS_SUFFIX: &str = ".herdr-net.invalid";
+const IPV6_ALIAS_SUFFIX: &str = ".orbix-net.invalid";
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct System;

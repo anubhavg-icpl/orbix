@@ -225,7 +225,7 @@ fn invite_roundtrip_and_invariants() {
         hosted.join_token,
         hosted.bootstrap_secret.as_deref().unwrap(),
     );
-    let legacy_encoded = format!("herdr-invite/1:{}", URL_SAFE_NO_PAD.encode(legacy_json));
+    let legacy_encoded = format!("orbix-invite/1:{}", URL_SAFE_NO_PAD.encode(legacy_json));
     let expected_v1 = Invite {
         v: 1,
         relays: vec![relay("https://relay-eu1.herdr.dev")],
@@ -243,7 +243,7 @@ fn invite_roundtrip_and_invariants() {
     assert!(bad_tok.encode().is_err());
 
     // Newer versions and unknown reserved flag bits fail closed with VERSION_MISMATCH.
-    assert!(Invite::decode("herdr-invite/3:e30").unwrap_err().to_string().contains(VERSION_MISMATCH));
+    assert!(Invite::decode("orbix-invite/3:e30").unwrap_err().to_string().contains(VERSION_MISMATCH));
     let mut bad_flags = vec![0x10u8];
     bad_flags.extend_from_slice(&[0u8; 128]);
     let bad_flag_tok = format!("{INVITE_PREFIX}{}", URL_SAFE_NO_PAD.encode(&bad_flags));

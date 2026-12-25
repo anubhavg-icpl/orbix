@@ -187,14 +187,14 @@ async fn handle_self_hosted_req(req: Request<Incoming>, mirror: Arc<Mutex<SelfHo
         }
         (Method::GET, "chain") => {
             let hdr = |name: &str| headers.get(name).and_then(|v| v.to_str().ok()).map(str::trim).unwrap_or_default();
-            let Ok(key) = EndpointId::from_str(hdr("x-herdr-key")) else {
-                return err_resp(StatusCode::UNAUTHORIZED, "missing or invalid x-herdr-key");
+            let Ok(key) = EndpointId::from_str(hdr("x-orbix-key")) else {
+                return err_resp(StatusCode::UNAUTHORIZED, "missing or invalid x-orbix-key");
             };
-            let challenge = hdr("x-herdr-challenge").to_string();
+            let challenge = hdr("x-orbix-challenge").to_string();
             let Ok(sig_arr): Result<[u8; 64], _> =
-                URL_SAFE_NO_PAD.decode(hdr("x-herdr-sig")).unwrap_or_default().try_into()
+                URL_SAFE_NO_PAD.decode(hdr("x-orbix-sig")).unwrap_or_default().try_into()
             else {
-                return err_resp(StatusCode::UNAUTHORIZED, "invalid x-herdr-sig");
+                return err_resp(StatusCode::UNAUTHORIZED, "invalid x-orbix-sig");
             };
             let msg = [MIRROR_AUTH_DOMAIN, &network_id, challenge.as_bytes()].concat();
             if key.verify(&msg, &Signature::from_bytes(&sig_arr)).is_err() {

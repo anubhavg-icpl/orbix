@@ -442,7 +442,7 @@ async fn remote_invite_rpc_allows_live_admin_and_denies_non_admin_and_demoted() 
         serde_json::json!({"admin": false, "outbound": host_ep.id().to_string(), "ttl": "1h"}),
     )
     .await;
-    assert!(created["result"]["token"].as_str().unwrap().starts_with("herdr-invite/2:"));
+    assert!(created["result"]["token"].as_str().unwrap().starts_with("orbix-invite/2:"));
     let created_id = created["result"]["id"].as_str().unwrap();
     assert_eq!(network.list_invites(None).len(), 2);
 

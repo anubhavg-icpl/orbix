@@ -289,7 +289,7 @@ pub(crate) fn child_env(base: BTreeMap<String, String>, extra: BTreeMap<String, 
     if let Some(lang) = crate::locale::for_programs(&env) {
         env.insert("LANG".into(), lang); // a core started from Finder has none
     }
-    if env.get("TERM_PROGRAM").is_some_and(|p| p == "herdr") {
+    if env.get("TERM_PROGRAM").is_some_and(|p| p == "orbix") {
         env.insert("TERM_PROGRAM".into(), "ghostty".into());
         env.remove("TERM_PROGRAM_VERSION"); // the version belonged to whatever we replaced
     }
@@ -308,7 +308,7 @@ mod tests {
         } else {
             ("TERM_PROGRAM", "TERM_PROGRAM_VERSION")
         };
-        for (name, requested, expected) in [("herdr", "0.9.3", ghostty_vt::VERSION), ("ghostty", "", "")] {
+        for (name, requested, expected) in [("orbix", "0.9.3", ghostty_vt::VERSION), ("ghostty", "", "")] {
             let overrides = [(program.into(), name.into()), (version.into(), requested.into())].into();
             let env = super::child_env(Default::default(), overrides);
             assert_eq!(env["TERM_PROGRAM"], "ghostty");

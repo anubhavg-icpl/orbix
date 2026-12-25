@@ -8,12 +8,12 @@ use std::io;
 use std::net::SocketAddr;
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
-pub const ENTRY_DOMAIN: &[u8] = b"herdr-net/1 entry\0";
-pub const GENESIS_DOMAIN: &[u8] = b"herdr-net/1 genesis\0";
-pub const JOIN_POP_DOMAIN: &[u8] = b"herdr-net/1 join-pop\0";
-pub const BOOTSTRAP_DOMAIN: &[u8] = b"herdr-net/1 bootstrap\0";
+pub const ENTRY_DOMAIN: &[u8] = b"orbix-net/1 entry\0";
+pub const GENESIS_DOMAIN: &[u8] = b"orbix-net/1 genesis\0";
+pub const JOIN_POP_DOMAIN: &[u8] = b"orbix-net/1 join-pop\0";
+pub const BOOTSTRAP_DOMAIN: &[u8] = b"orbix-net/1 bootstrap\0";
 
-pub const INVITE_PREFIX: &str = "herdr-invite/2:";
+pub const INVITE_PREFIX: &str = "orbix-invite/2:";
 pub const VERSION_MISMATCH: &str = "this needs a newer Orbix, run oc update";
 
 const INVITE_FLAG_SELF_HOSTED: u8 = 0x01;
@@ -611,7 +611,7 @@ impl Invite {
         hex_decode_32(&self.network_id)
     }
 
-    /// Encodes a compact binary `herdr-invite/2:` invite suitable for small terminal QR codes.
+    /// Encodes a compact binary `orbix-invite/2:` invite suitable for small terminal QR codes.
     pub fn encode(&self) -> io::Result<String> {
         self.validate()?;
         let network_id = hex_decode_32(&self.network_id)?;
@@ -780,9 +780,9 @@ fn is_base64url_char(c: char) -> bool {
 }
 
 fn extract_invite_token(raw: &str) -> io::Result<(&str, String)> {
-    let err = || invalid_data("expected a herdr-invite invitation");
-    let idx = raw.find("herdr-invite/").ok_or_else(err)?;
-    let after = &raw[idx + "herdr-invite/".len()..];
+    let err = || invalid_data("expected an orbix-invite invitation");
+    let idx = raw.find("orbix-invite/").ok_or_else(err)?;
+    let after = &raw[idx + "orbix-invite/".len()..];
     let ver_len = after.bytes().take_while(u8::is_ascii_digit).count();
     let payload = (ver_len > 0).then(|| after[ver_len..].strip_prefix(':')).flatten().ok_or_else(err)?;
     let mut lines = payload.lines();

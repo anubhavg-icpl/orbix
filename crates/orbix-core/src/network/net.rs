@@ -12,8 +12,8 @@ use std::net::{IpAddr, Ipv4Addr, Ipv6Addr, SocketAddr, UdpSocket};
 use std::sync::{Arc, LazyLock, Mutex};
 use std::time::{Duration, Instant};
 
-pub(crate) const SHARED_CORE_ALPN: &[u8] = b"herdr-core/1";
-pub(crate) const NET_SYNC_ALPN: &[u8] = b"herdr-net/1";
+pub(crate) const SHARED_CORE_ALPN: &[u8] = b"orbix-core/1";
+pub(crate) const NET_SYNC_ALPN: &[u8] = b"orbix-net/1";
 pub(crate) const KX_UPDATE: &str = "that device needs oc update";
 
 mod resolver;
@@ -320,7 +320,7 @@ fn relay_url_from_parts(scheme: &str, bare_host: &str, port: Option<u16>, path: 
     format!("{scheme}://{url_host}{port_part}{path_part}").parse().map_err(error)
 }
 
-/// Converts a relay URL string to `iroh::RelayUrl`, rewriting IPv6 literals to `.herdr-net.invalid`
+/// Converts a relay URL string to `iroh::RelayUrl`, rewriting IPv6 literals to `.orbix-net.invalid`
 /// because `iroh-relay 1.5` passes bracketed `host_str` directly to `rustls::ServerName`.
 pub(crate) fn relay_url(raw: &str) -> io::Result<iroh::RelayUrl> {
     let (scheme, bare_host, port, path) = parse_relay_parts(raw)?;
@@ -682,7 +682,7 @@ mod tests {
     #[test]
     fn relay_url_rewrites_ipv6_and_rejects_credentials_or_non_loopback_http() {
         let v6 = relay_url("https://[::1]:8443").unwrap();
-        assert_eq!(v6.as_str(), "https://ip6-00000000000000000000000000000001.herdr-net.invalid:8443/");
+        assert_eq!(v6.as_str(), "https://ip6-00000000000000000000000000000001.orbix-net.invalid:8443/");
         assert!(is_loopback_url("https://[::1]:8443"));
         assert!(is_loopback_url("http://127.0.0.1:8080"));
         assert!(!is_loopback_url("https://relay-eu1.herdr.dev"));

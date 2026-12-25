@@ -213,11 +213,11 @@ fn child_gets_core_env_terminal_identity_cwd_and_its_own_address() {
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     wait_text(&s, "t1", &format!("id=t1 foo= tp=ghostty pwd={}", here.display()));
 
-    // Never herdr: a program started from inside Orbix sees plain ghostty.
+    // Never orbix: a program started from inside Orbix sees plain ghostty.
     let out = s
         .cmd()
         .args(["run", "--bg", "sh", "-c", "echo tp=$TERM_PROGRAM v=$TERM_PROGRAM_VERSION.; sleep 100"])
-        .env("TERM_PROGRAM", "herdr")
+        .env("TERM_PROGRAM", "orbix")
         .env("TERM_PROGRAM_VERSION", "0.9.3")
         .output()
         .unwrap();
@@ -261,8 +261,8 @@ fn labels_are_stored_filtered_and_removed() {
     let a = run(&s, &["--label", "rex.role=reviewer", "--label", "empty=", "sleep", "100"]);
     assert!(get(&s, &a)["labels"].get("empty").is_none(), "key= means no label, at run too");
     let _b = run(&s, &["sleep", "100"]);
-    s.json(&["label", &a, "herdr.pane=3"]);
-    let only = s.json(&["ls", "--label", "herdr.pane=3", "--label", "rex.role=reviewer"]);
+    s.json(&["label", &a, "orbix.pane=3"]);
+    let only = s.json(&["ls", "--label", "orbix.pane=3", "--label", "rex.role=reviewer"]);
     let only = only["terminals"].as_array().unwrap();
     assert_eq!(only.len(), 1);
     assert_eq!(only[0]["address"], a.as_str());

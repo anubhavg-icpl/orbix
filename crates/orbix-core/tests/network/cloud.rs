@@ -289,15 +289,15 @@ async fn handle_cloud_req(req: Request<Incoming>, state: Arc<Mutex<CloudState>>)
                 .filter(|s| !s.is_empty())
                 .ok_or_else(|| format!("missing {name}"))
         };
-        let key = EndpointId::from_str(hdr("x-herdr-key")?).map_err(|_| "bad x-herdr-key")?;
-        let sig = Signature::from_bytes(&hex_decode_64(hdr("x-herdr-sig")?).map_err(|_| "bad x-herdr-sig")?);
+        let key = EndpointId::from_str(hdr("x-orbix-key")?).map_err(|_| "bad x-orbix-key")?;
+        let sig = Signature::from_bytes(&hex_decode_64(hdr("x-orbix-sig")?).map_err(|_| "bad x-orbix-sig")?);
         let pq = if query.is_empty() { path.clone() } else { format!("{path}?{query}") };
         let msg = format!(
             "{API_AUTH_DOMAIN}{} {pq}\n{}\n{}\n{}",
             method.as_str(),
             sha256_hex(&body),
-            hdr("x-herdr-ts")?,
-            hdr("x-herdr-nonce")?
+            hdr("x-orbix-ts")?,
+            hdr("x-orbix-nonce")?
         );
         key.verify(msg.as_bytes(), &sig).map_err(|_| "invalid cloud signature")?;
         Ok(key)

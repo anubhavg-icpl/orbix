@@ -33,10 +33,10 @@ use std::sync::atomic::Ordering;
 use std::time::Duration;
 use tokio::sync::Notify;
 
-pub(crate) const TICKET_DOMAIN: &[u8] = b"herdr-ticket/1\0";
-pub(crate) const API_AUTH_DOMAIN: &str = "herdr-api/1\0";
-pub(crate) const BOOTSTRAP_POP_DOMAIN: &str = "herdr-api/1 bootstrap\0";
-pub(crate) const MIRROR_AUTH_DOMAIN: &[u8] = b"herdr-mirror/1 auth\0";
+pub(crate) const TICKET_DOMAIN: &[u8] = b"orbix-ticket/1\0";
+pub(crate) const API_AUTH_DOMAIN: &str = "orbix-api/1\0";
+pub(crate) const BOOTSTRAP_POP_DOMAIN: &str = "orbix-api/1 bootstrap\0";
+pub(crate) const MIRROR_AUTH_DOMAIN: &[u8] = b"orbix-mirror/1 auth\0";
 
 struct TestRuntime(Option<tokio::runtime::Runtime>);
 

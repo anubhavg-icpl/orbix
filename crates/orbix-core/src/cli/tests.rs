@@ -9,20 +9,20 @@ fn parsed(args: &[&str]) -> Cmd {
 fn network_cli_formats_invites_qr_and_status_and_parses_subcommands() {
     let invite_val = json!({
         "id": "deadbeef",
-        "token": "herdr-invite/1:abc",
+        "token": "orbix-invite/1:abc",
         "admin": true,
         "expires_at": (crate::runtime::now_ms() / 1000) + 600,
     });
     let piped = format_invite_created(&invite_val, None);
-    assert!(piped.contains("Run 'oc join'") && piped.contains("  herdr-invite/1:abc"), "{piped}");
+    assert!(piped.contains("Run 'oc join'") && piped.contains("  orbix-invite/1:abc"), "{piped}");
     assert!(!piped.contains('▀') && !piped.contains('▄') && !piped.contains('█'), "piped invite must not draw QR");
 
     let tty = format_invite_created(&invite_val, Some((100, 50)));
-    assert!(tty.contains("  herdr-invite/1:abc"));
+    assert!(tty.contains("  orbix-invite/1:abc"));
     assert!(tty.contains('▀') || tty.contains('▄') || tty.contains('█'), "tty invite must include QR");
 
     let small = format_invite_created(&invite_val, Some((20, 10)));
-    assert!(small.contains("  herdr-invite/1:abc") && small.contains("make the window bigger to scan"), "{small}");
+    assert!(small.contains("  orbix-invite/1:abc") && small.contains("make the window bigger to scan"), "{small}");
     assert!(!small.contains('▀') && !small.contains('▄') && !small.contains('█'));
 
     let mut warned = invite_val;
@@ -49,7 +49,7 @@ fn network_cli_formats_invites_qr_and_status_and_parses_subcommands() {
     let not_joined = format_network_status(&json!({"joined": false}));
     assert!(not_joined.contains("Not joined"), "{not_joined}");
 
-    let qr = render_qr("herdr-invite/1:abc").unwrap();
+    let qr = render_qr("orbix-invite/1:abc").unwrap();
     let lines: Vec<_> = qr.text.lines().collect();
     assert_eq!(qr.rows, lines.len());
     let top = lines[0].strip_prefix("\x1b[30;107m").unwrap().strip_suffix("\x1b[0m").unwrap();
@@ -115,7 +115,7 @@ fn rows_say_where_a_terminal_lives_else_its_folder_and_no_other_labels() {
         let item = items(&[t], false).remove(0);
         (picker::plain(&item.rest), item.short)
     };
-    let labels = serde_json::json!({"where": "orbix-core / review", "herdr.tab": "tab3", "ws": "x9"});
+    let labels = serde_json::json!({"where": "orbix-core / review", "orbix.tab": "tab3", "ws": "x9"});
     let (rest, short) = t(serde_json::json!({"labels": labels, "name": "rev"}));
     assert_eq!(short, "rev \u{b7} orbix-core / review");
     assert!(
