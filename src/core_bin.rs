@@ -283,76 +283,12 @@ pub fn update_to(at_least: Option<&str>) -> Result<String, String> {
     let reply: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap_or_default();
     if out.status.success() {
         let now = reply.get("now").and_then(|v| v.as_str()).unwrap_or("the latest").to_owned();
-        #[cfg(target_os = "macos")]
-        ensure_core_bundle(&now)?;
         return Ok(now);
     }
     let err: serde_json::Value = serde_json::from_slice(&out.stderr).unwrap_or_default();
     let message = err.pointer("/error/message").and_then(|v| v.as_str()).map(str::to_owned);
     let hint = err.pointer("/error/hint").and_then(|v| v.as_str()).map(|h| format!(" ({h})")).unwrap_or_default();
     Err(message.map(|m| m + &hint).unwrap_or_else(|| String::from_utf8_lossy(&out.stderr).trim().to_owned()))
-}
-
-#[cfg(any(target_os = "macos", all(test, unix)))]
-const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh\") && case \"$installer\" in *OC_BUNDLE_ONLY*) printf '%s\\n' \"$installer\" | sh ;; *) exit 0 ;; esac";
-
-#[cfg(any(target_os = "macos", all(test, unix)))]
-fn bundle_completion_path(bin: &Path, home: &Path) -> bool {
-    bin.starts_with(home)
-        && !bin.ends_with("Contents/MacOS/orbix-core")
-        && !["/Cellar/", "/nix/store/", "/mise/installs/"]
-            .iter().any(|marker| bin.to_string_lossy().contains(marker))
-}
-
-#[cfg(any(target_os = "macos", all(test, unix)))]
-fn bundle_completion_writable(bin: &Path) -> bool {
-    bin.parent().is_some_and(|dir| {
-        Command::new("/bin/sh").args(["-c", "test -w \"$1\"", "sh"]).arg(dir).status().is_ok_and(|status| status.success())
-    })
-}
-
-/// Old core updaters copied only the bare executable. Finish that upgrade
-/// with the current installer, which retains the complete signed app bundle.
-#[cfg(target_os = "macos")]
-fn ensure_core_bundle(version: &str) -> Result<(), String> {
-    let bin = path();
-    let resolved = bin.canonicalize().unwrap_or_else(|_| bin.clone());
-    if !bundle_completion_path(&resolved, &crate::mods::home()) || !bundle_completion_writable(&resolved) {
-        return Ok(());
-    }
-    // Never replace a contributor's build, package-manager core, or a host app.
-    let official = crate::spawn::command("/usr/bin/codesign")
-        .args(["--verify", "--strict", "-R", "=identifier \"dev.orbix.core\" and anchor apple generic and certificate leaf[subject.OU] = \"2W9652Q7QR\""])
-        .arg(&bin).output().is_ok_and(|out| out.status.success());
-    if !official {
-        return Ok(());
-    }
-    let releases = std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
-    let mut cmd = crate::spawn::command("sh");
-    cmd.args([
-        "-c",
-        BUNDLE_INSTALL_SCRIPT,
-        "sh",
-        &releases,
-    ]);
-    cmd.env("OC_BUNDLE_ONLY", "1");
-    if let Some(v) = version.strip_prefix("oc ") {
-        cmd.env("OC_VERSION", v);
-    }
-    if resolved.is_absolute()
-        && let Some(dir) = resolved.parent()
-    {
-        cmd.env("OC_INSTALL_DIR", dir);
-    }
-    let out = cmd
-        .stdin(Stdio::null())
-        .output()
-        .map_err(|e| format!("cannot finish core bundle installation: {e}"))?;
-    if out.status.success() {
-        Ok(())
-    } else {
-        Err(String::from_utf8_lossy(&out.stderr).trim().to_owned())
-    }
 }
 
 #[cfg(test)]
@@ -423,46 +359,6 @@ mod tests {
         assert_eq!(std::env::split_paths(&merged).collect::<Vec<_>>(), ["/custom/bin", "/opt/homebrew/bin", "/usr/bin", "/home/test/.local/bin", "/bin"].map(PathBuf::from));
         let fallback = merged_path(None, &usual, &current).unwrap();
         assert_eq!(std::env::split_paths(&fallback).collect::<Vec<_>>(), ["/home/test/.local/bin", "/opt/homebrew/bin", "/usr/bin", "/bin"].map(PathBuf::from));
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn bundle_completion_skips_managed_and_system_paths() {
-        let home = Path::new("/Users/test");
-        assert!(bundle_completion_path(&home.join(".local/bin/orbix-core"), home));
-        for bin in [
-            "/usr/local/bin/orbix-core",
-            "/opt/homebrew/Cellar/orbix-core/1/bin/orbix-core",
-            "/nix/store/abc/bin/orbix-core",
-            "/Users/test/.local/share/mise/installs/orbix-core/1/orbix-core",
-            "/Users/test/.local/share/orbix-core/current/Contents/MacOS/orbix-core",
-        ] {
-            assert!(!bundle_completion_path(Path::new(bin), home), "{bin}");
-        }
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn bundle_completion_skips_unwritable_directories() {
-        assert!(bundle_completion_writable(&std::env::temp_dir().join("orbix-core")));
-        assert!(!bundle_completion_writable(Path::new("/nonexistent/orbix-core")));
-        let root = Command::new("id").arg("-u").output().unwrap().stdout == b"0\n";
-        if !root {
-            assert!(!bundle_completion_writable(Path::new("/usr/bin/orbix-core")));
-        }
-    }
-
-    #[cfg(unix)]
-    #[test]
-    fn bundle_completion_does_not_run_a_legacy_installer() {
-        for (installer, expected) in [("echo restarted", ""), ("# OC_BUNDLE_ONLY\necho bundled", "bundled\n")] {
-            let out = Command::new("sh")
-                .args(["-c", &format!("curl() {{ printf '%s\\n' \"$INSTALLER\"; }}; {BUNDLE_INSTALL_SCRIPT}")])
-                .env("INSTALLER", installer)
-                .output().unwrap();
-            assert!(out.status.success());
-            assert_eq!(String::from_utf8(out.stdout).unwrap(), expected);
-        }
     }
 
     // Fakes the binary with a shell script.
