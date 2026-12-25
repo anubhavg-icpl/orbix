@@ -1,5 +1,5 @@
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=grok
 # ORBIX_INTEGRATION_VERSION=3
@@ -43,18 +43,18 @@ if ([string]::IsNullOrWhiteSpace($sessionId) -and $null -ne $payload) {
 if ([string]::IsNullOrWhiteSpace($sessionId)) { exit 0 }
 
 $seq = [DateTime]::UtcNow.Ticks
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
-$herdrArgs = @(
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
+$orbixArgs = @(
     "pane", "report-agent-session", $env:ORBIX_PANE_ID,
-    "--source", "herdr:grok",
+    "--source", "orbix:grok",
     "--agent", "grok",
     "--seq", "$seq",
     "--agent-session-id", "$sessionId"
 )
 if (-not [string]::IsNullOrWhiteSpace($sessionStartSource)) {
-    $herdrArgs += @("--session-start-source", "$sessionStartSource")
+    $orbixArgs += @("--session-start-source", "$sessionStartSource")
 }
 try {
-    & $herdr @herdrArgs 2>$null | Out-Null
+    & $orbix @orbixArgs 2>$null | Out-Null
 } catch {
 }

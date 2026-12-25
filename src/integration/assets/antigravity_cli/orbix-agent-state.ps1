@@ -1,11 +1,11 @@
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=antigravity_cli
 # ORBIX_INTEGRATION_VERSION=4
 
-# Session-only: this hook reports the Antigravity conversation so Herdr can
-# resume the pane. Lifecycle state comes from Herdr's screen detection.
+# Session-only: this hook reports the Antigravity conversation so Orbix can
+# resume the pane. Lifecycle state comes from Orbix's screen detection.
 
 param([string]$Action = "")
 
@@ -36,14 +36,14 @@ $conversationId = if ($payload.conversationId -is [string]) { $payload.conversat
 if ([string]::IsNullOrWhiteSpace($conversationId)) { Exit-Hook }
 
 $seq = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
 try {
     $sessionArgs = @(
         "pane",
         "report-agent-session",
         $env:ORBIX_PANE_ID,
         "--source",
-        "herdr:antigravity_cli",
+        "orbix:antigravity_cli",
         "--agent",
         "agy",
         "--seq",
@@ -54,7 +54,7 @@ try {
     if ($payload.transcriptPath -is [string] -and -not [string]::IsNullOrWhiteSpace($payload.transcriptPath)) {
         $sessionArgs += @("--agent-session-path", "$($payload.transcriptPath)")
     }
-    & $herdr @sessionArgs 2>$null | Out-Null
+    & $orbix @sessionArgs 2>$null | Out-Null
 } catch {
 }
 

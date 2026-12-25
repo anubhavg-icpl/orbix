@@ -210,7 +210,7 @@ fn dead_server_cli_reports_one_session_aware_json_line() {
         assert_eq!(
             response["error"]["message"],
             format!(
-                "no herdr server is running at {}; run `{attach_command}` to start or attach it",
+                "no orbix server is running at {}; run `{attach_command}` to start or attach it",
                 socket_path.display()
             )
         );
@@ -228,7 +228,7 @@ fn dead_server_cli_reports_one_session_aware_json_line() {
         &runtime_dir,
         &["--session", "foo", "workspace", "create"],
     );
-    assert_server_not_running(missing, &named_socket, "herdr session attach foo");
+    assert_server_not_running(missing, &named_socket, "orbix session attach foo");
 
     let stale_socket = runtime_dir.join("stale.sock");
     drop(UnixListener::bind(&stale_socket).unwrap());
@@ -242,7 +242,7 @@ fn dead_server_cli_reports_one_session_aware_json_line() {
         .env_remove("ORBIX_ENV")
         .output()
         .unwrap();
-    assert_server_not_running(stale, &stale_socket, "herdr");
+    assert_server_not_running(stale, &stale_socket, "orbix");
 
     cleanup_test_base(&base);
 }
@@ -319,7 +319,7 @@ fn integration_status_outdated_only_prints_action_for_legacy_install() {
     fs::create_dir_all(&extensions_dir).unwrap();
     fs::write(
         extensions_dir.join("orbix-agent-state.ts"),
-        "// legacy herdr integration\n",
+        "// legacy orbix integration\n",
     )
     .unwrap();
 
@@ -338,8 +338,8 @@ fn integration_status_outdated_only_prints_action_for_legacy_install() {
     assert_eq!(output.status.code(), Some(0));
     assert!(output.stdout.is_empty());
     let stderr = String::from_utf8_lossy(&output.stderr);
-    assert!(stderr.contains("installed herdr integrations need updating"));
-    assert!(stderr.contains("herdr integration install pi"));
+    assert!(stderr.contains("installed orbix integrations need updating"));
+    assert!(stderr.contains("orbix integration install pi"));
 
     cleanup_test_base(&base);
 }
@@ -373,7 +373,7 @@ fn status_commands_report_client_and_server_versions() {
     let runtime_dir = base.join("runtime");
     let socket_path = runtime_dir.join("orbix.sock");
 
-    let herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
+    let orbix = spawn_orbix(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
 
     let full = run_cli(&socket_path, &["status"]);
@@ -488,7 +488,7 @@ fn status_commands_report_client_and_server_versions() {
         .as_str()
         .is_some_and(|path| !path.is_empty()));
 
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
 #[test]
@@ -536,7 +536,7 @@ fn server_stop_command_shuts_down_running_server() {
     let socket_path = runtime_dir.join("orbix.sock");
     let client_socket = runtime_dir.join("orbix-client.sock");
 
-    let mut herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
+    let mut orbix = spawn_orbix(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     wait_for_socket(&client_socket, Duration::from_secs(5));
 
@@ -560,12 +560,12 @@ fn server_stop_command_shuts_down_running_server() {
         "client socket should be removed or stale before server stop returns"
     );
 
-    let pid = herdr.child.process_id();
-    let exit_status = herdr.child.wait().unwrap();
-    unregister_spawned_herdr_pid(pid);
+    let pid = orbix.child.process_id();
+    let exit_status = orbix.child.wait().unwrap();
+    unregister_spawned_orbix_pid(pid);
     assert!(exit_status.success(), "server stop should exit cleanly");
 
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
 #[test]
@@ -577,7 +577,7 @@ fn server_stop_then_restart_restores_pane_history() {
     let client_socket = runtime_dir.join("orbix-client.sock");
     let marker = "PERSISTED_HISTORY_AFTER_STOP";
 
-    let mut herdr = spawn_herdr_with_pane_history(&config_home, &runtime_dir, &socket_path);
+    let mut orbix = spawn_orbix_with_pane_history(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     wait_for_socket(&client_socket, Duration::from_secs(5));
 
@@ -619,13 +619,13 @@ fn server_stop_then_restart_restores_pane_history() {
         String::from_utf8_lossy(&stopped.stderr)
     );
 
-    let pid = herdr.child.process_id();
-    let exit_status = herdr.child.wait().unwrap();
-    unregister_spawned_herdr_pid(pid);
+    let pid = orbix.child.process_id();
+    let exit_status = orbix.child.wait().unwrap();
+    unregister_spawned_orbix_pid(pid);
     assert!(exit_status.success(), "server stop should exit cleanly");
-    drop(herdr);
+    drop(orbix);
 
-    let restarted = spawn_herdr_with_pane_history(&config_home, &runtime_dir, &socket_path);
+    let restarted = spawn_orbix_with_pane_history(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     wait_for_socket(&client_socket, Duration::from_secs(5));
 
@@ -657,7 +657,7 @@ fn server_stop_then_restart_restores_pane_history() {
         "restarted server should restore saved pane history"
     );
 
-    cleanup_spawned_herdr(restarted, base);
+    cleanup_spawned_orbix(restarted, base);
 }
 
 #[test]
@@ -673,7 +673,7 @@ fn unloaded_session_survives_autosave_and_shutdown_when_recovery_is_blocked() {
     fs::write(&session_path, original).unwrap();
     fs::write(data_dir.join("session-backups"), b"blocks recovery").unwrap();
 
-    let mut herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
+    let mut orbix = spawn_orbix(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     run_cli_json(
         &socket_path,
@@ -683,18 +683,18 @@ fn unloaded_session_survives_autosave_and_shutdown_when_recovery_is_blocked() {
         Duration::from_secs(10),
         Duration::from_millis(25),
         || {
-            fs::read_to_string(data_dir.join("herdr-server.log"))
+            fs::read_to_string(data_dir.join("orbix-server.log"))
                 .is_ok_and(|log| log.contains("event=\"persist.save\""))
         }
     ));
     assert_eq!(fs::read(&session_path).unwrap(), original);
 
     assert!(run_cli(&socket_path, &["server", "stop"]).status.success());
-    let pid = herdr.child.process_id();
-    assert!(herdr.child.wait().unwrap().success());
-    unregister_spawned_herdr_pid(pid);
+    let pid = orbix.child.process_id();
+    assert!(orbix.child.wait().unwrap().success());
+    unregister_spawned_orbix_pid(pid);
     assert_eq!(fs::read(&session_path).unwrap(), original);
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
 #[test]
@@ -704,7 +704,7 @@ fn session_appearing_after_startup_is_preserved_before_autosave() {
     let runtime_dir = base.join("runtime");
     let socket_path = runtime_dir.join("orbix.sock");
     let data_dir = config_home.join(app_dir_name());
-    let herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
+    let orbix = spawn_orbix(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     // The API socket binds before restore; a read-only App request waits for it.
     let ready = run_cli_json(&socket_path, &["workspace", "list"]);
@@ -720,7 +720,7 @@ fn session_appearing_after_startup_is_preserved_before_autosave() {
         Duration::from_secs(10),
         Duration::from_millis(25),
         || {
-            fs::read_to_string(data_dir.join("herdr-server.log"))
+            fs::read_to_string(data_dir.join("orbix-server.log"))
                 .is_ok_and(|log| log.contains("event=\"persist.save\""))
         }
     ));
@@ -729,7 +729,7 @@ fn session_appearing_after_startup_is_preserved_before_autosave() {
         .map(|entry| fs::read(entry.unwrap().path()).unwrap())
         .collect();
     assert_eq!(backups, vec![original.to_vec()]);
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
 #[test]
@@ -741,19 +741,19 @@ fn server_start_restores_legacy_session_through_api_identity() {
     let client_socket = runtime_dir.join("orbix-client.sock");
     let data_dir = config_home.join(app_dir_name());
     let pion_cwd = base.join("legacy-pion");
-    let herdr_cwd = base.join("legacy-herdr");
+    let orbix_cwd = base.join("legacy-orbix");
 
     fs::create_dir_all(&pion_cwd).unwrap();
-    fs::create_dir_all(&herdr_cwd).unwrap();
+    fs::create_dir_all(&orbix_cwd).unwrap();
     fs::create_dir_all(&data_dir).unwrap();
     let pion_cwd = pion_cwd.to_str().expect("test cwd should be UTF-8");
-    let herdr_cwd = herdr_cwd.to_str().expect("test cwd should be UTF-8");
+    let orbix_cwd = orbix_cwd.to_str().expect("test cwd should be UTF-8");
     let legacy_session = include_str!("../fixtures/session/legacy-pre-tabs-v2.json")
         .replace("/tmp/pion", pion_cwd)
-        .replace("/tmp/herdr", herdr_cwd);
+        .replace("/tmp/orbix", orbix_cwd);
     fs::write(data_dir.join("session.json"), legacy_session).unwrap();
 
-    let herdr = spawn_herdr(&config_home, &runtime_dir, &socket_path);
+    let orbix = spawn_orbix(&config_home, &runtime_dir, &socket_path);
     wait_for_socket(&socket_path, Duration::from_secs(5));
     wait_for_socket(&client_socket, Duration::from_secs(5));
 
@@ -794,7 +794,7 @@ fn server_start_restores_legacy_session_through_api_identity() {
     assert!(panes.iter().any(|pane| {
         pane["pane_id"] == focused_pane_id
             && pane["tab_id"] == format!("{workspace_id}:t1")
-            && pane["cwd"] == herdr_cwd
+            && pane["cwd"] == orbix_cwd
             && pane["focused"] == true
     }));
 
@@ -828,5 +828,5 @@ fn server_start_restores_legacy_session_through_api_identity() {
     assert_eq!(agents[0]["agent"], "pi");
     assert_eq!(agents[0]["agent_status"], "working");
 
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }

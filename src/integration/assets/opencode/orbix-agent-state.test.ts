@@ -54,8 +54,8 @@ beforeEach(() => {
 
 async function loadPlugin() {
   importCounter += 1;
-  const { HerdrAgentStatePlugin } = await import(`./orbix-agent-state.js?test=${importCounter}`);
-  return HerdrAgentStatePlugin();
+  const { OrbixAgentStatePlugin } = await import(`./orbix-agent-state.js?test=${importCounter}`);
+  return OrbixAgentStatePlugin();
 }
 
 function waitForNextRequest(): Promise<void> {
@@ -254,7 +254,7 @@ function requestMethod(request: unknown): unknown {
 
 test("dual server entrypoint keeps V1 hooks and never reports from the V2 shared server", async () => {
   const module = await import(`./orbix-agent-state.js?test=${++importCounter}`);
-  expect(module.default.server).toBe(module.HerdrAgentStatePlugin);
+  expect(module.default.server).toBe(module.OrbixAgentStatePlugin);
   expect(await module.default.setup({})).toBeUndefined();
   expect(requests).toHaveLength(0);
   const hooks = await module.default.server();

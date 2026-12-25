@@ -1,12 +1,12 @@
 #!/bin/sh
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=antigravity_cli
 # ORBIX_INTEGRATION_VERSION=4
 
-# Session-only: this hook reports the Antigravity conversation so Herdr can
-# resume the pane. Lifecycle state comes from Herdr's screen detection.
+# Session-only: this hook reports the Antigravity conversation so Orbix can
+# resume the pane. Lifecycle state comes from Orbix's screen detection.
 
 set -eu
 
@@ -49,7 +49,7 @@ if session_id is None:
 seq = time.time_ns()
 params = {
     "pane_id": os.environ["ORBIX_PANE_ID"],
-    "source": "herdr:antigravity_cli",
+    "source": "orbix:antigravity_cli",
     "agent": "agy",
     "seq": seq,
     "agent_session_id": session_id,
@@ -60,7 +60,7 @@ if transcript_path is not None:
     params["agent_session_path"] = transcript_path
 
 request = json.dumps({
-    "id": f"herdr:antigravity_cli:{seq}",
+    "id": f"orbix:antigravity_cli:{seq}",
     "method": "pane.report_agent_session",
     "params": params,
 })

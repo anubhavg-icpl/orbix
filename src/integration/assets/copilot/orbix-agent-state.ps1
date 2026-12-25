@@ -1,5 +1,5 @@
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=copilot
 # ORBIX_INTEGRATION_VERSION=4
@@ -52,5 +52,5 @@ if ([string]::IsNullOrWhiteSpace($sessionId)) {
 if ([string]::IsNullOrWhiteSpace($sessionId)) { exit 0 }
 
 $seq = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
-& $herdr pane report-agent-session $env:ORBIX_PANE_ID --source herdr:copilot --agent copilot --agent-session-id $sessionId --seq $seq 2>$null | Out-Null
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
+& $orbix pane report-agent-session $env:ORBIX_PANE_ID --source orbix:copilot --agent copilot --agent-session-id $sessionId --seq $seq 2>$null | Out-Null

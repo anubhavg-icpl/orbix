@@ -1,5 +1,5 @@
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=droid
 # ORBIX_INTEGRATION_VERSION=4
@@ -23,8 +23,8 @@ try {
 if ($null -eq $payload -or [string]::IsNullOrWhiteSpace($payload.session_id)) { exit 0 }
 
 $seq = [DateTimeOffset]::UtcNow.ToUnixTimeMilliseconds()
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
 try {
-    & $herdr pane report-agent-session $env:ORBIX_PANE_ID --source herdr:droid --agent droid --agent-session-id $payload.session_id --seq $seq 2>$null | Out-Null
+    & $orbix pane report-agent-session $env:ORBIX_PANE_ID --source orbix:droid --agent droid --agent-session-id $payload.session_id --seq $seq 2>$null | Out-Null
 } catch {
 }

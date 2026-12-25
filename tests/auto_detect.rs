@@ -16,8 +16,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde_json::Value;
 use support::{
-    cleanup_test_base, register_runtime_dir, register_spawned_herdr_pid,
-    unregister_spawned_herdr_pid,
+    cleanup_test_base, register_runtime_dir, register_spawned_orbix_pid,
+    unregister_spawned_orbix_pid,
 };
 
 fn unique_test_dir() -> PathBuf {
@@ -26,20 +26,20 @@ fn unique_test_dir() -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     PathBuf::from(format!(
-        "/tmp/herdr-autodetect-test-{}-{nanos}",
+        "/tmp/orbix-autodetect-test-{}-{nanos}",
         std::process::id()
     ))
 }
 
-struct SpawnedHerdr {
+struct SpawnedOrbix {
     _master: Box<dyn MasterPty + Send>,
     child: Box<dyn Child + Send + Sync>,
 }
 
-impl Drop for SpawnedHerdr {
+impl Drop for SpawnedOrbix {
     fn drop(&mut self) {
         let pid = self.child.process_id();
-        support::stop_spawned_herdr(&mut *self.child);
+        support::stop_spawned_orbix(&mut *self.child);
 
         if let Some(pid) = pid {
             let deadline = Instant::now() + Duration::from_secs(2);
@@ -53,12 +53,12 @@ impl Drop for SpawnedHerdr {
                 thread::sleep(Duration::from_millis(20));
             }
 
-            unregister_spawned_herdr_pid(Some(pid));
+            unregister_spawned_orbix_pid(Some(pid));
         }
     }
 }
 
-fn cleanup_spawned_herdr(spawned: SpawnedHerdr, base: PathBuf) {
+fn cleanup_spawned_orbix(spawned: SpawnedOrbix, base: PathBuf) {
     drop(spawned);
     cleanup_test_base(&base);
 }
@@ -86,7 +86,7 @@ fn spawn_server(
     runtime_dir: &Path,
     api_socket_path: &Path,
     _client_socket_path: &Path,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join("orbix")).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -106,7 +106,7 @@ fn spawn_server(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", config_home);
     cmd.env("XDG_RUNTIME_DIR", runtime_dir);
@@ -116,22 +116,22 @@ fn spawn_server(
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: pair.master,
         child,
     }
 }
 
-/// Spawn `herdr` (no subcommand) — the auto-detect launch path.
-fn spawn_herdr_auto(
+/// Spawn `orbix` (no subcommand) — the auto-detect launch path.
+fn spawn_orbix_auto(
     config_home: &Path,
     runtime_dir: &Path,
     api_socket_path: &Path,
     _client_socket_path: &Path,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join("orbix")).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -151,7 +151,7 @@ fn spawn_herdr_auto(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     // No subcommand → auto-detect launch.
     cmd.env("XDG_CONFIG_HOME", config_home);
     cmd.env("XDG_RUNTIME_DIR", runtime_dir);
@@ -161,10 +161,10 @@ fn spawn_herdr_auto(
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: pair.master,
         child,
     }
@@ -253,7 +253,7 @@ fn session_attach_without_terminal_leaves_no_session() {
     let app_dir = if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     };
     let session_dir = config_home.join(app_dir).join("sessions").join(name);
     let run = |args: &[&str]| {
@@ -306,7 +306,7 @@ fn session_attach_without_terminal_leaves_no_session() {
     assert_eq!(before.stdout, after.stdout, "session inventory changed");
 }
 
-/// Running `herdr` with no server present starts a server
+/// Running `orbix` with no server present starts a server
 /// and attaches as client.
 #[test]
 fn auto_detect_no_server_spawns_server_and_attaches() {
@@ -327,8 +327,8 @@ fn auto_detect_no_server_spawns_server_and_attaches() {
         "client socket should not exist initially"
     );
 
-    // Run `herdr` (no subcommand) — should auto-detect, spawn server, attach as client.
-    let herdr = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    // Run `orbix` (no subcommand) — should auto-detect, spawn server, attach as client.
+    let orbix = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
 
     // Wait for both sockets to appear (server was spawned).
     wait_for_socket(&api_socket, Duration::from_secs(10));
@@ -346,16 +346,16 @@ fn auto_detect_no_server_spawns_server_and_attaches() {
         .expect("should connect to client socket (server is listening)");
 
     // Verify the client process is running.
-    let client_pid = herdr.child.process_id().expect("client should have PID");
+    let client_pid = orbix.child.process_id().expect("client should have PID");
     assert!(
         process_exists(client_pid),
         "client process should be running"
     );
 
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
-/// Running `herdr` with a server already running attaches
+/// Running `orbix` with a server already running attaches
 /// as client directly (no second server).
 #[test]
 fn auto_detect_server_running_attaches_directly() {
@@ -376,8 +376,8 @@ fn auto_detect_server_running_attaches_directly() {
     // Verify server is running.
     assert!(process_exists(server_pid), "server should be running");
 
-    // Run `herdr` (no subcommand) — should detect the running server and attach.
-    let client = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    // Run `orbix` (no subcommand) — should detect the running server and attach.
+    let client = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
 
     // Wait a moment for the client to attach.
     thread::sleep(Duration::from_millis(500));
@@ -402,8 +402,8 @@ fn auto_detect_server_running_attaches_directly() {
         "API should still respond to ping: {response}"
     );
 
-    cleanup_spawned_herdr(client, PathBuf::from("/nonexistent"));
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(client, PathBuf::from("/nonexistent"));
+    cleanup_spawned_orbix(server, base);
 }
 
 /// Socket path resolution is consistent between server and client.
@@ -418,8 +418,8 @@ fn auto_detect_socket_path_consistency() {
     let api_socket = runtime_dir.join("orbix.sock");
     let client_socket = runtime_dir.join("orbix-client.sock");
 
-    // Run `herdr` with custom socket paths.
-    let herdr = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    // Run `orbix` with custom socket paths.
+    let orbix = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
 
     // Wait for both sockets to appear at the custom paths.
     wait_for_socket(&api_socket, Duration::from_secs(10));
@@ -447,7 +447,7 @@ fn auto_detect_socket_path_consistency() {
     let _stream = UnixStream::connect(&client_socket)
         .expect("should connect to client socket at custom path");
 
-    cleanup_spawned_herdr(herdr, base);
+    cleanup_spawned_orbix(orbix, base);
 }
 
 /// CLI subcommands work through the server's JSON API socket.
@@ -465,7 +465,7 @@ fn cli_subcommands_work_through_server() {
     wait_for_socket(&api_socket, Duration::from_secs(10));
     wait_for_socket(&client_socket, Duration::from_secs(10));
 
-    // Test `herdr workspace list` through the server's API socket.
+    // Test `orbix workspace list` through the server's API socket.
     let output = run_cli(&api_socket, &["workspace", "list"]);
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
@@ -479,7 +479,7 @@ fn cli_subcommands_work_through_server() {
         "workspace list output should contain 'result': {stdout}"
     );
 
-    // Test `herdr pane list` through the server's API socket.
+    // Test `orbix pane list` through the server's API socket.
     let output = run_cli(&api_socket, &["pane", "list"]);
     let stdout = String::from_utf8_lossy(&output.stdout);
     assert!(
@@ -492,11 +492,11 @@ fn cli_subcommands_work_through_server() {
         "pane list output should contain 'result': {stdout}"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 /// Verify that the server spawned by auto-detect
-/// persists after the client exits, and a new `herdr` can reattach.
+/// persists after the client exits, and a new `orbix` can reattach.
 #[test]
 fn auto_detect_server_persists_and_reattaches() {
     let _lock = test_lock();
@@ -506,8 +506,8 @@ fn auto_detect_server_persists_and_reattaches() {
     let api_socket = runtime_dir.join("orbix.sock");
     let client_socket = runtime_dir.join("orbix-client.sock");
 
-    // Run `herdr` — auto-detect spawns server + attaches client.
-    let mut client1 = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    // Run `orbix` — auto-detect spawns server + attaches client.
+    let mut client1 = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
     wait_for_socket(&api_socket, Duration::from_secs(10));
     wait_for_socket(&client_socket, Duration::from_secs(10));
 
@@ -541,8 +541,8 @@ fn auto_detect_server_persists_and_reattaches() {
         "client socket should still exist after client exit"
     );
 
-    // Run `herdr` again — should detect the running server and reattach.
-    let client2 = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    // Run `orbix` again — should detect the running server and reattach.
+    let client2 = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
     thread::sleep(Duration::from_millis(500));
 
     // Verify the new client is running.
@@ -559,7 +559,7 @@ fn auto_detect_server_persists_and_reattaches() {
         "API should still respond after reattach: {response}"
     );
 
-    cleanup_spawned_herdr(client2, PathBuf::from("/nonexistent"));
+    cleanup_spawned_orbix(client2, PathBuf::from("/nonexistent"));
     cleanup_test_base(&base);
 }
 
@@ -577,7 +577,7 @@ fn auto_detect_default_socket_path_from_config_dir() {
     let app_dir_name = if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     };
     let api_socket = config_home.join(app_dir_name).join("orbix.sock");
     let client_socket = config_home.join(app_dir_name).join("orbix-client.sock");
@@ -602,7 +602,7 @@ fn auto_detect_default_socket_path_from_config_dir() {
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", &config_home);
     cmd.env("XDG_RUNTIME_DIR", &runtime_dir);
@@ -613,9 +613,9 @@ fn auto_detect_default_socket_path_from_config_dir() {
     cmd.env_remove("ORBIX_CLIENT_SOCKET_PATH");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
-    let server = SpawnedHerdr {
+    let server = SpawnedOrbix {
         _master: pair.master,
         child,
     };
@@ -638,7 +638,7 @@ fn auto_detect_default_socket_path_from_config_dir() {
         "API should respond at config-dir path: {response}"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 #[test]
@@ -650,19 +650,19 @@ fn auto_detect_writes_client_and_server_logs_to_separate_files() {
     let api_socket = runtime_dir.join("orbix.sock");
     let client_socket = runtime_dir.join("orbix-client.sock");
 
-    let spawned = spawn_herdr_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
+    let spawned = spawn_orbix_auto(&config_home, &runtime_dir, &api_socket, &client_socket);
     wait_for_socket(&api_socket, Duration::from_secs(10));
     wait_for_socket(&client_socket, Duration::from_secs(10));
 
     let app_dir_name = if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     };
     let log_dir = config_home.join(app_dir_name);
-    let client_log = log_dir.join("herdr-client.log");
-    let server_log = log_dir.join("herdr-server.log");
-    let monolith_log = log_dir.join("herdr.log");
+    let client_log = log_dir.join("orbix-client.log");
+    let server_log = log_dir.join("orbix-server.log");
+    let monolith_log = log_dir.join("orbix.log");
 
     wait_for_log_contains(
         &client_log,
@@ -678,10 +678,10 @@ fn auto_detect_writes_client_and_server_logs_to_separate_files() {
     let monolith_content = fs::read_to_string(&monolith_log).unwrap_or_default();
     assert!(
         !monolith_content.contains("subsystem=\"client\""),
-        "persistent client logs should not land in herdr.log: {monolith_content}"
+        "persistent client logs should not land in orbix.log: {monolith_content}"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -726,7 +726,7 @@ fn auto_detect_respects_nested_guard_before_auto_attach() {
     );
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
-        stderr.contains("nested herdr is disabled by default"),
+        stderr.contains("nested orbix is disabled by default"),
         "stderr should mention nested-launch guard: {stderr}"
     );
 
@@ -748,5 +748,5 @@ fn auto_detect_respects_nested_guard_before_auto_attach() {
         "nested launch should not auto-attach or mutate server state"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }

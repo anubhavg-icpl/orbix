@@ -1,13 +1,13 @@
 #!/bin/sh
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=copilot
 # ORBIX_INTEGRATION_VERSION=4
 
 set -eu
 
-hook_input_file="$(mktemp "${TMPDIR:-/tmp}/herdr-copilot-hook.XXXXXX")" || exit 0
+hook_input_file="$(mktemp "${TMPDIR:-/tmp}/orbix-copilot-hook.XXXXXX")" || exit 0
 trap 'rm -f "$hook_input_file"' EXIT HUP INT TERM
 cat >"$hook_input_file" 2>/dev/null || true
 
@@ -23,7 +23,7 @@ import random
 import socket
 import time
 
-source = "herdr:copilot"
+source = "orbix:copilot"
 pane_id = os.environ.get("ORBIX_PANE_ID")
 socket_path = os.environ.get("ORBIX_SOCKET_PATH")
 hook_input_file = os.environ.get("ORBIX_HOOK_INPUT_FILE")

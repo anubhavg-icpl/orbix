@@ -25,7 +25,7 @@ fn clone_native_image_source(
     ))
 }
 
-// Herdr's default log filter is `orbix=info`; keep these warnings under its target.
+// Orbix's default log filter is `orbix=info`; keep these warnings under its target.
 const LOG_TARGET: &str = "orbix::pane_graphics_files";
 
 #[cfg(unix)]
@@ -162,7 +162,7 @@ impl FileStore {
         })
     }
 
-    // Not test-gated: herdr's own tests use it, and a dependency's cfg(test) is off.
+    // Not test-gated: orbix's own tests use it, and a dependency's cfg(test) is off.
     #[cfg(unix)]
     pub fn source_directory(&self) -> io::Result<PathBuf> {
         Ok(self.generation()?.source.clone())
@@ -374,7 +374,7 @@ pub fn validate_native_source(path: &Path, expected_len: usize) -> io::Result<()
 fn native_base() -> PathBuf {
     #[cfg(unix)]
     {
-        PathBuf::from(format!("/var/tmp/herdr-native-sources-{}", effective_uid()))
+        PathBuf::from(format!("/var/tmp/orbix-native-sources-{}", effective_uid()))
     }
     #[cfg(not(unix))]
     {
@@ -428,7 +428,7 @@ fn runtime_base() -> PathBuf {
             .map(PathBuf::from)
             .filter(|path| path.is_absolute())
             .unwrap_or_else(|| PathBuf::from("/var/tmp"));
-        root.join(format!("herdr-pane-graphics-{}", effective_uid()))
+        root.join(format!("orbix-pane-graphics-{}", effective_uid()))
     }
     #[cfg(not(unix))]
     {
@@ -611,7 +611,7 @@ mod tests {
 
     fn store() -> (FileStore, PathBuf) {
         let base = PathBuf::from(format!(
-            "/var/tmp/herdr-graphics-test-{}-{}",
+            "/var/tmp/orbix-graphics-test-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -773,7 +773,7 @@ mod tests {
     fn tmpfs_source_clone_failure_leaves_no_artifact() {
         use std::os::fd::AsRawFd;
         let path = PathBuf::from(format!(
-            "/dev/shm/herdr-snapshot-{}-{}",
+            "/dev/shm/orbix-snapshot-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

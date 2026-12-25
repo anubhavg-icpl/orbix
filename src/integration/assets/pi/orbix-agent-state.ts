@@ -1,5 +1,5 @@
-// installed by herdr
-// managed by herdr; reinstalling or updating the integration overwrites this file.
+// installed by orbix
+// managed by orbix; reinstalling or updating the integration overwrites this file.
 // add custom hooks/plugins beside this file instead of editing it.
 // ORBIX_INTEGRATION_ID=pi
 // ORBIX_INTEGRATION_VERSION=9
@@ -13,7 +13,7 @@ const socketPath = process.env.ORBIX_SOCKET_PATH;
 const socketEndpoint =
   process.platform === "win32" && socketPath ? `\\\\.\\pipe\\${socketPath}` : socketPath;
 const paneId = process.env.ORBIX_PANE_ID;
-const source = "herdr:pi";
+const source = "orbix:pi";
 
 function enabled() {
   return ORBIX_ENV === "1" && !!socketPath && !!paneId;
@@ -208,7 +208,7 @@ export default function (pi) {
     queueState(next.state, next.message);
   }
 
-  pi.events.on("herdr:blocked", (data) => {
+  pi.events.on("orbix:blocked", (data) => {
     if (!rootSession) {
       return;
     }
@@ -227,7 +227,7 @@ export default function (pi) {
   });
 
   pi.on("session_start", async (event, ctx) => {
-    // TUI only: RPC/JSON/print modes are headless (no PTY herdr can display),
+    // TUI only: RPC/JSON/print modes are headless (no PTY orbix can display),
     // and RPC still reports hasUI=true, so mode is the reliable gate.
     if (ctx?.mode !== "tui") {
       return;

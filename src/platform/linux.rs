@@ -785,7 +785,7 @@ pub fn process_cwd(pid: u32) -> Option<PathBuf> {
     std::fs::read_link(format!("/proc/{pid}/cwd")).ok()
 }
 
-/// Read a Herdr agent identity hint from a process environment.
+/// Read an Orbix agent identity hint from a process environment.
 pub fn process_agent_hint(pid: u32) -> Option<crate::detect::Agent> {
     if pid == 0 {
         return None;
@@ -1004,7 +1004,7 @@ fn show_desktop_notification_with_command(
     }
 
     let mut cmd = command("notify-send");
-    cmd.arg("--app-name").arg("Herdr").arg("--").arg(title);
+    cmd.arg("--app-name").arg("Orbix").arg("--").arg(title);
     if let Some(body) = body.filter(|body| !body.is_empty()) {
         cmd.arg(body);
     }
@@ -1733,7 +1733,7 @@ mod tests {
             .expect("system time should follow unix epoch")
             .as_nanos();
         let temp_dir = std::env::temp_dir().join(format!(
-            "herdr-fake-wl-copy-{}-{unique}",
+            "orbix-fake-wl-copy-{}-{unique}",
             std::process::id()
         ));
         std::fs::create_dir_all(&temp_dir).expect("temp dir should be created");
@@ -1889,7 +1889,7 @@ mod tests {
             .expect("system time should follow unix epoch")
             .as_nanos();
         let temp_dir = std::env::temp_dir().join(format!(
-            "herdr-failed-wl-copy-{}-{unique}",
+            "orbix-failed-wl-copy-{}-{unique}",
             std::process::id()
         ));
         std::fs::create_dir_all(&temp_dir).expect("temp dir should be created");
@@ -2025,7 +2025,7 @@ mod tests {
     fn read_clipboard_image_rejects_xclip_text_served_for_image_target() {
         let _guard = env_lock().lock().unwrap();
         let temp_dir =
-            std::env::temp_dir().join(format!("herdr-fake-xclip-{}", std::process::id()));
+            std::env::temp_dir().join(format!("orbix-fake-xclip-{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("temp dir should be created");
         let fake_xclip = temp_dir.join("xclip");
         std::fs::write(&fake_xclip, "#!/bin/sh\nprintf '# Tasks'\n")
@@ -2077,7 +2077,7 @@ mod tests {
     fn read_clipboard_image_rejects_wayland_xclip_fallback_text_for_image_target() {
         let _guard = env_lock().lock().unwrap();
         let temp_dir =
-            std::env::temp_dir().join(format!("herdr-fake-wayland-xclip-{}", std::process::id()));
+            std::env::temp_dir().join(format!("orbix-fake-wayland-xclip-{}", std::process::id()));
         std::fs::create_dir_all(&temp_dir).expect("temp dir should be created");
         let fake_wl_paste = temp_dir.join("wl-paste");
         let fake_xclip = temp_dir.join("xclip");
@@ -2204,7 +2204,7 @@ mod tests {
         }
 
         let path =
-            std::env::temp_dir().join(format!("herdr-notify-send-args-{}", std::process::id()));
+            std::env::temp_dir().join(format!("orbix-notify-send-args-{}", std::process::id()));
         let script = "printf '%s\\n' \"$@\" > \"$ORBIX_NOTIFY_ARGS\"";
         let shown = show_desktop_notification_with_command("-danger", Some("body"), |_| {
             let mut cmd = Command::new("sh");
@@ -2219,17 +2219,17 @@ mod tests {
         assert!(shown);
         let args = std::fs::read_to_string(&path).expect("args file");
         let _ = std::fs::remove_file(&path);
-        assert_eq!(args, "--app-name\nHerdr\n--\n-danger\nbody\n");
+        assert_eq!(args, "--app-name\nOrbix\n--\n-danger\nbody\n");
     }
 
     #[test]
     fn scrollback_editor_argv_preserves_unix_editor_shell_semantics() {
-        let path = std::path::Path::new("/tmp/herdr scrollback.txt");
+        let path = std::path::Path::new("/tmp/orbix scrollback.txt");
         let argv = scrollback_editor_argv(path).unwrap();
 
         assert_eq!(argv[0], "/bin/sh");
         assert_eq!(argv[1], "-c");
         assert!(argv[2].contains("EDITOR:-vi"));
-        assert!(argv[2].contains("/tmp/herdr scrollback.txt"));
+        assert!(argv[2].contains("/tmp/orbix scrollback.txt"));
     }
 }

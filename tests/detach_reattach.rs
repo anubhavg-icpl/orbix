@@ -17,7 +17,7 @@ use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize}
 use serde_json::Value;
 use support::{
     cleanup_test_base, client_shell_handshake, drain_messages, register_runtime_dir,
-    register_spawned_herdr_pid, send_detach, unregister_spawned_herdr_pid, wait_for_disconnect,
+    register_spawned_orbix_pid, send_detach, unregister_spawned_orbix_pid, wait_for_disconnect,
     wait_for_socket, wait_until, CURRENT_ENDPOINT_PROTOCOL_GENERATION as CURRENT_PROTOCOL,
 };
 
@@ -40,20 +40,20 @@ fn unique_test_dir() -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     PathBuf::from(format!(
-        "/tmp/herdr-detach-test-{}-{nanos}",
+        "/tmp/orbix-detach-test-{}-{nanos}",
         std::process::id()
     ))
 }
 
-struct SpawnedHerdr {
+struct SpawnedOrbix {
     _master: Box<dyn MasterPty + Send>,
     child: Box<dyn Child + Send + Sync>,
 }
 
-impl Drop for SpawnedHerdr {
+impl Drop for SpawnedOrbix {
     fn drop(&mut self) {
         let pid = self.child.process_id();
-        support::stop_spawned_herdr(&mut *self.child);
+        support::stop_spawned_orbix(&mut *self.child);
 
         if let Some(pid) = pid {
             let deadline = Instant::now() + Duration::from_secs(2);
@@ -67,12 +67,12 @@ impl Drop for SpawnedHerdr {
                 thread::sleep(Duration::from_millis(20));
             }
 
-            unregister_spawned_herdr_pid(Some(pid));
+            unregister_spawned_orbix_pid(Some(pid));
         }
     }
 }
 
-fn cleanup_spawned_herdr(spawned: SpawnedHerdr, base: PathBuf) {
+fn cleanup_spawned_orbix(spawned: SpawnedOrbix, base: PathBuf) {
     drop(spawned);
     cleanup_test_base(&base);
 }
@@ -89,7 +89,7 @@ fn spawn_server(
     runtime_dir: &PathBuf,
     api_socket_path: &PathBuf,
     client_socket_path: &PathBuf,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     spawn_server_with_config(
         config_home,
         runtime_dir,
@@ -105,7 +105,7 @@ fn spawn_server_with_config(
     api_socket_path: &PathBuf,
     _client_socket_path: &PathBuf,
     config: &str,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join("orbix")).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -121,7 +121,7 @@ fn spawn_server_with_config(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", config_home);
     cmd.env("XDG_RUNTIME_DIR", runtime_dir);
@@ -132,10 +132,10 @@ fn spawn_server_with_config(
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: pair.master,
         child,
     }
@@ -335,7 +335,7 @@ fn explicit_detach_message_causes_clean_disconnect() {
         "client connection should be closed after explicit Detach message"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -424,7 +424,7 @@ fn reattach_after_detach_shows_current_state() {
         "workspace should still exist after detach/reattach: {list_response}"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -515,7 +515,7 @@ fn processes_survive_during_and_after_detach() {
     support::wait_for_client_shell_bootstrap(&mut stream_b, Duration::from_secs(5))
         .expect("client shell bootstrap");
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -569,7 +569,7 @@ fn server_persists_after_client_connection_drop() {
     assert_eq!(version, CURRENT_PROTOCOL);
     assert!(error.is_none(), "reattach should succeed: {:?}", error);
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -608,7 +608,7 @@ fn pane_created_without_client_uses_configured_headless_size() {
 
     assert_eq!(size, (41, 132));
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -679,7 +679,7 @@ fn pane_created_after_detach_uses_configured_headless_size() {
     assert_eq!(headless_size, (41, 132));
     assert_eq!(preserved_size, attached_size);
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -737,7 +737,7 @@ fn detached_output_preserves_last_attached_pty_size() {
         "detached renders should not resize live pane PTYs to a fallback size"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -832,5 +832,5 @@ fn output_accumulated_while_detached_visible_on_reattach() {
     support::wait_for_client_shell_bootstrap(&mut stream_b, Duration::from_secs(5))
         .expect("client shell bootstrap");
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }

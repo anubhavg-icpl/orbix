@@ -88,7 +88,7 @@ fn server_integrity_requires_startup_consent_on_both_endpoints() {
     };
 
     let directory = std::env::temp_dir().join(format!(
-        "herdr-server-integrity-{}-{}",
+        "orbix-server-integrity-{}-{}",
         std::process::id(),
         SystemTime::now()
             .duration_since(UNIX_EPOCH)
@@ -103,7 +103,7 @@ fn server_integrity_requires_startup_consent_on_both_endpoints() {
     let app_dir = if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     };
     let session_dir = server
         .directory

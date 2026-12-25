@@ -1,5 +1,5 @@
 #!/bin/sh
-# managed by herdr; reinstalling the integration replaces this file.
+# managed by orbix; reinstalling the integration replaces this file.
 # ORBIX_INTEGRATION_ID=qodercli
 # ORBIX_INTEGRATION_VERSION=4
 
@@ -23,9 +23,9 @@ try:
         raise ValueError
     subprocess.run(
         [
-            os.environ.get("ORBIX_BIN_PATH") or "herdr",
+            os.environ.get("ORBIX_BIN_PATH") or "orbix",
             "pane", "report-agent-session", os.environ["ORBIX_PANE_ID"],
-            "--source", "herdr:qodercli", "--agent", "qodercli",
+            "--source", "orbix:qodercli", "--agent", "qodercli",
             "--agent-session-id", session_id, "--seq", str(time.time_ns()),
         ],
         stdin=subprocess.DEVNULL,

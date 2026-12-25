@@ -287,7 +287,7 @@ mod tests {
     #[test]
     fn immediate_finished_evidence_for_acknowledged_idle_never_toasts_or_sounds() {
         let mut config = ClientShellConfig::from_config(&Config::default());
-        config.toast_delivery = crate::config::ToastDelivery::Herdr;
+        config.toast_delivery = crate::config::ToastDelivery::Orbix;
         config.toast_delay_seconds = 0;
         let mut state = ClientShellState::new(config);
         let mut snapshot = super::super::tests::snapshot();
@@ -411,7 +411,7 @@ mod tests {
     #[test]
     fn concurrent_endpoint_notifications_are_queued_in_arrival_order() {
         let mut config = Config::default();
-        config.ui.toast.delivery = crate::config::ToastDelivery::Herdr;
+        config.ui.toast.delivery = crate::config::ToastDelivery::Orbix;
         let mut state = ClientShellState::new(ClientShellConfig::from_config(&config));
         let now = std::time::Instant::now();
         for title in ["first", "second"] {

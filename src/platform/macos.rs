@@ -702,7 +702,7 @@ pub fn open_url(url: &str) -> std::io::Result<Option<std::process::Child>> {
 
 pub fn read_clipboard_image() -> Option<ClipboardImage> {
     let path = std::env::temp_dir().join(format!(
-        "herdr-clipboard-image-{}-{}.png",
+        "orbix-clipboard-image-{}-{}.png",
         std::process::id(),
         unique_timestamp_nanos()
     ));
@@ -1006,7 +1006,7 @@ fn process_argv(pid: u32) -> Option<Vec<String>> {
     procargs2_argv(&buf)
 }
 
-/// Read a Herdr agent identity hint from a process environment.
+/// Read an Orbix agent identity hint from a process environment.
 pub fn process_agent_hint(pid: u32) -> Option<crate::detect::Agent> {
     if pid == 0 {
         return None;
@@ -1357,7 +1357,7 @@ mod tests {
     #[test]
     fn terminal_notifier_success_skips_osascript() {
         let path = std::env::temp_dir().join(format!(
-            "herdr-terminal-notifier-args-{}",
+            "orbix-terminal-notifier-args-{}",
             std::process::id()
         ));
         let script = "printf '%s:%s\\n' \"$0\" \"$*\" >> \"$ORBIX_NOTIFY_ARGS\"";
@@ -1389,7 +1389,7 @@ mod tests {
     #[test]
     fn desktop_notification_falls_back_to_osascript_when_terminal_notifier_fails() {
         let path =
-            std::env::temp_dir().join(format!("herdr-osascript-args-{}", std::process::id()));
+            std::env::temp_dir().join(format!("orbix-osascript-args-{}", std::process::id()));
         let script = r#"
 if [ "$0" = "terminal-notifier" ]; then
   exit 1
@@ -1418,12 +1418,12 @@ printf '%s\n' "$@" > "$ORBIX_NOTIFY_ARGS"
 
     #[test]
     fn scrollback_editor_argv_preserves_unix_editor_shell_semantics() {
-        let path = std::path::Path::new("/tmp/herdr scrollback.txt");
+        let path = std::path::Path::new("/tmp/orbix scrollback.txt");
         let argv = scrollback_editor_argv(path).unwrap();
 
         assert_eq!(argv[0], "/bin/sh");
         assert_eq!(argv[1], "-c");
         assert!(argv[2].contains("EDITOR:-vi"));
-        assert!(argv[2].contains("/tmp/herdr scrollback.txt"));
+        assert!(argv[2].contains("/tmp/orbix scrollback.txt"));
     }
 }

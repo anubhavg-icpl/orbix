@@ -1,12 +1,12 @@
-// installed by herdr
-// managed by herdr; reinstalling or updating the integration overwrites this file.
+// installed by orbix
+// managed by orbix; reinstalling or updating the integration overwrites this file.
 // add custom hooks/plugins beside this file instead of editing it.
 // ORBIX_INTEGRATION_ID=opencode
 // ORBIX_INTEGRATION_VERSION=13
 
 import net from "node:net";
 
-const SOURCE = "herdr:opencode";
+const SOURCE = "orbix:opencode";
 const AGENT = "opencode";
 let reportSeq = Date.now() * 1000;
 let requestChain = Promise.resolve();
@@ -132,7 +132,7 @@ function ownsLocalLifecycle() {
     (!["serve", "web", "attach"].includes(args[0]) && args.includes("--mini"));
 }
 
-export const HerdrAgentStatePlugin = async () => {
+export const OrbixAgentStatePlugin = async () => {
   if (
     !ownsLocalLifecycle() ||
     process.env.ORBIX_ENV !== "1" ||
@@ -218,7 +218,7 @@ export const HerdrAgentStatePlugin = async () => {
 // V1 local run/Mini retain their server hooks. V1/V2 full TUIs own both
 // selection and lifecycle, including when attached to a shared remote server.
 export default {
-  id: "herdr.opencode",
-  server: HerdrAgentStatePlugin,
+  id: "orbix.opencode",
+  server: OrbixAgentStatePlugin,
   setup() {},
 };

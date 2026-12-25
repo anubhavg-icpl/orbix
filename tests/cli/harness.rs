@@ -7,8 +7,8 @@ pub(super) use std::thread;
 pub(super) use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 pub(super) use crate::support::{
-    cleanup_test_base, isolate_herdr_test_process, register_runtime_dir,
-    register_spawned_herdr_pid, unregister_spawned_herdr_pid, CURRENT_PROTOCOL,
+    cleanup_test_base, isolate_orbix_test_process, register_runtime_dir,
+    register_spawned_orbix_pid, unregister_spawned_orbix_pid, CURRENT_PROTOCOL,
 };
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 
@@ -53,14 +53,14 @@ pub(super) fn run_git(repo: &Path, args: &[&str]) {
 pub(super) fn create_committed_repo(path: &Path) {
     fs::create_dir_all(path).unwrap();
     run_git(path, &["init", "--quiet"]);
-    run_git(path, &["config", "user.email", "herdr@example.invalid"]);
-    run_git(path, &["config", "user.name", "Herdr Test"]);
+    run_git(path, &["config", "user.email", "orbix@example.invalid"]);
+    run_git(path, &["config", "user.name", "Orbix Test"]);
     fs::write(path.join("README.md"), "test\n").unwrap();
     run_git(path, &["add", "README.md"]);
     run_git(path, &["commit", "--quiet", "-m", "initial"]);
 }
 
-pub(super) struct SpawnedHerdr {
+pub(super) struct SpawnedOrbix {
     _master: Box<dyn MasterPty + Send>,
     pub(super) child: Box<dyn Child + Send + Sync>,
 }
@@ -74,14 +74,14 @@ impl Drop for SpawnedServerProcess {
         let pid = self.child.id();
         let _ = self.child.kill();
         let _ = self.child.wait();
-        unregister_spawned_herdr_pid(Some(pid));
+        unregister_spawned_orbix_pid(Some(pid));
     }
 }
 
-impl Drop for SpawnedHerdr {
+impl Drop for SpawnedOrbix {
     fn drop(&mut self) {
         let pid = self.child.process_id();
-        crate::support::stop_spawned_herdr(&mut *self.child);
+        crate::support::stop_spawned_orbix(&mut *self.child);
 
         if let Some(pid) = pid {
             let deadline = Instant::now() + Duration::from_secs(2);
@@ -95,12 +95,12 @@ impl Drop for SpawnedHerdr {
                 thread::sleep(Duration::from_millis(20));
             }
 
-            unregister_spawned_herdr_pid(Some(pid));
+            unregister_spawned_orbix_pid(Some(pid));
         }
     }
 }
 
-pub(super) fn cleanup_spawned_herdr(spawned: SpawnedHerdr, base: PathBuf) {
+pub(super) fn cleanup_spawned_orbix(spawned: SpawnedOrbix, base: PathBuf) {
     drop(spawned);
     cleanup_test_base(&base);
 }
@@ -116,12 +116,12 @@ pub(super) fn wait_for_socket(path: &Path, timeout: Duration) {
     panic!("socket did not appear at {}", path.display());
 }
 
-pub(super) fn spawn_herdr(
+pub(super) fn spawn_orbix(
     config_home: &Path,
     runtime_dir: &Path,
     socket_path: &Path,
-) -> SpawnedHerdr {
-    spawn_herdr_with_config(
+) -> SpawnedOrbix {
+    spawn_orbix_with_config(
         config_home,
         runtime_dir,
         socket_path,
@@ -130,12 +130,12 @@ pub(super) fn spawn_herdr(
     )
 }
 
-pub(super) fn spawn_herdr_with_pane_history(
+pub(super) fn spawn_orbix_with_pane_history(
     config_home: &Path,
     runtime_dir: &Path,
     socket_path: &Path,
-) -> SpawnedHerdr {
-    spawn_herdr_with_config(
+) -> SpawnedOrbix {
+    spawn_orbix_with_config(
         config_home,
         runtime_dir,
         socket_path,
@@ -148,7 +148,7 @@ pub(super) fn app_dir_name() -> &'static str {
     if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     }
 }
 
@@ -189,7 +189,7 @@ pub(super) fn spawn_named_server(
         .stderr(std::process::Stdio::null());
 
     let child = command.spawn().unwrap();
-    register_spawned_herdr_pid(Some(child.id()));
+    register_spawned_orbix_pid(Some(child.id()));
     SpawnedServerProcess { child }
 }
 
@@ -252,7 +252,7 @@ pub(super) fn run_named_cli_json(
     let output = run_named_cli(config_home, runtime_dir, args);
     assert!(
         output.status.success(),
-        "command failed: herdr {}\nstatus: {:?}\nstderr: {}\nstdout: {}",
+        "command failed: orbix {}\nstatus: {:?}\nstderr: {}\nstdout: {}",
         args.join(" "),
         output.status.code(),
         String::from_utf8_lossy(&output.stderr),
@@ -261,13 +261,13 @@ pub(super) fn run_named_cli_json(
     serde_json::from_slice(&output.stdout).unwrap()
 }
 
-pub(super) fn spawn_herdr_with_path(
+pub(super) fn spawn_orbix_with_path(
     config_home: &Path,
     runtime_dir: &Path,
     socket_path: &Path,
     path_override: Option<&Path>,
-) -> SpawnedHerdr {
-    spawn_herdr_with_config(
+) -> SpawnedOrbix {
+    spawn_orbix_with_config(
         config_home,
         runtime_dir,
         socket_path,
@@ -276,13 +276,13 @@ pub(super) fn spawn_herdr_with_path(
     )
 }
 
-pub(super) fn spawn_herdr_with_config(
+pub(super) fn spawn_orbix_with_config(
     config_home: &Path,
     runtime_dir: &Path,
     socket_path: &Path,
     path_override: Option<&Path>,
     config_toml: &str,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join(app_dir_name())).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -302,7 +302,7 @@ pub(super) fn spawn_herdr_with_config(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    isolate_herdr_test_process(&mut cmd);
+    isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", config_home);
     cmd.env("XDG_RUNTIME_DIR", runtime_dir);
@@ -315,8 +315,8 @@ pub(super) fn spawn_herdr_with_config(
     }
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
-    SpawnedHerdr {
+    register_spawned_orbix_pid(child.process_id());
+    SpawnedOrbix {
         _master: pair.master,
         child,
     }
@@ -378,7 +378,7 @@ pub(super) fn parse_cli_json_output(
 ) -> serde_json::Value {
     assert!(
         output.status.success(),
-        "command failed: herdr {}\nstatus: {:?}\nstderr: {}\nstdout: {}",
+        "command failed: orbix {}\nstatus: {:?}\nstderr: {}\nstdout: {}",
         args.join(" "),
         output.status.code(),
         String::from_utf8_lossy(&output.stderr),
@@ -387,7 +387,7 @@ pub(super) fn parse_cli_json_output(
 
     serde_json::from_slice(&output.stdout).unwrap_or_else(|err| {
         panic!(
-            "failed to parse JSON response for `herdr {}`: {}\nstdout: {}\nstderr: {}",
+            "failed to parse JSON response for `orbix {}`: {}\nstdout: {}\nstderr: {}",
             args.join(" "),
             err,
             String::from_utf8_lossy(&output.stdout),

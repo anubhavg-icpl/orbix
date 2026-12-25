@@ -1,4 +1,4 @@
-# managed by herdr; reinstalling the integration replaces this file.
+# managed by orbix; reinstalling the integration replaces this file.
 # ORBIX_INTEGRATION_ID=letta
 # ORBIX_INTEGRATION_VERSION=2
 
@@ -26,11 +26,11 @@ if ($sessionId -eq "default") {
     $sessionId = "default:" + [string]$payload.agent_id
 }
 
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
 $source = if ($payload.is_new_session -eq $true) { "new" } else { "resume" }
 $commandArgs = @(
     "pane", "report-agent-session", $env:ORBIX_PANE_ID,
-    "--source", "herdr:letta", "--agent", "letta",
+    "--source", "orbix:letta", "--agent", "letta",
     "--agent-session-id", $sessionId,
     "--seq", [string][DateTime]::UtcNow.Ticks,
     "--session-start-source", $source
@@ -40,7 +40,7 @@ try {
     $job = Start-Job -ScriptBlock {
         param($Executable, [object[]]$Arguments)
         & $Executable @Arguments *> $null
-    } -ArgumentList $herdr, (,$commandArgs)
+    } -ArgumentList $orbix, (,$commandArgs)
     if ($null -eq (Wait-Job -Job $job -Timeout 1)) {
         Stop-Job -Job $job
     }

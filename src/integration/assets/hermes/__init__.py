@@ -1,4 +1,4 @@
-"""Hermes plugin installed by Herdr to report resumable session identity."""
+"""Hermes plugin installed by Orbix to report resumable session identity."""
 
 # ORBIX_INTEGRATION_ID=hermes
 # ORBIX_INTEGRATION_VERSION=5
@@ -9,7 +9,7 @@ import os
 import subprocess
 import time
 
-_SOURCE = "herdr:hermes"
+_SOURCE = "orbix:hermes"
 _AGENT = "hermes"
 _INTERACTIVE_PLATFORMS = {"cli", "tui", "desktop", "acp"}
 
@@ -25,7 +25,7 @@ def _send_session(session_id: str, start_source: str) -> None:
     if pane_id is None:
         return
     command = [
-        os.environ.get("ORBIX_BIN_PATH") or "herdr",
+        os.environ.get("ORBIX_BIN_PATH") or "orbix",
         "pane",
         "report-agent-session",
         pane_id,

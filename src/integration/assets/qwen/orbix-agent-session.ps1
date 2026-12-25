@@ -1,5 +1,5 @@
-# installed by herdr
-# managed by herdr; reinstalling or updating the integration overwrites this file.
+# installed by orbix
+# managed by orbix; reinstalling or updating the integration overwrites this file.
 # add custom hooks beside this file instead of editing it.
 # ORBIX_INTEGRATION_ID=qwen
 # ORBIX_INTEGRATION_VERSION=2
@@ -24,10 +24,10 @@ try {
 if ($null -eq $payload -or [string]::IsNullOrWhiteSpace($payload.session_id)) { exit 0 }
 
 $seq = [DateTime]::UtcNow.Ticks
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
 $commandArgs = @(
     "pane", "report-agent-session", $env:ORBIX_PANE_ID,
-    "--source", "herdr:qwen", "--agent", "qwen",
+    "--source", "orbix:qwen", "--agent", "qwen",
     "--agent-session-id", [string]$payload.session_id,
     "--seq", [string]$seq
 )
@@ -35,6 +35,6 @@ if ($payload.source -in @("startup", "resume", "clear", "compact", "branch")) {
     $commandArgs += @("--session-start-source", [string]$payload.source)
 }
 try {
-    & $herdr @commandArgs 2>$null | Out-Null
+    & $orbix @commandArgs 2>$null | Out-Null
 } catch {
 }

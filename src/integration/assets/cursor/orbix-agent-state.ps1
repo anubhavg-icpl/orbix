@@ -1,4 +1,4 @@
-# managed by herdr; reinstalling the integration replaces this file.
+# managed by orbix; reinstalling the integration replaces this file.
 # ORBIX_INTEGRATION_ID=cursor
 # ORBIX_INTEGRATION_VERSION=2
 
@@ -42,9 +42,9 @@ foreach ($name in @("session_id", "sessionId", "conversation_id", "conversationI
 if ([string]::IsNullOrWhiteSpace($sessionId)) { Exit-Hook }
 
 $seq = [DateTime]::UtcNow.Ticks
-$herdr = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "herdr" } else { $env:ORBIX_BIN_PATH }
+$orbix = if ([string]::IsNullOrWhiteSpace($env:ORBIX_BIN_PATH)) { "orbix" } else { $env:ORBIX_BIN_PATH }
 try {
-    & $herdr pane report-agent-session $env:ORBIX_PANE_ID --source herdr:cursor --agent cursor --seq $seq --agent-session-id $sessionId 2>$null | Out-Null
+    & $orbix pane report-agent-session $env:ORBIX_PANE_ID --source orbix:cursor --agent cursor --seq $seq --agent-session-id $sessionId 2>$null | Out-Null
 } catch {
 }
 

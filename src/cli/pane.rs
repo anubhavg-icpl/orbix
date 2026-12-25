@@ -321,7 +321,7 @@ mod tests {
             ),
             (
                 "input",
-                vec!["pane", "--right-click", "herdr"],
+                vec!["pane", "--right-click", "orbix"],
                 "cli:pane:input:set",
                 "pane.input.set",
                 json!({"pane_id": "pane", "right_click": "orbix"}),

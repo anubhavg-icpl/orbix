@@ -1,5 +1,5 @@
 #!/bin/sh
-# managed by herdr; reinstalling the integration replaces this file.
+# managed by orbix; reinstalling the integration replaces this file.
 # ORBIX_INTEGRATION_ID=cursor
 # ORBIX_INTEGRATION_VERSION=2
 
@@ -38,11 +38,11 @@ if session_id is None:
 
 seq = time.time_ns()
 request = json.dumps({
-    "id": f"herdr:cursor:{seq}",
+    "id": f"orbix:cursor:{seq}",
     "method": "pane.report_agent_session",
     "params": {
         "pane_id": os.environ["ORBIX_PANE_ID"],
-        "source": "herdr:cursor",
+        "source": "orbix:cursor",
         "agent": "cursor",
         "seq": seq,
         "agent_session_id": session_id,

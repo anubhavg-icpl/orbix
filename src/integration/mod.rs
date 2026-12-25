@@ -36,7 +36,7 @@ pub(crate) const EXPERIMENTAL_INTEGRATION_TARGET_LABELS: &[&str] = &["letta"];
 const PI_EXTENSION_INSTALL_NAME: &str = "orbix-agent-state.ts";
 const PI_EXTENSION_ASSET: &str = include_str!("assets/pi/orbix-agent-state.ts");
 const PI_INTEGRATION_VERSION: u32 = 9;
-const OMP_EXTENSION_INSTALL_NAME: &str = "herdr-omp-agent-state.ts";
+const OMP_EXTENSION_INSTALL_NAME: &str = "orbix-omp-agent-state.ts";
 const OMP_EXTENSION_ASSET: &str = include_str!("assets/omp/orbix-agent-state.ts");
 const OMP_INTEGRATION_VERSION: u32 = 10;
 const CLAUDE_HOOK_INSTALL_NAME: &str = if cfg!(windows) {
@@ -72,8 +72,8 @@ const KIMI_HOOK_ASSET: &str = if cfg!(windows) {
     include_str!("assets/kimi/orbix-agent-state.sh")
 };
 const KIMI_INTEGRATION_VERSION: u32 = 8;
-const KIMI_CONFIG_BLOCK_BEGIN: &str = "# >>> herdr kimi integration";
-const KIMI_CONFIG_BLOCK_END: &str = "# <<< herdr kimi integration";
+const KIMI_CONFIG_BLOCK_BEGIN: &str = "# >>> orbix kimi integration";
+const KIMI_CONFIG_BLOCK_END: &str = "# <<< orbix kimi integration";
 const KIMI_MIN_VERSION: &str = "0.14.0";
 const KIMI_ASK_USER_QUESTION_MATCHER: &str = "^AskUserQuestion$";
 const KIMI_OTHER_TOOL_MATCHER: &str = "^(?!AskUserQuestion$).*$";
@@ -181,8 +181,8 @@ const OPENCODE_PLUGIN_ASSET: &str = include_str!("assets/opencode/orbix-agent-st
 const OPENCODE_TUI_PLUGIN_INSTALL_NAME: &str = "orbix-tui-session.js";
 const OPENCODE_TUI_PLUGIN_SPEC: &str = "./orbix-tui-session.js";
 const OPENCODE_TUI_PLUGIN_ASSET: &str = include_str!("assets/opencode/orbix-tui-session.js");
-const OPENCODE_V2_TUI_PLUGIN_DIR: &str = "herdr-opencode";
-const OPENCODE_V2_TUI_PLUGIN_SPEC: &str = "./herdr-opencode";
+const OPENCODE_V2_TUI_PLUGIN_DIR: &str = "orbix-opencode";
+const OPENCODE_V2_TUI_PLUGIN_SPEC: &str = "./orbix-opencode";
 const OPENCODE_V2_TUI_PLUGIN_ASSET: &str = include_str!("assets/opencode/tui.js");
 const OPENCODE_INTEGRATION_VERSION: u32 = 13;
 const KILO_PLUGIN_INSTALL_NAME: &str = "orbix-agent-state.js";
@@ -266,9 +266,9 @@ const ANTIGRAVITY_CLI_HOOK_ASSET: &str =
 const ANTIGRAVITY_CLI_HOOK_ASSET: &str =
     include_str!("assets/antigravity_cli/orbix-agent-state.sh");
 const ANTIGRAVITY_CLI_INTEGRATION_VERSION: u32 = 4;
-/// Antigravity CLI keys `hooks.json` by hook name, so every Herdr entry lives
-/// under one Herdr-owned block that install rewrites and uninstall removes.
-const ANTIGRAVITY_CLI_HOOK_BLOCK_NAME: &str = "herdr";
+/// Antigravity CLI keys `hooks.json` by hook name, so every Orbix entry lives
+/// under one Orbix-owned block that install rewrites and uninstall removes.
+const ANTIGRAVITY_CLI_HOOK_BLOCK_NAME: &str = "orbix";
 const ANTIGRAVITY_CLI_HOOK_TIMEOUT_SEC: u64 = 10;
 /// `(event, reported action)`. Session-only: `PreInvocation` is the only event
 /// we need because it carries `conversationId`. The others cannot express
@@ -313,7 +313,7 @@ const GROK_HOOK_INSTALL_NAME: &str = if cfg!(windows) {
 } else {
     "orbix-agent-state.sh"
 };
-const GROK_HOOK_CONFIG_INSTALL_NAME: &str = "herdr.json";
+const GROK_HOOK_CONFIG_INSTALL_NAME: &str = "orbix.json";
 const GROK_HOOK_ASSET: &str = if cfg!(windows) {
     include_str!("assets/grok/orbix-agent-state.ps1")
 } else {

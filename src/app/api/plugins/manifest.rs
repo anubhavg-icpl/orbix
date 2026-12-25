@@ -248,8 +248,8 @@ fn validate_min_orbix_version(value: Option<&str>) -> Result<String, (&'static s
     let current = crate::update::Version::current();
     if required > current {
         return Err((
-            "plugin_requires_newer_herdr",
-            format!("plugin requires Herdr {required} or newer; current Herdr is {current}"),
+            "plugin_requires_newer_orbix",
+            format!("plugin requires Orbix {required} or newer; current Orbix is {current}"),
         ));
     }
     Ok(required.to_string())

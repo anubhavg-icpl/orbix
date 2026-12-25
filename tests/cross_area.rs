@@ -15,8 +15,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize};
 use serde_json::{json, Value};
 use support::{
-    cleanup_test_base, client_shell_handshake, register_runtime_dir, register_spawned_herdr_pid,
-    unregister_spawned_herdr_pid, CURRENT_ENDPOINT_PROTOCOL_GENERATION as CURRENT_PROTOCOL,
+    cleanup_test_base, client_shell_handshake, register_runtime_dir, register_spawned_orbix_pid,
+    unregister_spawned_orbix_pid, CURRENT_ENDPOINT_PROTOCOL_GENERATION as CURRENT_PROTOCOL,
     SERVER_MESSAGE_ENDPOINT_CONTROL, SERVER_MESSAGE_PANE_SURFACE,
     SERVER_MESSAGE_PANE_SURFACE_PATCH,
 };
@@ -27,26 +27,26 @@ fn unique_test_dir() -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     PathBuf::from(format!(
-        "/tmp/herdr-cross-area-test-{}-{nanos}",
+        "/tmp/orbix-cross-area-test-{}-{nanos}",
         std::process::id()
     ))
 }
 
-struct SpawnedHerdr {
+struct SpawnedOrbix {
     _master: Option<Box<dyn MasterPty + Send>>,
     child: Box<dyn Child + Send + Sync>,
 }
 
-impl SpawnedHerdr {
+impl SpawnedOrbix {
     fn close_master(&mut self) {
         drop(self._master.take());
     }
 }
 
-impl Drop for SpawnedHerdr {
+impl Drop for SpawnedOrbix {
     fn drop(&mut self) {
         let pid = self.child.process_id();
-        support::stop_spawned_herdr(&mut *self.child);
+        support::stop_spawned_orbix(&mut *self.child);
         self.close_master();
 
         if let Some(pid) = pid {
@@ -61,12 +61,12 @@ impl Drop for SpawnedHerdr {
                 thread::sleep(Duration::from_millis(20));
             }
 
-            unregister_spawned_herdr_pid(Some(pid));
+            unregister_spawned_orbix_pid(Some(pid));
         }
     }
 }
 
-fn cleanup_spawned_herdr(spawned: SpawnedHerdr, base: PathBuf) {
+fn cleanup_spawned_orbix(spawned: SpawnedOrbix, base: PathBuf) {
     drop(spawned);
     cleanup_test_base(&base);
 }
@@ -89,7 +89,7 @@ fn wait_for_socket(path: &Path, timeout: Duration) {
     panic!("socket did not appear at {}", path.display());
 }
 
-fn spawn_server(config_home: &Path, runtime_dir: &Path, api_socket_path: &Path) -> SpawnedHerdr {
+fn spawn_server(config_home: &Path, runtime_dir: &Path, api_socket_path: &Path) -> SpawnedOrbix {
     spawn_server_with_path(config_home, runtime_dir, api_socket_path, None)
 }
 
@@ -98,7 +98,7 @@ fn spawn_server_with_path(
     runtime_dir: &Path,
     api_socket_path: &Path,
     path_override: Option<&Path>,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join("orbix")).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -118,7 +118,7 @@ fn spawn_server_with_path(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_STATE_HOME", runtime_dir.join("state"));
     cmd.env("XDG_CONFIG_HOME", config_home);
@@ -132,10 +132,10 @@ fn spawn_server_with_path(
     }
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: Some(pair.master),
         child,
     }
@@ -145,7 +145,7 @@ fn spawn_client_process(
     config_home: &Path,
     runtime_dir: &Path,
     api_socket_path: &Path,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     register_runtime_dir(runtime_dir);
     let pair = native_pty_system()
         .openpty(PtySize {
@@ -157,7 +157,7 @@ fn spawn_client_process(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("client");
     cmd.env("ORBIX_DISABLE_SOUND", "1");
     cmd.env("XDG_STATE_HOME", runtime_dir.join("state"));
@@ -169,10 +169,10 @@ fn spawn_client_process(
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: Some(pair.master),
         child,
     }
@@ -493,7 +493,7 @@ fn cross_area_detach_and_reattach_preserves_state() {
     client_shell_handshake(&mut client_a, CURRENT_PROTOCOL, 100, 30).expect("shell handshake");
     assert!(wait_for_frame(&mut client_a, Duration::from_secs(2)));
 
-    // Use herdr: create a workspace and write output into its pane.
+    // Use orbix: create a workspace and write output into its pane.
     let create = workspace_create(&api_socket, "cross-ssh-state");
     let workspace_id = create["result"]["workspace"]["workspace_id"]
         .as_str()
@@ -546,7 +546,7 @@ fn cross_area_detach_and_reattach_preserves_state() {
         "pane output should include detached-period output: {readback}"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 #[test]
@@ -650,7 +650,7 @@ fn cross_area_agent_process_survives_detach_and_reattach() {
 
     // The API status above is the stable cross-area contract for this transition.
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 #[test]
@@ -704,7 +704,7 @@ fn cross_area_client_and_api_workspace_views_are_consistent() {
         "API and client-side state should reference the same created workspace"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 #[test]
@@ -776,7 +776,7 @@ fn cross_area_two_clients_shared_view_and_single_detach_stability() {
         "server and remaining client flow should stay healthy: {ping}"
     );
 
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 #[test]
@@ -910,5 +910,5 @@ fn cross_area_server_kill_then_restart_and_reconnect() {
         "restarted server should respond over API: {ping}"
     );
 
-    cleanup_spawned_herdr(server2, base);
+    cleanup_spawned_orbix(server2, base);
 }

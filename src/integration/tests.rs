@@ -87,7 +87,7 @@ fn agent_version_requirement_only_set_for_kimi() {
 fn enforce_agent_version_warns_when_binary_missing() {
     let requirement = AgentVersionRequirement {
         label: "kimi code",
-        binary: "herdr-test-binary-that-does-not-exist",
+        binary: "orbix-test-binary-that-does-not-exist",
         args: &["--version"],
         min_version: "0.14.0",
     };
@@ -188,7 +188,7 @@ fn unique_base() -> PathBuf {
 
 fn unique_base_without_clearing_env() -> PathBuf {
     std::env::temp_dir().join(format!(
-        "herdr-integration-install-test-{}-{}",
+        "orbix-integration-install-test-{}-{}",
         std::process::id(),
         std::time::SystemTime::now()
             .duration_since(std::time::UNIX_EPOCH)
@@ -660,7 +660,7 @@ fn install_omp_removes_legacy_pi_integration_from_omp_extensions_dir() {
 }
 
 #[test]
-fn install_omp_preserves_non_herdr_file_with_pi_install_name() {
+fn install_omp_preserves_non_orbix_file_with_pi_install_name() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let home = base.join("home");
@@ -829,7 +829,7 @@ fn outdated_integrations_treat_missing_version_marker_as_legacy() {
     let ext_dir = home.join(".pi/agent/extensions");
     fs::create_dir_all(&ext_dir).unwrap();
     let extension_path = ext_dir.join(PI_EXTENSION_INSTALL_NAME);
-    fs::write(&extension_path, "// installed by herdr\n").unwrap();
+    fs::write(&extension_path, "// installed by orbix\n").unwrap();
     std::env::set_var("HOME", &home);
 
     let outdated = outdated_installed_integrations();
@@ -1253,9 +1253,9 @@ fn claude_windows_hook_reports_utf8_session_path() {
     let installed = install_claude().unwrap();
 
     let capture = base.join("args.txt");
-    let fake_herdr = base.join("herdr-capture.ps1");
+    let fake_orbix = base.join("orbix-capture.ps1");
     fs::write(
-        &fake_herdr,
+        &fake_orbix,
         "$capture = $env:ORBIX_TEST_CAPTURE\n[System.IO.File]::WriteAllText($capture, ($args -join \"`n\"), [System.Text.UTF8Encoding]::new($false))\n",
     )
     .unwrap();
@@ -1274,7 +1274,7 @@ fn claude_windows_hook_reports_utf8_session_path() {
         .arg("session")
         .env("ORBIX_ENV", "1")
         .env("ORBIX_PANE_ID", "w1:p2")
-        .env("ORBIX_BIN_PATH", &fake_herdr)
+        .env("ORBIX_BIN_PATH", &fake_orbix)
         .env("ORBIX_TEST_CAPTURE", &capture)
         .env_remove("CURSOR_VERSION")
         .stdin(Stdio::piped())
@@ -1310,7 +1310,7 @@ fn claude_windows_hook_reports_utf8_session_path() {
 }
 
 #[test]
-fn uninstall_claude_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_claude_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let home = base.join("home");
@@ -1603,7 +1603,7 @@ fn install_codex_removes_turn_status_hooks_from_previous_integration() {
 }
 
 #[test]
-fn uninstall_codex_removes_herdr_hooks_and_leaves_config_alone() {
+fn uninstall_codex_removes_orbix_hooks_and_leaves_config_alone() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let home = base.join("home");
@@ -1884,7 +1884,7 @@ fn install_copilot_writes_hook_and_updates_settings() {
         if let Some(entries) = settings["hooks"].get(event) {
             assert!(
                 !entries.to_string().contains(COPILOT_HOOK_INSTALL_NAME),
-                "expected herdr hooks.{event} entries to be removed"
+                "expected orbix hooks.{event} entries to be removed"
             );
         }
     }
@@ -1960,7 +1960,7 @@ fn install_copilot_uses_copilot_home_env_and_is_idempotent() {
 }
 
 #[test]
-fn uninstall_copilot_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_copilot_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let home = base.join("home");
@@ -2182,7 +2182,7 @@ fn install_devin_removes_legacy_lifecycle_hook_entries() {
 }
 
 #[test]
-fn uninstall_devin_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_devin_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let xdg_config = base.join("xdg");
@@ -2384,7 +2384,7 @@ fn droid_v1_integration_status_is_outdated() {
 }
 
 #[test]
-fn uninstall_droid_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_droid_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let home = base.join("home");
@@ -2780,7 +2780,7 @@ fn opencode_hard_link_rejection_precedes_install_and_uninstall_asset_changes() {
     let plugin = dir.join("plugins").join(OPENCODE_PLUGIN_INSTALL_NAME);
     fs::write(&plugin, "previous integration").unwrap();
     let config = dir.join("cli.json");
-    let original = r#"{"plugins":["./herdr-opencode"],"theme":"system"}"#;
+    let original = r#"{"plugins":["./orbix-opencode"],"theme":"system"}"#;
     fs::write(&config, original).unwrap();
     let alias = base.join("linked-config");
     fs::hard_link(&config, &alias).unwrap();
@@ -2849,8 +2849,8 @@ fn opencode_recovery_copy_blocks_retry_before_parsing_or_asset_changes() {
     let plugin = dir.join("plugins").join(OPENCODE_PLUGIN_INSTALL_NAME);
     fs::write(&plugin, "previous integration").unwrap();
     let config = dir.join("cli.json");
-    let backup = dir.join("cli.json.herdr-backup");
-    let original = r#"{"plugins":["./herdr-opencode"],"theme":"system"}"#;
+    let backup = dir.join("cli.json.orbix-backup");
+    let original = r#"{"plugins":["./orbix-opencode"],"theme":"system"}"#;
     fs::write(&backup, original).unwrap();
     let target = crate::api::schema::IntegrationTarget::Opencode;
     for contents in [Some("{"), Some(original), None] {
@@ -2864,7 +2864,7 @@ fn opencode_recovery_copy_blocks_retry_before_parsing_or_asset_changes() {
             uninstall_target(target).unwrap_err(),
         ] {
             assert!(error.to_string().contains("recovery copy"), "{error}");
-            assert!(error.to_string().contains("cli.json.herdr-backup"));
+            assert!(error.to_string().contains("cli.json.orbix-backup"));
         }
         assert_eq!(fs::read_to_string(&backup).unwrap(), original);
         if contents.is_none() {
@@ -2874,12 +2874,12 @@ fn opencode_recovery_copy_blocks_retry_before_parsing_or_asset_changes() {
     // A symlink invocation must discover the referent's recovery copy too.
     let referent = base.join("preferences.json");
     fs::write(&referent, "{").unwrap();
-    let linked_backup = base.join("preferences.json.herdr-backup");
+    let linked_backup = base.join("preferences.json.orbix-backup");
     fs::rename(&backup, &linked_backup).unwrap();
     if symlink_file(&referent, &config) {
         let link_before = fs::read_link(&config).unwrap();
         let error = install_target(target).unwrap_err();
-        assert!(error.to_string().contains("preferences.json.herdr-backup"));
+        assert!(error.to_string().contains("preferences.json.orbix-backup"));
         assert_eq!(fs::read_link(&config).unwrap(), link_before);
     }
     assert_eq!(fs::read_to_string(&plugin).unwrap(), "previous integration");
@@ -3549,7 +3549,7 @@ fn install_hermes_is_idempotent_for_quoted_flat_plugin_entry() {
     fs::create_dir_all(&hermes_dir).unwrap();
     fs::write(
         hermes_dir.join("config.yaml"),
-        "plugins:\n  - \"orbix-agent-state\" # installed by herdr\n",
+        "plugins:\n  - \"orbix-agent-state\" # installed by orbix\n",
     )
     .unwrap();
     std::env::set_var("HOME", &home);
@@ -3559,7 +3559,7 @@ fn install_hermes_is_idempotent_for_quoted_flat_plugin_entry() {
     let config = fs::read_to_string(hermes_dir.join("config.yaml")).unwrap();
     assert_eq!(
         config,
-        "plugins:\n  - \"orbix-agent-state\" # installed by herdr\n"
+        "plugins:\n  - \"orbix-agent-state\" # installed by orbix\n"
     );
 
     std::env::remove_var("HOME");
@@ -3700,7 +3700,7 @@ fn uninstall_hermes_removes_commented_flat_plugin_entry() {
     .unwrap();
     fs::write(
         hermes_dir.join("config.yaml"),
-        "plugins:\n  - other-plugin\n  - orbix-agent-state # installed by herdr\n",
+        "plugins:\n  - other-plugin\n  - orbix-agent-state # installed by orbix\n",
     )
     .unwrap();
     std::env::set_var("HOME", &home);
@@ -4042,7 +4042,7 @@ fn install_qodercli_is_idempotent_for_hook_entries() {
 }
 
 #[test]
-fn uninstall_qodercli_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_qodercli_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let qoder_dir = base.join(".qoder");
@@ -4136,7 +4136,7 @@ fn install_qwen_writes_session_hook_and_preserves_settings() {
     let hook_asset = fs::read_to_string(&installed.hook_path).unwrap();
     assert!(hook_asset.contains("ORBIX_INTEGRATION_ID=qwen"));
     assert!(hook_asset.contains("ORBIX_INTEGRATION_VERSION=2"));
-    assert!(hook_asset.contains("herdr:qwen"));
+    assert!(hook_asset.contains("orbix:qwen"));
 
     install_qwen().unwrap();
     let settings: Value =
@@ -4151,7 +4151,7 @@ fn install_qwen_writes_session_hook_and_preserves_settings() {
 }
 
 #[test]
-fn uninstall_qwen_removes_only_herdr_hook() {
+fn uninstall_qwen_removes_only_orbix_hook() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let qwen_dir = base.join(".qwen");
@@ -4276,18 +4276,18 @@ fn letta_session_hook_is_silent_and_encodes_default_conversation() {
     let installed = install_letta().unwrap();
 
     let capture = base.join("args.txt");
-    let fake_herdr = base.join("herdr");
+    let fake_orbix = base.join("orbix");
     fs::write(
-        &fake_herdr,
+        &fake_orbix,
         format!(
             "#!/bin/sh\nprintf '%s\\n' \"$*\" > '{}'\n",
             capture.display()
         ),
     )
     .unwrap();
-    let mut permissions = fs::metadata(&fake_herdr).unwrap().permissions();
+    let mut permissions = fs::metadata(&fake_orbix).unwrap().permissions();
     permissions.set_mode(0o755);
-    fs::set_permissions(&fake_herdr, permissions).unwrap();
+    fs::set_permissions(&fake_orbix, permissions).unwrap();
 
     let mut child = Command::new("sh")
         .arg(&installed.hook_path)
@@ -4295,7 +4295,7 @@ fn letta_session_hook_is_silent_and_encodes_default_conversation() {
         .env("ORBIX_ENV", "1")
         .env("ORBIX_PANE_ID", "w1:p2")
         .env("ORBIX_SOCKET_PATH", "/tmp/orbix.sock")
-        .env("ORBIX_BIN_PATH", &fake_herdr)
+        .env("ORBIX_BIN_PATH", &fake_orbix)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -4315,7 +4315,7 @@ fn letta_session_hook_is_silent_and_encodes_default_conversation() {
     assert!(output.stderr.is_empty());
     let args = fs::read_to_string(capture).unwrap();
     assert!(args.contains("report-agent-session w1:p2"));
-    assert!(args.contains("--source herdr:letta --agent letta"));
+    assert!(args.contains("--source orbix:letta --agent letta"));
     assert!(args.contains("--agent-session-id default:agent-123"));
     assert!(args.contains("--session-start-source resume"));
 
@@ -4460,7 +4460,7 @@ fn install_cursor_is_idempotent_for_hook_entries() {
 }
 
 #[test]
-fn uninstall_cursor_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_cursor_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let cursor_dir = base.join(".cursor");
@@ -4590,7 +4590,7 @@ fn install_mastracode_writes_hook_and_updates_hooks_json() {
     let hooks = hooks_file.as_object().unwrap();
     for (event, action) in MASTRACODE_HOOK_EVENTS {
         let entries = hooks.get(event).and_then(Value::as_array).unwrap();
-        assert_eq!(entries.len(), 1, "{event} should have one Herdr hook");
+        assert_eq!(entries.len(), 1, "{event} should have one Orbix hook");
         let command = entries[0].get("command").and_then(Value::as_str).unwrap();
         assert_eq!(
             command,
@@ -4766,7 +4766,7 @@ fn install_grok_is_idempotent() {
 }
 
 #[test]
-fn uninstall_mastracode_removes_herdr_hooks_and_preserves_others() {
+fn uninstall_mastracode_removes_orbix_hooks_and_preserves_others() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let original_home = std::env::var_os("HOME");
@@ -4966,7 +4966,7 @@ fn install_antigravity_cli_writes_hook_and_updates_hooks_json() {
         serde_json::from_str(&fs::read_to_string(agy_dir.join("hooks.json")).unwrap()).unwrap();
     let hooks = hooks_file.as_object().unwrap();
 
-    // Herdr entries live under a named hook block; Antigravity CLI rejects a
+    // Orbix entries live under a named hook block; Antigravity CLI rejects a
     // file whose top level maps event names straight to arrays.
     let block = hooks
         .get(ANTIGRAVITY_CLI_HOOK_BLOCK_NAME)
@@ -4975,7 +4975,7 @@ fn install_antigravity_cli_writes_hook_and_updates_hooks_json() {
 
     for (event, action) in ANTIGRAVITY_CLI_HOOK_EVENTS {
         let entries = block.get(event).and_then(Value::as_array).unwrap();
-        assert_eq!(entries.len(), 1, "{event} should hold one Herdr entry");
+        assert_eq!(entries.len(), 1, "{event} should hold one Orbix entry");
         let handler = &entries[0];
 
         // Handlers must be a flat list; the matcher/hooks wrapper is only
@@ -4999,7 +4999,7 @@ fn install_antigravity_cli_writes_hook_and_updates_hooks_json() {
 
     // The integration is session-only. Antigravity CLI cannot express blocked
     // state, skips PostInvocation on interruption, and fires Stop at end of
-    // turn rather than process exit, so Herdr never claims lifecycle authority
+    // turn rather than process exit, so Orbix never claims lifecycle authority
     // here and screen detection owns agent state.
     for event in ["PreToolUse", "PostToolUse", "PostInvocation", "Stop"] {
         assert!(
@@ -5058,16 +5058,16 @@ fn antigravity_cli_v3_install_is_outdated_until_reinstalled() {
 }
 
 #[test]
-fn install_antigravity_cli_rewrites_stale_herdr_block() {
+fn install_antigravity_cli_rewrites_stale_orbix_block() {
     let _lock = integration_env_lock();
     let base = unique_base();
     let agy_dir = base.join(".gemini").join("config");
     fs::create_dir_all(&agy_dir).unwrap();
-    // An older Herdr install claimed lifecycle authority, wrapped events in
+    // An older Orbix install claimed lifecycle authority, wrapped events in
     // matcher/hooks, and left entries Antigravity CLI now rejects.
     fs::write(
         agy_dir.join("hooks.json"),
-        r#"{"herdr":{"Stop":[{"matcher":"*","hooks":[{"type":"command","command":"stale"}]}],"PostInvocation":[{"type":"command","command":"stale idle"}],"Legacy":[]}}"#,
+        r#"{"orbix":{"Stop":[{"matcher":"*","hooks":[{"type":"command","command":"stale"}]}],"PostInvocation":[{"type":"command","command":"stale idle"}],"Legacy":[]}}"#,
     )
     .unwrap();
     std::env::set_var(ANTIGRAVITY_CLI_CONFIG_DIR_ENV_VAR, &agy_dir);
@@ -5081,7 +5081,7 @@ fn install_antigravity_cli_rewrites_stale_herdr_block() {
         .and_then(Value::as_object)
         .unwrap();
 
-    // The block is Herdr-owned and rewritten wholesale, so a stale lifecycle
+    // The block is Orbix-owned and rewritten wholesale, so a stale lifecycle
     // install is migrated to session-only rather than merged with.
     assert_eq!(
         block.keys().map(String::as_str).collect::<Vec<_>>(),
@@ -5157,7 +5157,7 @@ fn grok_v2_integration_status_is_current() {
     let grok_dir = base.join(".grok");
     fs::create_dir_all(&grok_dir).unwrap();
     std::env::set_var(GROK_CONFIG_DIR_ENV_VAR, &grok_dir);
-    // A real install writes both the hook script and hooks/herdr.json.
+    // A real install writes both the hook script and hooks/orbix.json.
     install_grok().unwrap();
 
     let statuses = installed_integration_statuses();
@@ -5288,7 +5288,7 @@ fn uninstall_antigravity_cli_removes_hooks_json_entries_and_hook_file() {
         serde_json::from_str(&fs::read_to_string(agy_dir.join("hooks.json")).unwrap()).unwrap();
     let hooks = hooks_file.as_object().unwrap();
 
-    // The Herdr block is gone and unrelated named hooks survive.
+    // The Orbix block is gone and unrelated named hooks survive.
     assert!(hooks.get(ANTIGRAVITY_CLI_HOOK_BLOCK_NAME).is_none());
     assert!(hooks.contains_key("lint-checker"));
 
@@ -5313,7 +5313,7 @@ fn grok_dir_honors_grok_home_after_config_dir_seam() {
         home_dir.join("hooks").join(GROK_HOOK_INSTALL_NAME)
     );
 
-    // The herdr-level test seam still wins over GROK_HOME when set.
+    // The orbix-level test seam still wins over GROK_HOME when set.
     let seam_dir = base.join("seam");
     fs::create_dir_all(&seam_dir).unwrap();
     std::env::set_var(GROK_CONFIG_DIR_ENV_VAR, &seam_dir);

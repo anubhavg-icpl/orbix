@@ -1,11 +1,11 @@
-// installed by herdr
-// managed by herdr; reinstalling or updating the integration overwrites this file.
+// installed by orbix
+// managed by orbix; reinstalling or updating the integration overwrites this file.
 // ORBIX_INTEGRATION_ID=opencode-tui
 // ORBIX_INTEGRATION_VERSION=13
 
 import net from "node:net";
 
-const SOURCE = "herdr:opencode";
+const SOURCE = "orbix:opencode";
 const AGENT = "opencode";
 const ROUTE_POLL_INTERVAL_MS = 100;
 const SELECTION_RETRY_DELAYS_MS = [100, 400, 1_000];
@@ -63,7 +63,7 @@ function requestOnce(sessionID, state, seq, isCurrent = () => true) {
 }
 
 export default {
-  id: "herdr.opencode.session-selection",
+  id: "orbix.opencode.session-selection",
   // Keep this plain object dependency-free: V1 and V2 expose different SDK
   // packages, but both loaders accept their own lifecycle entry on this object.
   setup,

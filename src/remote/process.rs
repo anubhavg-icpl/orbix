@@ -253,7 +253,7 @@ pub(in crate::remote) mod tests {
         pub(in crate::remote) fn new(mode: &'static str) -> Self {
             static NEXT: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
             let root = std::env::temp_dir().join(format!(
-                "herdr-pipes-{}-{}",
+                "orbix-pipes-{}-{}",
                 std::process::id(),
                 NEXT.fetch_add(1, Ordering::Relaxed)
             ));
@@ -338,7 +338,7 @@ pub(in crate::remote) mod tests {
                 thread::sleep(POLL_INTERVAL);
             }
             if mode.starts_with("bridge-") && mode != "bridge-preamble" {
-                println!("herdr-remote-output-ready:1");
+                println!("orbix-remote-output-ready:1");
             }
             if mode == "bridge-output" {
                 io::stdout()

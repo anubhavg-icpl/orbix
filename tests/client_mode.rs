@@ -18,7 +18,7 @@ use portable_pty::{native_pty_system, Child, CommandBuilder, MasterPty, PtySize}
 use serde_json::Value;
 use support::{
     cleanup_test_base, client_shell_handshake, read_server_message, register_runtime_dir,
-    register_spawned_herdr_pid, unregister_spawned_herdr_pid, wait_for_client_shell_bootstrap,
+    register_spawned_orbix_pid, unregister_spawned_orbix_pid, wait_for_client_shell_bootstrap,
     wait_for_message_variant, wait_for_message_variants, wait_for_socket, wait_until,
     CURRENT_ENDPOINT_PROTOCOL_GENERATION as CURRENT_PROTOCOL, SERVER_MESSAGE_PANE_SURFACE,
     SERVER_MESSAGE_PANE_SURFACE_PATCH, SERVER_MESSAGE_SEMANTIC_NOTIFICATION,
@@ -31,26 +31,26 @@ fn unique_test_dir() -> PathBuf {
         .map(|d| d.as_nanos())
         .unwrap_or(0);
     PathBuf::from(format!(
-        "/tmp/herdr-client-test-{}-{nanos}",
+        "/tmp/orbix-client-test-{}-{nanos}",
         std::process::id()
     ))
 }
 
-struct SpawnedHerdr {
+struct SpawnedOrbix {
     _master: Option<Box<dyn MasterPty + Send>>,
     child: Box<dyn Child + Send + Sync>,
 }
 
-impl SpawnedHerdr {
+impl SpawnedOrbix {
     fn close_master(&mut self) {
         drop(self._master.take());
     }
 }
 
-impl Drop for SpawnedHerdr {
+impl Drop for SpawnedOrbix {
     fn drop(&mut self) {
         let pid = self.child.process_id();
-        support::stop_spawned_herdr(&mut *self.child);
+        support::stop_spawned_orbix(&mut *self.child);
         self.close_master();
 
         if let Some(pid) = pid {
@@ -65,12 +65,12 @@ impl Drop for SpawnedHerdr {
                 thread::sleep(Duration::from_millis(20));
             }
 
-            unregister_spawned_herdr_pid(Some(pid));
+            unregister_spawned_orbix_pid(Some(pid));
         }
     }
 }
 
-fn cleanup_spawned_herdr(spawned: SpawnedHerdr, base: PathBuf) {
+fn cleanup_spawned_orbix(spawned: SpawnedOrbix, base: PathBuf) {
     drop(spawned);
     cleanup_test_base(&base);
 }
@@ -86,7 +86,7 @@ fn spawn_client_process(
     config_home: &PathBuf,
     runtime_dir: &PathBuf,
     api_socket_path: &PathBuf,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     spawn_client_process_with_args(config_home, runtime_dir, api_socket_path, &["client"])
 }
 
@@ -94,7 +94,7 @@ fn spawn_client_shell_process(
     config_home: &PathBuf,
     runtime_dir: &PathBuf,
     api_socket_path: &PathBuf,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     spawn_client_process_with_args(config_home, runtime_dir, api_socket_path, &["client"])
 }
 
@@ -103,7 +103,7 @@ fn spawn_client_process_with_args(
     runtime_dir: &PathBuf,
     api_socket_path: &PathBuf,
     args: &[&str],
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     spawn_client_process_with_args_and_env(config_home, runtime_dir, api_socket_path, args, &[])
 }
 
@@ -113,7 +113,7 @@ fn spawn_client_process_with_args_and_env(
     api_socket_path: &PathBuf,
     args: &[&str],
     extra_env: &[(&str, &str)],
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     register_runtime_dir(runtime_dir);
     let pair = native_pty_system()
         .openpty(PtySize {
@@ -125,7 +125,7 @@ fn spawn_client_process_with_args_and_env(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.args(args);
     cmd.env("ORBIX_DISABLE_SOUND", "1");
     cmd.env("XDG_STATE_HOME", runtime_dir.join("state"));
@@ -140,10 +140,10 @@ fn spawn_client_process_with_args_and_env(
     }
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: Some(pair.master),
         child,
     }
@@ -154,7 +154,7 @@ fn spawn_server(
     runtime_dir: &PathBuf,
     api_socket_path: &PathBuf,
     client_socket_path: &PathBuf,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     spawn_server_with_config(
         config_home,
         runtime_dir,
@@ -170,7 +170,7 @@ fn spawn_server_with_config(
     api_socket_path: &PathBuf,
     _client_socket_path: &PathBuf,
     config: &str,
-) -> SpawnedHerdr {
+) -> SpawnedOrbix {
     fs::create_dir_all(config_home.join(app_dir_name())).unwrap();
     fs::create_dir_all(runtime_dir).unwrap();
     register_runtime_dir(runtime_dir);
@@ -186,7 +186,7 @@ fn spawn_server_with_config(
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", config_home);
     cmd.env("XDG_RUNTIME_DIR", runtime_dir);
@@ -196,10 +196,10 @@ fn spawn_server_with_config(
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    SpawnedHerdr {
+    SpawnedOrbix {
         _master: Some(pair.master),
         child,
     }
@@ -250,7 +250,7 @@ fn app_dir_name() -> &'static str {
     if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     }
 }
 
@@ -279,7 +279,7 @@ fn client_connects_and_receives_pane_surface() {
     wait_for_client_shell_bootstrap(&mut stream, Duration::from_secs(10))
         .expect("should receive the shell snapshot and pane surface");
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -401,7 +401,7 @@ fn direct_attach_initial_mouse_capture_follows_config() {
     );
 
     drop(spawned_server);
-    cleanup_spawned_herdr(attach, base);
+    cleanup_spawned_orbix(attach, base);
 }
 
 #[test]
@@ -416,7 +416,7 @@ fn client_sees_headless_startup_config_diagnostic() {
     let app_dir = if cfg!(debug_assertions) {
         "orbix-dev"
     } else {
-        "herdr"
+        "orbix"
     };
     fs::create_dir_all(config_home.join(app_dir)).unwrap();
     fs::write(
@@ -437,7 +437,7 @@ fn client_sees_headless_startup_config_diagnostic() {
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", &config_home);
     cmd.env("XDG_RUNTIME_DIR", &runtime_dir);
@@ -447,10 +447,10 @@ fn client_sees_headless_startup_config_diagnostic() {
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    let spawned = SpawnedHerdr {
+    let spawned = SpawnedOrbix {
         _master: Some(pair.master),
         child,
     };
@@ -469,14 +469,14 @@ fn client_sees_headless_startup_config_diagnostic() {
     assert!(
         wait_until(Duration::from_secs(8), Duration::from_millis(20), || {
             let output = read_output(&output);
-            output.contains("config.toml") && output.contains("herdr config check")
+            output.contains("config.toml") && output.contains("orbix config check")
         }),
         "client shell should render startup config diagnostic; output: {:?}",
         read_output(&output)
     );
 
     drop(spawned);
-    cleanup_spawned_herdr(client, base);
+    cleanup_spawned_orbix(client, base);
 }
 
 #[test]
@@ -520,7 +520,7 @@ fn server_unreachable_shows_clear_error() {
         "stderr should mention connection failure: {stderr}"
     );
     assert!(
-        stderr.contains("Is herdr server running?"),
+        stderr.contains("Is orbix server running?"),
         "stderr should include actionable guidance: {stderr}"
     );
     assert!(
@@ -575,7 +575,7 @@ fn server_crash_after_attach_causes_lost_connection_error() {
                         seen = true;
                         break;
                     }
-                    if output.to_lowercase().contains("herdr:") {
+                    if output.to_lowercase().contains("orbix:") {
                         break;
                     }
                 }
@@ -781,7 +781,7 @@ fn sigwinch_refreshes_host_palette_without_resizing() {
 
     drop(writer);
     drop(client);
-    cleanup_spawned_herdr(server, base);
+    cleanup_spawned_orbix(server, base);
 }
 
 /// Current captured byte length, used as a watermark so a test can search only
@@ -846,7 +846,7 @@ fn attach_thin_client(
     runtime_dir: &PathBuf,
     api_socket: &PathBuf,
     client_socket: &PathBuf,
-) -> (SpawnedHerdr, SpawnedHerdr, SharedOutput) {
+) -> (SpawnedOrbix, SpawnedOrbix, SharedOutput) {
     attach_thin_client_with_config(
         config_home,
         runtime_dir,
@@ -862,7 +862,7 @@ fn attach_thin_client_with_config(
     api_socket: &PathBuf,
     client_socket: &PathBuf,
     config: &str,
-) -> (SpawnedHerdr, SpawnedHerdr, SharedOutput) {
+) -> (SpawnedOrbix, SpawnedOrbix, SharedOutput) {
     let spawned_server =
         spawn_server_with_config(config_home, runtime_dir, api_socket, client_socket, config);
     wait_for_socket(api_socket, Duration::from_secs(10));
@@ -889,7 +889,7 @@ fn attach_thin_client_with_config(
             attached = true;
             break;
         }
-        if out.to_lowercase().contains("herdr:") {
+        if out.to_lowercase().contains("orbix:") {
             break;
         }
         thread::sleep(Duration::from_millis(30));
@@ -1042,7 +1042,7 @@ fn federated_client_starts_without_local_and_survives_its_restart() {
     let bin = base.join("bin");
     fs::create_dir_all(&bin).unwrap();
     fs::create_dir_all(base.join("home")).unwrap();
-    std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_orbix"), bin.join("herdr")).unwrap();
+    std::os::unix::fs::symlink(env!("CARGO_BIN_EXE_orbix"), bin.join("orbix")).unwrap();
     let quote =
         |path: &std::path::Path| format!("'{}'", path.display().to_string().replace('\'', "'\\''"));
     let ssh_commands = base.join("ssh-commands");
@@ -1137,7 +1137,7 @@ fn federated_client_starts_without_local_and_survives_its_restart() {
         || screen_text().contains("local-online")
     ));
 
-    support::stop_spawned_herdr(&mut *local.child);
+    support::stop_spawned_orbix(&mut *local.child);
     local.close_master();
     drop(local);
     assert!(
@@ -1235,7 +1235,7 @@ fn federated_client_starts_without_local_and_survives_its_restart() {
     ));
 
     let watermark = output_len(&output);
-    support::stop_spawned_herdr(&mut *remote_server.child);
+    support::stop_spawned_orbix(&mut *remote_server.child);
     assert!(
         wait_until(Duration::from_secs(10), Duration::from_millis(20), || {
             read_output(&output)[watermark..].contains("reconnecting")
@@ -1397,7 +1397,7 @@ fn client_shell_detaches_restores_and_freshly_reattaches_to_current_state() {
     );
 
     drop(server);
-    cleanup_spawned_herdr(client_b, base);
+    cleanup_spawned_orbix(client_b, base);
 }
 
 fn captured_window_titles(output: &SharedOutput) -> Vec<String> {
@@ -1577,14 +1577,14 @@ fn configured_window_title_tracks_all_tokens_and_focused_osc_only() {
     wait_for_window_title(&output, "|W=space-a|T=tab-a|P=pane-a|O=hidden update");
 
     drop(server);
-    cleanup_spawned_herdr(client, base);
+    cleanup_spawned_orbix(client, base);
 }
 
 /// Polls until the client exits, then returns only the output captured after
 /// the `since` byte watermark. Panics if the client does not exit within the
 /// deadline.
 fn drain_until_client_exits(
-    thin_client: &mut SpawnedHerdr,
+    thin_client: &mut SpawnedOrbix,
     output: &SharedOutput,
     since: usize,
 ) -> String {
@@ -1608,7 +1608,7 @@ fn drain_until_client_exits(
 /// client emits the mouse teardown after that point. The teardown markers also
 /// appear in normal attach output, so only bytes emitted after the trigger
 /// (past the watermark) count.
-fn assert_client_restores_terminal(trigger: impl FnOnce(&mut SpawnedHerdr, &mut SpawnedHerdr)) {
+fn assert_client_restores_terminal(trigger: impl FnOnce(&mut SpawnedOrbix, &mut SpawnedOrbix)) {
     let _lock = test_lock();
     let base = unique_test_dir();
     let config_home = base.join("config");
@@ -1628,9 +1628,9 @@ fn assert_client_restores_terminal(trigger: impl FnOnce(&mut SpawnedHerdr, &mut 
         "client must emit mouse teardown after trigger; output after trigger: {output:?}"
     );
 
-    // SpawnedHerdr::Drop kills and reaps both processes with a bounded wait.
+    // SpawnedOrbix::Drop kills and reaps both processes with a bounded wait.
     drop(spawned_server);
-    cleanup_spawned_herdr(thin_client, base);
+    cleanup_spawned_orbix(thin_client, base);
 }
 
 /// The `--remote` ssh-death path: killing the bridge closes the socket, the
@@ -1642,7 +1642,7 @@ fn client_restores_terminal_on_server_eof() {
     assert_client_restores_terminal(|server, _client| {
         // Kill the server unexpectedly; the client socket closes and the
         // client reader hits EOF, mirroring the ssh bridge dying under
-        // `herdr --remote`.
+        // `orbix --remote`.
         if let Some(pid) = server.child.process_id() {
             unsafe {
                 libc::kill(pid as libc::pid_t, libc::SIGKILL);
@@ -1665,7 +1665,7 @@ fn client_restores_terminal_on_sighup() {
     });
 }
 
-fn read_until_client_attaches(client: &SpawnedHerdr) -> String {
+fn read_until_client_attaches(client: &SpawnedOrbix) -> String {
     let master = client._master.as_ref().expect("thin client master");
     let fd = master.as_raw_fd().expect("thin client PTY file descriptor");
     let flags = unsafe { libc::fcntl(fd, libc::F_GETFL) };
@@ -1750,7 +1750,7 @@ fn client_exits_cleanly_when_terminal_and_transport_hang_up() {
     };
 
     drop(spawned_server);
-    cleanup_spawned_herdr(thin_client, base);
+    cleanup_spawned_orbix(thin_client, base);
 
     let status = status.expect("thin client should exit after terminal and transport hang up");
     assert!(
@@ -1791,7 +1791,7 @@ fn client_exits_cleanly_when_terminal_hangs_up() {
     let server_response = ping_socket(&api_socket);
 
     drop(spawned_server);
-    cleanup_spawned_herdr(thin_client, base);
+    cleanup_spawned_orbix(thin_client, base);
 
     let status = status.unwrap_or_else(|| {
         panic!("thin client did not exit after PTY hangup; attach output: {attached_output:?}")
@@ -1869,7 +1869,7 @@ fn client_receives_pane_surface_after_pane_output() {
         "should receive a pane surface update after pane output"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
 
 #[test]
@@ -1985,7 +1985,7 @@ fn unavailable_restored_pane_keeps_saved_cwd_in_server() {
         .to_string(),
     );
     assert!(sent.get("error").is_none(), "{sent}");
-    cleanup_spawned_herdr(restarted, base);
+    cleanup_spawned_orbix(restarted, base);
 }
 
 #[test]
@@ -2078,7 +2078,7 @@ fn client_receives_notify_on_agent_state_change() {
         .unwrap();
 
     let mut cmd = CommandBuilder::new(env!("CARGO_BIN_EXE_orbix"));
-    support::isolate_herdr_test_process(&mut cmd);
+    support::isolate_orbix_test_process(&mut cmd);
     cmd.arg("server");
     cmd.env("XDG_CONFIG_HOME", &config_home);
     cmd.env("XDG_RUNTIME_DIR", &runtime_dir);
@@ -2088,10 +2088,10 @@ fn client_receives_notify_on_agent_state_change() {
     cmd.env_remove("ORBIX_ENV");
 
     let child = pair.slave.spawn_command(cmd).unwrap();
-    register_spawned_herdr_pid(child.process_id());
+    register_spawned_orbix_pid(child.process_id());
     drop(pair.slave);
 
-    let spawned = SpawnedHerdr {
+    let spawned = SpawnedOrbix {
         _master: Some(pair.master),
         child,
     };
@@ -2260,5 +2260,5 @@ fn client_receives_notify_on_agent_state_change() {
         "client should receive a semantic notification when a background pane transitions Working→Idle"
     );
 
-    cleanup_spawned_herdr(spawned, base);
+    cleanup_spawned_orbix(spawned, base);
 }
