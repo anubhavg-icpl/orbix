@@ -3,7 +3,7 @@
   "channel": "preview",
   "base_version": "0.9.5",
   "build_id": "2026-12-05-47171967debc",
-  "commit": "045903a98b64b45c00ecf2a21fb70334775a6828",
+  "commit": "c6a655296ab90aebcd87e240c1d098a7329aae9c",
   "built_at": "2026-12-05T20:49:10Z",
   "protocol": 22,
   "endpoint_generation": 1,
@@ -34,7 +34,7 @@
   "builds": {
     "2026-12-05-47171967debc": {
       "base_version": "0.9.5",
-      "commit": "045903a98b64b45c00ecf2a21fb70334775a6828",
+      "commit": "c6a655296ab90aebcd87e240c1d098a7329aae9c",
       "built_at": "2026-12-05T20:49:10Z",
       "protocol": 22,
       "endpoint_generation": 1,
