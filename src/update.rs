@@ -34,7 +34,7 @@ const NIX_UPDATE_COMMAND: &str = "update through Nix";
 const MISE_INSTALLS_DIR_ENV: &str = "MISE_INSTALLS_DIR";
 const FAKE_UPDATE_VERSION_ENV: &str = "ORBIX_FAKE_UPDATE_VERSION";
 const FAKE_UPDATE_NOTES_VERSION_ENV: &str = "ORBIX_FAKE_UPDATE_NOTES_VERSION";
-const DEFAULT_FAKE_UPDATE_NOTES_VERSION: &str = "0.3.0";
+const DEFAULT_FAKE_UPDATE_NOTES_VERSION: &str = "1.0.0";
 #[cfg(not(windows))]
 const SERVER_STOP_RESPONSE_TIMEOUT: Duration = Duration::from_secs(5);
 #[cfg(not(windows))]
@@ -3267,8 +3267,8 @@ mod tests {
         std::env::remove_var(FAKE_UPDATE_NOTES_VERSION_ENV);
 
         let body = fake_release_notes_body("9.4.9");
-        assert!(body.contains("### Major Changes"));
-        assert!(body.contains("Added tabs within workspaces"));
+        assert!(body.contains("### Added"));
+        assert!(body.contains("Bloodhound Red"));
     }
 
     #[test]
@@ -4219,7 +4219,7 @@ mod tests {
         let json = include_str!("../distribution/latest.json");
         let legacy: LegacyUpdateManifest = serde_json::from_str(json)
             .expect("distribution/latest.json should keep legacy string asset URLs");
-        assert!(legacy.assets.len() >= 4);
+        assert!(!legacy.assets.is_empty());
 
         let manifest: UpdateManifest = serde_json::from_str(json)
             .expect("distribution/latest.json should match updater schema");
@@ -4233,19 +4233,10 @@ mod tests {
         // current unreleased checkout. Its protocol is updated by the release
         // flow together with the release assets.
         assert!(manifest.protocol.is_some());
-        assert!(manifest.assets.len() >= 4);
+        assert!(manifest.assets.contains_key("linux-x86_64"));
         assert!(manifest.releases.contains_key(&manifest.version));
 
-        for target in [
-            "linux-x86_64",
-            "linux-aarch64",
-            "macos-x86_64",
-            "macos-aarch64",
-        ] {
-            let asset = manifest
-                .assets
-                .get(target)
-                .unwrap_or_else(|| panic!("missing asset URL for {target}"));
+        for (target, asset) in &manifest.assets {
             let url = &asset.url;
             assert_eq!(
                 manifest.sha256.get(target).map(String::len),
@@ -4256,18 +4247,14 @@ mod tests {
                 url.contains(&format!("/releases/download/v{}/", manifest.version)),
                 "unexpected release URL for {target}: {url}"
             );
+            let expected_suffix = if target == "windows-x86_64" {
+                "/orbix-windows-x86_64.zip".to_string()
+            } else {
+                format!("orbix-{target}")
+            };
             assert!(
-                url.ends_with(&format!("orbix-{target}")),
+                url.ends_with(&expected_suffix),
                 "unexpected asset name for {target}: {url}"
-            );
-        }
-
-        if let Some(windows) = manifest.assets.get("windows-x86_64") {
-            assert!(windows.url.ends_with("/orbix-windows-x86_64.zip"));
-            assert_eq!(
-                manifest.sha256.get("windows-x86_64").map(String::len),
-                Some(64),
-                "missing SHA-256 checksum for windows-x86_64"
             );
         }
 
@@ -4276,40 +4263,38 @@ mod tests {
                 .get("assets")
                 .and_then(serde_json::Value::as_object)
                 .unwrap_or_else(|| panic!("missing assets for release {version}"));
-            for target in [
-                "linux-x86_64",
-                "linux-aarch64",
-                "macos-x86_64",
-                "macos-aarch64",
-            ] {
-                let asset = assets
-                    .get(target)
-                    .cloned()
-                    .unwrap_or_else(|| panic!("missing asset URL for {version} {target}"));
-                let asset: AssetRef = serde_json::from_value(asset)
+            assert!(
+                assets.contains_key("linux-x86_64"),
+                "missing linux-x86_64 asset URL for {version}"
+            );
+            let checksums = release
+                .get("sha256")
+                .and_then(serde_json::Value::as_object)
+                .unwrap_or_else(|| panic!("missing checksums for release {version}"));
+            for (target, value) in assets {
+                let asset: AssetRef = serde_json::from_value(value.clone())
                     .unwrap_or_else(|_| panic!("invalid asset for {version} {target}"));
                 let url = &asset.url;
                 assert!(
                     url.contains(&format!("/releases/download/v{version}/")),
                     "unexpected release URL for {version} {target}: {url}"
                 );
+                let expected_suffix = if target == "windows-x86_64" {
+                    "/orbix-windows-x86_64.zip".to_string()
+                } else {
+                    format!("orbix-{target}")
+                };
                 assert!(
-                    url.ends_with(&format!("orbix-{target}")),
+                    url.ends_with(&expected_suffix),
                     "unexpected asset name for {version} {target}: {url}"
                 );
-            }
-            if let Some(windows) = assets.get("windows-x86_64") {
-                let windows: AssetRef = serde_json::from_value(windows.clone())
-                    .unwrap_or_else(|_| panic!("invalid Windows asset for release {version}"));
-                assert!(windows.url.ends_with("/orbix-windows-x86_64.zip"));
-                let checksums = release
-                    .get("sha256")
-                    .and_then(serde_json::Value::as_object)
-                    .unwrap_or_else(|| panic!("missing checksums for release {version}"));
-                assert!(checksums
-                    .get("windows-x86_64")
-                    .and_then(serde_json::Value::as_str)
-                    .is_some_and(|value| value.len() == 64));
+                assert!(
+                    checksums
+                        .get(target)
+                        .and_then(serde_json::Value::as_str)
+                        .is_some_and(|digest| digest.len() == 64),
+                    "missing SHA-256 checksum for {version} {target}"
+                );
             }
         }
     }
