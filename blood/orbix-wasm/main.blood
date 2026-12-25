@@ -1,0 +1,460 @@
+namespace orbix_wasm
+
+// Ultra-compact zero-allocation Blood WebAssembly module for Orbix (Bloodhound Red).
+//
+// All @export functions use pure scalar u32 inputs and u32 outputs with no `needs`
+// and no `fails`, so JavaScript/TypeScript `WebAssembly.instantiate` can invoke
+// them directly with zero runtime glue.
+
+// Exact WCAG 2.1 sRGB linearization lookup table scaled by 1_000_000:
+//   s = c / 255.0
+//   lin(c) = s / 12.92                 if s <= 0.04045
+//          = ((s + 0.055) / 1.055)^2.4 otherwise
+const SRGB_LINEAR_LUT: [u32; 256] = [
+    0u32, 304u32, 607u32, 911u32, 1214u32, 1518u32, 1821u32, 2125u32,
+    2428u32, 2732u32, 3035u32, 3347u32, 3677u32, 4025u32, 4391u32, 4777u32,
+    5182u32, 5605u32, 6049u32, 6512u32, 6995u32, 7499u32, 8023u32, 8568u32,
+    9134u32, 9721u32, 10330u32, 10960u32, 11612u32, 12286u32, 12983u32, 13702u32,
+    14444u32, 15209u32, 15996u32, 16807u32, 17642u32, 18500u32, 19382u32, 20289u32,
+    21219u32, 22174u32, 23153u32, 24158u32, 25187u32, 26241u32, 27321u32, 28426u32,
+    29557u32, 30713u32, 31896u32, 33105u32, 34340u32, 35601u32, 36889u32, 38204u32,
+    39546u32, 40915u32, 42311u32, 43735u32, 45186u32, 46665u32, 48172u32, 49707u32,
+    51269u32, 52861u32, 54480u32, 56128u32, 57805u32, 59511u32, 61246u32, 63010u32,
+    64803u32, 66626u32, 68478u32, 70360u32, 72272u32, 74214u32, 76185u32, 78187u32,
+    80220u32, 82283u32, 84376u32, 86500u32, 88656u32, 90842u32, 93059u32, 95307u32,
+    97587u32, 99899u32, 102242u32, 104616u32, 107023u32, 109462u32, 111932u32, 114435u32,
+    116971u32, 119538u32, 122139u32, 124772u32, 127438u32, 130136u32, 132868u32, 135633u32,
+    138432u32, 141263u32, 144128u32, 147027u32, 149960u32, 152926u32, 155926u32, 158961u32,
+    162029u32, 165132u32, 168269u32, 171441u32, 174647u32, 177888u32, 181164u32, 184475u32,
+    187821u32, 191202u32, 194618u32, 198069u32, 201556u32, 205079u32, 208637u32, 212231u32,
+    215861u32, 219526u32, 223228u32, 226966u32, 230740u32, 234551u32, 238398u32, 242281u32,
+    246201u32, 250158u32, 254152u32, 258183u32, 262251u32, 266356u32, 270498u32, 274677u32,
+    278894u32, 283149u32, 287441u32, 291771u32, 296138u32, 300544u32, 304987u32, 309469u32,
+    313989u32, 318547u32, 323143u32, 327778u32, 332452u32, 337164u32, 341914u32, 346704u32,
+    351533u32, 356400u32, 361307u32, 366253u32, 371238u32, 376262u32, 381326u32, 386429u32,
+    391572u32, 396755u32, 401978u32, 407240u32, 412543u32, 417885u32, 423268u32, 428690u32,
+    434154u32, 439657u32, 445201u32, 450786u32, 456411u32, 462077u32, 467784u32, 473531u32,
+    479320u32, 485150u32, 491021u32, 496933u32, 502886u32, 508881u32, 514918u32, 520996u32,
+    527115u32, 533276u32, 539479u32, 545724u32, 552011u32, 558340u32, 564712u32, 571125u32,
+    577580u32, 584078u32, 590619u32, 597202u32, 603827u32, 610496u32, 617207u32, 623960u32,
+    630757u32, 637597u32, 644480u32, 651406u32, 658375u32, 665387u32, 672443u32, 679542u32,
+    686685u32, 693872u32, 701102u32, 708376u32, 715694u32, 723055u32, 730461u32, 737910u32,
+    745404u32, 752942u32, 760525u32, 768151u32, 775822u32, 783538u32, 791298u32, 799103u32,
+    806952u32, 814847u32, 822786u32, 830770u32, 838799u32, 846873u32, 854993u32, 863157u32,
+    871367u32, 879622u32, 887923u32, 896269u32, 904661u32, 913099u32, 921582u32, 930111u32,
+    938686u32, 947307u32, 955973u32, 964686u32, 973445u32, 982251u32, 991102u32, 1000000u32,
+]
+
+// Five viscous Bloodhound drip stream profiles (normalized 0..1000 horizontal space).
+const DRIP_CENTERS: [u64; 5] = [135u64, 310u64, 500u64, 690u64, 860u64]
+const DRIP_RADII: [u64; 5] = [62u64, 48u64, 72u64, 52u64, 58u64]
+const DRIP_MAX_LEN_PM: [u64; 5] = [310u64, 240u64, 390u64, 285u64, 225u64]
+const DRIP_SPEEDS: [u64; 5] = [3u64, 5u64, 2u64, 4u64, 6u64]
+const DRIP_PHASES: [u64; 5] = [18u64, 140u64, 64u64, 210u64, 96u64]
+
+// Smooth parabolic sine approximation over phase 0..256 returning [-4096, 4096].
+priv fn wave256(phase: u64) -> i64 {
+    let p = phase & 255u64
+    let h = p & 127u64
+    let v = (h * (128u64 - h)).to_i64()
+    if (p & 128u64) != 0u64 { -v } else { v }
+}
+
+// Positive wave over phase 0..256 returning [0, 8192].
+priv fn wave256_pos(phase: u64) -> u64 {
+    (wave256(phase) + 4096i64).to_u64()
+}
+
+priv fn abs_i64(v: i64) -> i64 {
+    if v < 0i64 { -v } else { v }
+}
+
+priv fn abs_diff_u64(a: u64, b: u64) -> u64 {
+    if a >= b { a - b } else { b - a }
+}
+
+priv fn clamp_i64(v: i64, lo: i64, hi: i64) -> i64 {
+    if v < lo {
+        lo
+    } else if v > hi {
+        hi
+    } else {
+        v
+    }
+}
+
+priv fn clamp_u32(v: u64, hi: u64) -> u32 {
+    if v > hi { hi.to_u32() } else { v.to_u32() }
+}
+
+priv fn lerp_u64(a: u64, b: u64, t: u64, scale: u64) -> u64 {
+    let tc = if t > scale { scale } else { t }
+    if b >= a {
+        a + ((b - a) * tc) / scale
+    } else {
+        a - ((a - b) * tc) / scale
+    }
+}
+
+priv fn isqrt_u64(n: u64) -> u64 {
+    if n == 0u64 {
+        return 0u64
+    }
+    let x = n
+    let y = (x + 1u64) >> 1
+    while y < x {
+        x = y
+        y = (x + n / x) >> 1
+    }
+    x
+}
+
+// Pack RGB channels into little-endian 0xAABBGGRR with opaque 0xFF alpha
+// for direct writes into HTML5 Canvas Uint32Array(imageData.data.buffer).
+priv fn pack_abgr(r: u64, g: u64, b: u64) -> u32 {
+    let rc = clamp_u32(r, 255u64)
+    let gc = clamp_u32(g, 255u64)
+    let bc = clamp_u32(b, 255u64)
+    0xff000000u32 | (bc << 16) | (gc << 8) | rc
+}
+
+// Normalized horizontal coordinate in [0, 1000] for column `col` in `width`.
+priv fn norm_col_u(col: u32, width: u32) -> u64 {
+    if width <= 1u32 {
+        return 500u64
+    }
+    let cx = if col < width { col.to_u64() } else { (width - 1u32).to_u64() }
+    (cx * 1000u64) / (width - 1u32).to_u64()
+}
+
+// Cylindrical stream ridge highlight factor in [0, 255] for a column `u`.
+// Peaks just left of each stream's center to sell a wet specular sheen.
+priv fn stream_specular_factor(u: u64) -> u64 {
+    let best: u64 = 0
+    for i in 0u64..5u64 {
+        let center = DRIP_CENTERS[i]
+        let radius = DRIP_RADII[i]
+        let glint_center = if center > radius / 3u64 { center - radius / 3u64 } else { center }
+        let d = abs_diff_u64(u, glint_center)
+        let glint_r = (radius * 55u64) / 100u64
+        if glint_r > 0u64 && d < glint_r {
+            let q = ((glint_r - d) * 255u64) / glint_r
+            let v = (q * q) / 255u64
+            if v > best {
+                best = v
+            }
+        }
+    }
+    best
+}
+
+// 1. Deterministic viscous Bloodhound meniscus + 5-stream blood drip vertical extent in pixels.
+// Guaranteed <= height and safe when width == 0 or height == 0.
+pub fn drip_offset(col: u32, tick: u32, width: u32, height: u32) -> u32 {
+    if width == 0u32 || height == 0u32 {
+        return 0u32
+    }
+    let u = norm_col_u(col, width)
+    let t = (tick & 0x00ffffffu32).to_u64()
+
+    // Viscous top meniscus clinging across the upper rim (~6% to ~10% of height).
+    let w1 = wave256_pos((u / 4u64) + (t / 3u64))
+    let w2 = wave256_pos((u / 2u64) + 256u64 - ((t / 5u64) & 255u64))
+    let meniscus_pm = 58u64 + (w1 * 24u64) / 8192u64 + (w2 * 14u64) / 8192u64
+
+    // Five organic gravity-weighted viscous blood drip streams.
+    let best_stream_pm: u64 = 0
+    for i in 0u64..5u64 {
+        let center = DRIP_CENTERS[i]
+        let radius = DRIP_RADII[i]
+        let d = abs_diff_u64(u, center)
+        if d < radius {
+            // Rounded circular-arc profile (bulbous viscous droplet tip instead of a sharp cone).
+            let q = ((radius - d) * 1024u64) / radius
+            let bell = isqrt_u64(q * (2048u64 - q))
+
+            // Viscous swell: slow gather at the top, heavy stretch toward peak hang.
+            let phase = (t * DRIP_SPEEDS[i]) / 4u64 + DRIP_PHASES[i]
+            let w = wave256_pos(phase)
+            let viscous = (w * w) / 8192u64
+            let reach_pm = (DRIP_MAX_LEN_PM[i] * (220u64 + (viscous * 780u64) / 8192u64)) / 1000u64
+            let stream_pm = (reach_pm * bell) / 1024u64
+            if stream_pm > best_stream_pm {
+                best_stream_pm = stream_pm
+            }
+        }
+    }
+
+    let total_pm_raw = meniscus_pm + best_stream_pm
+    let total_pm = if total_pm_raw > 1000u64 { 1000u64 } else { total_pm_raw }
+    let px = (total_pm * height.to_u64()) / 1000u64
+    clamp_u32(px, height.to_u64())
+}
+
+// 2. Bloodhound obsidian canvas + glowing fractured arterial-crimson orbital ring
+//    + animated viscous blood drips with wet specular meniscus highlights.
+//    Always returns opaque packed little-endian 0xAABBGGRR.
+pub fn pixel_abgr(x: u32, y: u32, tick: u32, width: u32, height: u32) -> u32 {
+    if width == 0u32 || height == 0u32 || x >= width || y >= height {
+        return pack_abgr(16u64, 4u64, 7u64)
+    }
+
+    let t = (tick & 0x00ffffffu32).to_u64()
+    let min_dim = if width < height { width.to_i64() } else { height.to_i64() }
+
+    // Orbital emblem center sits slightly below vertical midpoint so top drips crown it.
+    let dx = (x.to_i64() * 2i64) - width.to_i64()
+    let dy = (y.to_i64() * 2i64) - ((height.to_i64() * 108i64) / 100i64)
+    let nx = clamp_i64((dx * 1000i64) / min_dim, -4096i64, 4096i64)
+    let ny = clamp_i64((dy * 1000i64) / min_dim, -4096i64, 4096i64)
+    let dist = isqrt_u64((nx * nx + ny * ny).to_u64()).to_i64()
+
+    // Base Bloodhound obsidian (#100407) with subtle radial crimson atmosphere.
+    let r: u64 = 16
+    let g: u64 = 4
+    let b: u64 = 7
+
+    if dist < 820i64 {
+        let falloff = (820i64 - dist).to_u64()
+        r = r + (falloff * 18u64) / 820u64
+        g = g + (falloff * 2u64) / 820u64
+        b = b + (falloff * 5u64) / 820u64
+    }
+
+    // Pulse modulates arterial energy over time.
+    let pulse = wave256_pos(t * 3u64)
+
+    // Rotate coordinates for the fractured primary orbital ring.
+    let ang = (t / 2u64) & 255u64
+    let ca = wave256(ang + 64u64)
+    let sa = wave256(ang)
+    let rx = (nx * ca - ny * sa) / 4096i64
+    let ry = (nx * sa + ny * ca) / 4096i64
+
+    // Three balanced 120-degree angular fractures breaking the orbital ring into curved shards.
+    let s1_gap = ry < 0i64 && abs_i64(rx) < 68i64
+    let s1_edge = ry < 0i64 && abs_i64(rx) >= 68i64 && abs_i64(rx) < 104i64
+
+    let d2_dot = (rx * 866i64 + ry * 500i64) / 1000i64
+    let d2_perp = abs_i64((rx * 500i64 - ry * 866i64) / 1000i64)
+    let s2_gap = d2_dot > 0i64 && d2_perp < 60i64
+    let s2_edge = d2_dot > 0i64 && d2_perp >= 60i64 && d2_perp < 96i64
+
+    let d3_dot = (-rx * 866i64 + ry * 500i64) / 1000i64
+    let d3_perp = abs_i64((rx * 500i64 + ry * 866i64) / 1000i64)
+    let s3_gap = d3_dot > 0i64 && d3_perp < 54i64
+    let s3_edge = d3_dot > 0i64 && d3_perp >= 54i64 && d3_perp < 90i64
+
+    let fractured = s1_gap || s2_gap || s3_gap
+    let near_fracture = s1_edge || s2_edge || s3_edge
+
+    // Primary fractured orbital ring (radius 560, half-width 68) + continuous arterial halo.
+    let ring_d = abs_i64(dist - 560i64)
+    if ring_d < 220i64 {
+        let h_raw = (220i64 - ring_d).to_u64()
+        let halo_sq = (h_raw * h_raw) / 484u64
+        let pulse_scale = 82u64 + (pulse * 18u64) / 8192u64
+        let halo_weight = if fractured && ring_d < 78i64 {
+            (halo_sq * pulse_scale) / 240u64
+        } else {
+            (halo_sq * pulse_scale) / 155u64
+        }
+        r = r + (217u64 * halo_weight) / 100u64
+        g = g + (10u64 * halo_weight) / 100u64
+        b = b + (38u64 * halo_weight) / 100u64
+    }
+
+    if ring_d <= 68i64 && !fractured {
+        // Core ridge blends deep Bloodhound crimson (#d90429) to incandescent arterial (#ff1a2d).
+        let ridge = if ring_d < 28i64 { (28i64 - ring_d).to_u64() } else { 0u64 }
+        let hot_boost = if near_fracture { 255u64 } else { (ridge * 255u64) / 28u64 }
+        let sweep = wave256_pos(((rx + ry + 1600i64).to_u64() / 8u64) + t * 2u64)
+        let energy = clamp_u32(hot_boost + (sweep * 70u64) / 8192u64, 255u64).to_u64()
+
+        let ring_r = lerp_u64(217u64, 255u64, energy, 255u64)
+        let ring_g = lerp_u64(4u64, 26u64, energy, 255u64)
+        let ring_b = lerp_u64(41u64, 45u64, energy, 255u64)
+
+        // Smooth edge feathering on the outer 20 units of the ring band.
+        let alpha = if ring_d <= 48i64 {
+            255u64
+        } else {
+            ((68i64 - ring_d).to_u64() * 255u64) / 20u64
+        }
+        r = lerp_u64(r, ring_r, alpha, 255u64)
+        g = lerp_u64(g, ring_g, alpha, 255u64)
+        b = lerp_u64(b, ring_b, alpha, 255u64)
+    }
+
+    // Counter-rotating inner fractured orbital reticle (radius 315).
+    let inner_d = abs_i64(dist - 315i64)
+    if inner_d <= 24i64 {
+        let ang2 = (256u64 - ((t * 3u64) / 4u64 & 255u64)) & 255u64
+        let ca2 = wave256(ang2 + 64u64)
+        let sa2 = wave256(ang2)
+        let irx = (nx * ca2 - ny * sa2) / 4096i64
+        if abs_i64(irx) > 85i64 {
+            let alpha = ((24i64 - inner_d).to_u64() * 235u64) / 24u64
+            r = lerp_u64(r, 232u64, alpha, 255u64)
+            g = lerp_u64(g, 14u64, alpha, 255u64)
+            b = lerp_u64(b, 44u64, alpha, 255u64)
+        }
+    }
+
+    // Pulsing central Bloodhound ember core.
+    if dist < 120i64 {
+        let core_w = (120i64 - dist).to_u64()
+        let intensity = (core_w * (175u64 + (pulse * 80u64) / 8192u64)) / 120u64
+        let core_r = lerp_u64(130u64, 255u64, core_w, 120u64)
+        let core_g = lerp_u64(4u64, 34u64, core_w, 120u64)
+        let core_b = lerp_u64(20u64, 50u64, core_w, 120u64)
+        r = lerp_u64(r, core_r, intensity, 255u64)
+        g = lerp_u64(g, core_g, intensity, 255u64)
+        b = lerp_u64(b, core_b, intensity, 255u64)
+    }
+
+    // Foreground layer: animated viscous Bloodhound meniscus and 5 hanging blood drips.
+    let drip_y = drip_offset(x, tick, width, height)
+    if y < drip_y {
+        let tip_dist = (drip_y - 1u32 - y).to_u64()
+        let u = norm_col_u(x, width)
+        let depth_ratio = ((y.to_u64() + 1u64) * 255u64) / drip_y.to_u64()
+        let spec = stream_specular_factor(u)
+
+        // Rich dark clot at top rim transitioning to saturated crimson in pooled bulbs.
+        let dr = lerp_u64(76u64, 217u64, depth_ratio, 255u64)
+        let dg = lerp_u64(2u64, 6u64, depth_ratio, 255u64)
+        let db = lerp_u64(12u64, 38u64, depth_ratio, 255u64)
+
+        // Longitudinal glossy liquid sheen down each viscous stream.
+        let sheen = (spec * (90u64 + (depth_ratio * 165u64) / 255u64)) / 255u64
+        dr = lerp_u64(dr, 255u64, sheen / 2u64, 255u64)
+        dg = lerp_u64(dg, 36u64, sheen / 2u64, 255u64)
+        db = lerp_u64(db, 54u64, sheen / 2u64, 255u64)
+
+        // Delicate meniscus rim + wet specular highlight curve right above the hanging bulb.
+        let rim_band = if height >= 160u32 { 3u64 } else { 2u64 }
+        if tip_dist == 0u64 {
+            dr = 96u64
+            dg = 2u64
+            db = 18u64
+        } else if tip_dist <= rim_band {
+            let rim_falloff = ((rim_band + 1u64 - tip_dist) * 255u64) / rim_band
+            let glint = (spec * 170u64) / 255u64
+            let hi_g = lerp_u64(26u64, 140u64, glint, 255u64)
+            let hi_b = lerp_u64(45u64, 152u64, glint, 255u64)
+            dr = lerp_u64(dr, 255u64, rim_falloff, 255u64)
+            dg = lerp_u64(dg, hi_g, rim_falloff, 255u64)
+            db = lerp_u64(db, hi_b, rim_falloff, 255u64)
+        } else if tip_dist <= rim_band * 4u64 && spec > 110u64 {
+            // Secondary curved specular catchlight inside the hanging droplet bulb.
+            let catchlight = ((spec - 110u64) * 190u64) / 145u64
+            dr = lerp_u64(dr, 255u64, catchlight, 255u64)
+            dg = lerp_u64(dg, 108u64, catchlight, 255u64)
+            db = lerp_u64(db, 122u64, catchlight, 255u64)
+        }
+
+        r = dr
+        g = dg
+        b = db
+    } else if drip_y > 0u32 && y - drip_y < 4u32 {
+        // Subtle contact shadow directly beneath the viscous meniscus.
+        r = (r * 72u64) / 100u64
+        g = (g * 72u64) / 100u64
+        b = (b * 72u64) / 100u64
+    }
+
+    pack_abgr(r, g, b)
+}
+
+// 3. Orbix Agent State Authority contract in WebAssembly.
+//    hook_state:   0=none, 1=idle, 2=working, 3=blocked
+//    screen_state: 0=none, 1=idle, 2=working
+//    returns:      0=idle, 1=working, 2=blocked
+pub fn resolve_agent_state(hook_state: u32, screen_state: u32, blocked_children: u32) -> u32 {
+    if hook_state == 3u32 || blocked_children > 0u32 {
+        2u32
+    } else if hook_state == 2u32 {
+        1u32
+    } else if hook_state == 1u32 {
+        0u32
+    } else if screen_state == 2u32 {
+        1u32
+    } else {
+        0u32
+    }
+}
+
+priv fn rgb_luminance_scaled(rgb: u32) -> u64 {
+    let r = ((rgb >> 16) & 0xffu32).to_u64()
+    let g = ((rgb >> 8) & 0xffu32).to_u64()
+    let b = (rgb & 0xffu32).to_u64()
+    2126u64 * SRGB_LINEAR_LUT[r].to_u64()
+        + 7152u64 * SRGB_LINEAR_LUT[g].to_u64()
+        + 722u64 * SRGB_LINEAR_LUT[b].to_u64()
+}
+
+// 4. Exact WCAG 2.1 contrast ratio scaled by 1000 (milli-ratio).
+//    Inputs are 24-bit 0xRRGGBB integers (upper 8 bits ignored).
+//    Example: contrast_milli(0xf7e8eb, 0x100407) == 16976 (16.976:1).
+pub fn contrast_milli(fg_rgb: u32, bg_rgb: u32) -> u32 {
+    let lf = rgb_luminance_scaled(fg_rgb)
+    let lb = rgb_luminance_scaled(bg_rgb)
+    let hi = if lf >= lb { lf } else { lb }
+    let lo = if lf >= lb { lb } else { lf }
+    let offset = 500000000u64
+    (((hi + offset) * 1000u64) / (lo + offset)).to_u32()
+}
+
+// ============================================================================
+// Pure scalar WebAssembly exports (zero runtime glue, zero heap allocations).
+// ============================================================================
+
+@export("orbix_wasm_drip_offset")
+pub fn wasm_drip_offset(col: u32, tick: u32, width: u32, height: u32) -> u32 {
+    drip_offset(col, tick, width, height)
+}
+
+@export("orbix_wasm_pixel_abgr")
+pub fn wasm_pixel_abgr(x: u32, y: u32, tick: u32, width: u32, height: u32) -> u32 {
+    pixel_abgr(x, y, tick, width, height)
+}
+
+@export("orbix_wasm_resolve_agent_state")
+pub fn wasm_resolve_agent_state(hook_state: u32, screen_state: u32, blocked_children: u32) -> u32 {
+    resolve_agent_state(hook_state, screen_state, blocked_children)
+}
+
+@export("orbix_wasm_contrast_milli")
+pub fn wasm_contrast_milli(fg_rgb: u32, bg_rgb: u32) -> u32 {
+    contrast_milli(fg_rgb, bg_rgb)
+}
+
+// Native CLI sanity verification entry point.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let primary_cr = contrast_milli(0xf7e8ebu32, 0x100407u32)
+    let arterial_cr = contrast_milli(0xff1a2du32, 0x100407u32)
+    let crimson_cr = contrast_milli(0xd90429u32, 0x100407u32)
+    let drip_mid = drip_offset(64u32, 24u32, 128u32, 128u32)
+    let sample_px = pixel_abgr(64u32, 64u32, 24u32, 128u32, 128u32)
+    let blocked_state = resolve_agent_state(1u32, 2u32, 1u32)
+
+    assert primary_cr == 16976u32
+    assert drip_mid <= 128u32
+    assert (sample_px & 0xff000000u32) == 0xff000000u32
+    assert blocked_state == 2u32
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("orbix-wasm ok: contrast(primary=")
+    out.push_u64(primary_cr.to_u64())
+    out.push_str(" arterial=")
+    out.push_u64(arterial_cr.to_u64())
+    out.push_str(" crimson=")
+    out.push_u64(crimson_cr.to_u64())
+    out.push_str(") drip_mid=")
+    out.push_u64(drip_mid.to_u64())
+    out.push_str(" blocked=")
+    out.push_u64(blocked_state.to_u64())
+    out.push_str("\n")
+    std.sys.Stdio.write_out(out)?
+}

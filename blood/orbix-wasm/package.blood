@@ -1,0 +1,6 @@
+Package {
+    name: "orbix_wasm"
+    version: "1.0.0"
+    entry: "orbix_wasm.main"
+    ffi: Ffi { symbols: ["*"] }
+}

@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orbix Bloodhound · Pure Blood WebAssembly Playground</title>
+<style>
+  :root {
+    --obsidian: #100407;
+    --surface: #17060a;
+    --surface-raised: #20080e;
+    --border: #3a0d17;
+    --border-hot: #701022;
+    --crimson: #d90429;
+    --arterial: #ff1a2d;
+    --rose-glint: #ff8a96;
+    --primary: #f7e8eb;
+    --muted: #b38b94;
+    --dim: #7c565f;
+    --ok: #ff4d62;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--obsidian);
+    color: var(--primary);
+    font-family: var(--sans);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    background-image:
+      radial-gradient(circle at 18% 0%, rgba(217, 4, 41, 0.14), transparent 44%),
+      radial-gradient(circle at 88% 12%, rgba(255, 26, 45, 0.08), transparent 36%);
+  }
+
+  .shell {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 44px;
+  }
+
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 24px;
+  }
+
+  .brand-eyebrow {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--arterial);
+    margin-bottom: 6px;
+  }
+
+  h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--primary);
+  }
+
+  .subtitle {
+    margin: 6px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+  }
+
+  .telemetry-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .pill {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    color: var(--muted);
+  }
+
+  .pill strong {
+    color: var(--primary);
+    font-weight: 600;
+  }
+
+  .pill.hot {
+    border-color: var(--border-hot);
+    color: var(--rose-glint);
+  }
+
+  .banner {
+    display: none;
+    margin-bottom: 20px;
+    padding: 14px 16px;
+    border-radius: 8px;
+    background: #24070d;
+    border: 1px solid var(--crimson);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--primary);
+  }
+
+  .banner.visible { display: block; }
+
+  .banner code {
+    font-family: var(--mono);
+    background: rgba(16, 4, 7, 0.75);
+    padding: 2px 6px;
+    border-radius: 4px;
+    color: var(--rose-glint);
+  }
+
+  .banner-actions {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(300px, 420px) minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  @media (max-width: 860px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .panel {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+  }
+
+  .panel-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+
+  .panel-title {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .fn-tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--arterial);
+    background: rgba(217, 4, 41, 0.12);
+    border: 1px solid rgba(217, 4, 41, 0.35);
+    padding: 2px 7px;
+    border-radius: 999px;
+  }
+
+  .canvas-frame {
+    position: relative;
+    background: var(--obsidian);
+    border: 1px solid var(--border-hot);
+    border-radius: 8px;
+    overflow: hidden;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    box-shadow: 0 0 36px rgba(217, 4, 41, 0.14);
+  }
+
+  #emblem {
+    display: block;
+    width: 100%;
+    height: 100%;
+    image-rendering: auto;
+  }
+
+  .controls-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+
+  .control-row {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  .control-row.full {
+    grid-column: 1 / -1;
+  }
+
+  label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  label span.val {
+    color: var(--primary);
+  }
+
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--arterial);
+    cursor: pointer;
+  }
+
+  .btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+  }
+
+  button, .file-btn {
+    font-family: var(--mono);
+    font-size: 12px;
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-hot);
+    background: var(--surface-raised);
+    color: var(--primary);
+    cursor: pointer;
+    transition: background 120ms ease, border-color 120ms ease, transform 80ms ease;
+  }
+
+  button:hover, .file-btn:hover {
+    background: #300a14;
+    border-color: var(--arterial);
+  }
+
+  button:active { transform: translateY(1px); }
+
+  button.primary {
+    background: var(--crimson);
+    border-color: var(--arterial);
+    color: #fff5f7;
+    font-weight: 600;
+  }
+
+  button.primary:hover {
+    background: var(--arterial);
+  }
+
+  button.active {
+    background: rgba(217, 4, 41, 0.24);
+    border-color: var(--arterial);
+    color: #fff;
+  }
+
+  .drip-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 6px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .drip-cell {
+    background: var(--obsidian);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    text-align: center;
+  }
+
+  .drip-cell .k {
+    display: block;
+    color: var(--dim);
+    font-size: 10px;
+    margin-bottom: 2px;
+  }
+
+  .drip-cell .v {
+    color: var(--rose-glint);
+    font-weight: 600;
+  }
+
+  .seg-group {
+    display: grid;
+    gap: 12px;
+  }
+
+  .seg-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    display: block;
+  }
+
+  .seg-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .seg-buttons button {
+    flex: 1 1 auto;
+    text-align: center;
+    padding: 7px 10px;
+  }
+
+  .authority-result {
+    margin-top: 14px;
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--obsidian);
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .state-badge {
+    font-family: var(--mono);
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+  }
+
+  .state-badge.state-idle {
+    background: #1b0a0e;
+    border-color: #592632;
+    color: var(--muted);
+  }
+
+  .state-badge.state-working {
+    background: #2f0912;
+    border-color: var(--crimson);
+    color: #ffd5dc;
+  }
+
+  .state-badge.state-blocked {
+    background: var(--crimson);
+    border-color: var(--arterial);
+    color: #fff;
+    box-shadow: 0 0 18px rgba(255, 26, 45, 0.35);
+  }
+
+  .rule-note {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .preset-row button {
+    font-size: 11px;
+    padding: 5px 8px;
+    border-color: var(--border);
+    color: var(--muted);
+  }
+
+  .preset-row button:hover {
+    color: var(--primary);
+  }
+
+  .contrast-inputs {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 10px;
+    align-items: end;
+  }
+
+  @media (max-width: 560px) {
+    .contrast-inputs { grid-template-columns: 1fr; }
+  }
+
+  .color-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .color-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--obsidian);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 5px 8px;
+  }
+
+  input[type="color"] {
+    width: 28px;
+    height: 28px;
+    border: none;
+    background: transparent;
+    padding: 0;
+    cursor: pointer;
+  }
+
+  input[type="text"] {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: var(--primary);
+    font-family: var(--mono);
+    font-size: 13px;
+    outline: none;
+  }
+
+  .swatches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--obsidian);
+    color: var(--muted);
+    cursor: pointer;
+  }
+
+  .swatch:hover {
+    border-color: var(--arterial);
+    color: var(--primary);
+  }
+
+  .swatch-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    border: 1px solid rgba(255, 255, 255, 0.22);
+  }
+
+  .contrast-preview {
+    margin-top: 14px;
+    padding: 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+
+  .contrast-sample-big {
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  .contrast-sample-small {
+    font-size: 13px;
+    opacity: 0.92;
+    margin-top: 2px;
+  }
+
+  .contrast-metrics {
+    margin-top: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    font-family: var(--mono);
+  }
+
+  .ratio-readout {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  .ratio-milli {
+    font-size: 12px;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+
+  .wcag-badges {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    padding: 4px 8px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+  }
+
+  .badge.pass {
+    background: rgba(217, 4, 41, 0.22);
+    border-color: var(--arterial);
+    color: #fff;
+  }
+
+  .badge.fail {
+    background: var(--obsidian);
+    border-color: var(--border);
+    color: var(--dim);
+  }
+
+  footer {
+    margin-top: 26px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>
+</head>
+<body>
+  <div class="shell">
+    <header>
+      <div>
+        <div class="brand-eyebrow">Orbix · Bloodhound Red · wasm32-unknown-unknown</div>
+        <h1>Compact Blood WebAssembly Playground</h1>
+        <p class="subtitle">Zero-allocation scalar WASM exports compiled directly from Blood <code>std</code> with zero runtime glue.</p>
+      </div>
+      <div class="telemetry-strip">
+        <div class="pill hot">wasm <strong id="wasm-size">loading…</strong></div>
+        <div class="pill">imports <strong id="wasm-imports">—</strong></div>
+        <div class="pill">frame <strong id="frame-ms">—</strong></div>
+        <div class="pill">tick <strong id="tick-val">0</strong></div>
+      </div>
+    </header>
+
+    <div id="error-banner" class="banner" role="alert">
+      <div id="error-text"></div>
+      <div class="banner-actions">
+        <label class="file-btn">
+          Load local orbix_bloodhound.wasm
+          <input id="wasm-file" type="file" accept=".wasm" style="display:none">
+        </label>
+        <span>or serve this folder over HTTP: <code>python3 -m http.server 8080</code></span>
+      </div>
+    </div>
+
+    <main class="grid">
+      <section class="panel">
+        <div class="panel-head">
+          <h2 class="panel-title">Bloodhound Dripping Orbital Emblem</h2>
+          <span class="fn-tag">pixel_abgr + drip_offset</span>
+        </div>
+
+        <div class="canvas-frame">
+          <canvas id="emblem" width="224" height="224"></canvas>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-row">
+            <label for="speed">Animation speed <span class="val" id="speed-val">1x</span></label>
+            <input id="speed" type="range" min="1" max="4" step="1" value="1">
+          </div>
+          <div class="control-row">
+            <label for="res">Buffer size <span class="val" id="res-val">224×224</span></label>
+            <input id="res" type="range" min="128" max="288" step="32" value="224">
+          </div>
+          <div class="control-row full">
+            <label for="tick-slider">Manual tick scrub <span class="val" id="tick-slider-val">0</span></label>
+            <input id="tick-slider" type="range" min="0" max="512" step="1" value="0">
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="toggle-play" class="primary" type="button">Pause</button>
+          <button id="step-tick" type="button">Step +1</button>
+          <button id="reset-tick" type="button">Reset Tick</button>
+        </div>
+
+        <div class="drip-bar" aria-label="Five-stream drip extents">
+          <div class="drip-cell"><span class="k">stream 1</span><span class="v" id="d0">—</span></div>
+          <div class="drip-cell"><span class="k">stream 2</span><span class="v" id="d1">—</span></div>
+          <div class="drip-cell"><span class="k">stream 3</span><span class="v" id="d2">—</span></div>
+          <div class="drip-cell"><span class="k">stream 4</span><span class="v" id="d3">—</span></div>
+          <div class="drip-cell"><span class="k">stream 5</span><span class="v" id="d4">—</span></div>
+        </div>
+      </section>
+
+      <div class="stack">
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">Agent State Authority Evaluator</h2>
+            <span class="fn-tag">orbix_wasm_resolve_agent_state</span>
+          </div>
+
+          <div class="seg-group">
+            <div>
+              <span class="seg-label">hook_state (authoritative)</span>
+              <div class="seg-buttons" id="hook-group">
+                <button type="button" data-val="0">0 · None</button>
+                <button type="button" data-val="1">1 · Idle</button>
+                <button type="button" data-val="2">2 · Working</button>
+                <button type="button" data-val="3" class="active">3 · Blocked</button>
+              </div>
+            </div>
+
+            <div>
+              <span class="seg-label">screen_state (fallback)</span>
+              <div class="seg-buttons" id="screen-group">
+                <button type="button" data-val="0">0 · None</button>
+                <button type="button" data-val="1" class="active">1 · Idle</button>
+                <button type="button" data-val="2">2 · Working</button>
+              </div>
+            </div>
+
+            <div class="control-row">
+              <label for="blocked-children">blocked_children <span class="val" id="blocked-children-val">0</span></label>
+              <input id="blocked-children" type="range" min="0" max="6" step="1" value="0">
+            </div>
+          </div>
+
+          <div class="authority-result">
+            <span id="authority-badge" class="state-badge state-blocked">2 · BLOCKED</span>
+            <span id="authority-note" class="rule-note">hook_state == 3 beats stale screen_state</span>
+          </div>
+
+          <div class="preset-row">
+            <button type="button" data-preset="3,1,0">Hook Blocked vs Screen Idle</button>
+            <button type="button" data-preset="1,2,0">Hook Idle vs Screen Working</button>
+            <button type="button" data-preset="1,1,1">Sub-Agent Blocked Override</button>
+            <button type="button" data-preset="0,2,0">Screen Working Fallback</button>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-head">
+            <h2 class="panel-title">WCAG 2.1 Integer LUT Contrast Calculator</h2>
+            <span class="fn-tag">orbix_wasm_contrast_milli</span>
+          </div>
+
+          <div class="contrast-inputs">
+            <div class="color-field">
+              <label for="fg-hex">Foreground (fg_rgb)</label>
+              <div class="color-input-wrap">
+                <input id="fg-picker" type="color" value="#f7e8eb" aria-label="Foreground color">
+                <input id="fg-hex" type="text" value="#f7e8eb" maxlength="7" spellcheck="false">
+              </div>
+            </div>
+
+            <button id="swap-colors" type="button" title="Swap foreground and background">⇄ Swap</button>
+
+            <div class="color-field">
+              <label for="bg-hex">Background (bg_rgb)</label>
+              <div class="color-input-wrap">
+                <input id="bg-picker" type="color" value="#100407" aria-label="Background color">
+                <input id="bg-hex" type="text" value="#100407" maxlength="7" spellcheck="false">
+              </div>
+            </div>
+          </div>
+
+          <div class="swatches" id="palette-swatches">
+            <button type="button" class="swatch" data-fg="#f7e8eb" data-bg="#100407">
+              <span class="swatch-dot" style="background:#f7e8eb"></span>Primary / Obsidian
+            </button>
+            <button type="button" class="swatch" data-fg="#ff1a2d" data-bg="#100407">
+              <span class="swatch-dot" style="background:#ff1a2d"></span>Arterial / Obsidian
+            </button>
+            <button type="button" class="swatch" data-fg="#d90429" data-bg="#100407">
+              <span class="swatch-dot" style="background:#d90429"></span>Crimson / Obsidian
+            </button>
+            <button type="button" class="swatch" data-fg="#ffffff" data-bg="#000000">
+              <span class="swatch-dot" style="background:#ffffff"></span>Max 21:1
+            </button>
+          </div>
+
+          <div id="contrast-preview" class="contrast-preview" style="background:#100407;color:#f7e8eb;">
+            <div>
+              <div class="contrast-sample-big">Bloodhound Red Terminal</div>
+              <div class="contrast-sample-small">Exact 256-entry sRGB LUT evaluated inside WebAssembly.</div>
+            </div>
+            <div style="font-family:var(--mono);font-size:12px;" id="preview-pair">#f7e8eb / #100407</div>
+          </div>
+
+          <div class="contrast-metrics">
+            <div>
+              <span class="ratio-readout" id="ratio-display">—</span>
+              <span class="ratio-milli" id="ratio-milli"></span>
+            </div>
+            <div class="wcag-badges">
+              <span id="badge-aa-lg" class="badge fail">AA Large ≥ 3.0</span>
+              <span id="badge-aa" class="badge fail">AA Text ≥ 4.5</span>
+              <span id="badge-aaa" class="badge fail">AAA ≥ 7.0</span>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <span>Artifact: ./dist/orbix_bloodhound.wasm · Blood std-only cdylib</span>
+      <span>Exports: drip_offset · pixel_abgr · resolve_agent_state · contrast_milli</span>
+    </footer>
+  </div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+
+  let wasm = null;
+  let playing = true;
+  let tick = 0;
+  let speed = 1;
+  let hookState = 3;
+  let screenState = 1;
+  let blockedChildren = 0;
+
+  const canvas = $("emblem");
+  const ctx = canvas.getContext("2d", { alpha: false });
+  let imageData = ctx.createImageData(canvas.width, canvas.height);
+  let pixels32 = new Uint32Array(imageData.data.buffer);
+
+  const STREAM_NORMS = [0.135, 0.310, 0.500, 0.690, 0.860];
+
+  function showError(msg) {
+    $("error-text").textContent = msg;
+    $("error-banner").classList.add("visible");
+  }
+
+  function hideError() {
+    $("error-banner").classList.remove("visible");
+  }
+
+  function parseHex24(text) {
+    const clean = text.trim().replace(/^#/, "");
+    if (!/^[0-9a-fA-F]{6}$/.test(clean)) return null;
+    return parseInt(clean, 16) >>> 0;
+  }
+
+  function renderFrame() {
+    if (!wasm) return;
+    const w = canvas.width;
+    const h = canvas.height;
+    const fnPixel = wasm.orbix_wasm_pixel_abgr;
+    const fnDrip = wasm.orbix_wasm_drip_offset;
+
+    const t0 = performance.now();
+    let idx = 0;
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        pixels32[idx++] = fnPixel(x, y, tick, w, h) >>> 0;
+      }
+    }
+    ctx.putImageData(imageData, 0, 0);
+    const dt = performance.now() - t0;
+
+    $("frame-ms").textContent = dt.toFixed(1) + " ms";
+    $("tick-val").textContent = String(tick);
+    $("tick-slider").value = String(tick % 513);
+    $("tick-slider-val").textContent = String(tick);
+
+    for (let i = 0; i < 5; i++) {
+      const col = Math.round(STREAM_NORMS[i] * (w - 1));
+      const px = fnDrip(col, tick, w, h) >>> 0;
+      $("d" + i).textContent = px + "px";
+    }
+  }
+
+  function updateAuthority() {
+    if (!wasm) return;
+    const out = wasm.orbix_wasm_resolve_agent_state(hookState, screenState, blockedChildren) >>> 0;
+    const badge = $("authority-badge");
+    const note = $("authority-note");
+    badge.classList.remove("state-idle", "state-working", "state-blocked");
+
+    if (out === 2) {
+      badge.classList.add("state-blocked");
+      badge.textContent = "2 · BLOCKED";
+      if (hookState === 3 && blockedChildren > 0) {
+        note.textContent = "hook_state == 3 and blocked_children > 0 both enforce BLOCKED";
+      } else if (hookState === 3) {
+        note.textContent = "hook_state == 3 beats stale screen_state";
+      } else {
+        note.textContent = "blocked_children (" + blockedChildren + ") > 0 keeps parent BLOCKED";
+      }
+    } else if (out === 1) {
+      badge.classList.add("state-working");
+      badge.textContent = "1 · WORKING";
+      note.textContent = hookState === 2
+        ? "hook_state == 2 directly asserts WORKING"
+        : "hook_state == 0 falls back to screen_state == 2 (WORKING)";
+    } else {
+      badge.classList.add("state-idle");
+      badge.textContent = "0 · IDLE";
+      note.textContent = hookState === 1
+        ? "hook_state == 1 overrides screen_state"
+        : "hook_state == 0 and screen_state != 2 default to IDLE";
+    }
+  }
+
+  function updateContrast() {
+    if (!wasm) return;
+    const fgHex = $("fg-hex").value.trim();
+    const bgHex = $("bg-hex").value.trim();
+    const fg = parseHex24(fgHex);
+    const bg = parseHex24(bgHex);
+    if (fg === null || bg === null) return;
+
+    const fgNorm = "#" + fg.toString(16).padStart(6, "0");
+    const bgNorm = "#" + bg.toString(16).padStart(6, "0");
+    const milli = wasm.orbix_wasm_contrast_milli(fg, bg) >>> 0;
+
+    $("ratio-display").textContent = (milli / 1000).toFixed(2) + ":1";
+    $("ratio-milli").textContent = "(" + milli + " milli)";
+    $("preview-pair").textContent = fgNorm + " / " + bgNorm;
+
+    const preview = $("contrast-preview");
+    preview.style.color = fgNorm;
+    preview.style.background = bgNorm;
+
+    const setBadge = (id, ok) => {
+      const el = $(id);
+      el.classList.toggle("pass", ok);
+      el.classList.toggle("fail", !ok);
+    };
+    setBadge("badge-aa-lg", milli >= 3000);
+    setBadge("badge-aa", milli >= 4500);
+    setBadge("badge-aaa", milli >= 7000);
+  }
+
+  async function initFromBytes(buffer) {
+    hideError();
+    const module = await WebAssembly.compile(buffer);
+    const imports = WebAssembly.Module.imports(module);
+    const instance = await WebAssembly.instantiate(module, {});
+    const exports = instance.exports;
+    if (typeof exports.__wasm_call_ctors === "function") {
+      exports.__wasm_call_ctors();
+    }
+    wasm = exports;
+
+    $("wasm-size").textContent = buffer.byteLength.toLocaleString() + " B";
+    $("wasm-imports").textContent = String(imports.length);
+
+    updateAuthority();
+    updateContrast();
+    renderFrame();
+  }
+
+  function setCanvasSize(size) {
+    canvas.width = size;
+    canvas.height = size;
+    imageData = ctx.createImageData(size, size);
+    pixels32 = new Uint32Array(imageData.data.buffer);
+    $("res-val").textContent = size + "×" + size;
+    renderFrame();
+  }
+
+  function wireSegment(containerId, getter, setter) {
+    const el = $(containerId);
+    el.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("button[data-val]");
+      if (!btn) return;
+      setter(Number(btn.dataset.val));
+      for (const b of el.querySelectorAll("button")) {
+        b.classList.toggle("active", Number(b.dataset.val) === getter());
+      }
+      updateAuthority();
+    });
+  }
+
+  wireSegment("hook-group", () => hookState, (v) => { hookState = v; });
+  wireSegment("screen-group", () => screenState, (v) => { screenState = v; });
+
+  $("blocked-children").addEventListener("input", (ev) => {
+    blockedChildren = Number(ev.target.value);
+    $("blocked-children-val").textContent = String(blockedChildren);
+    updateAuthority();
+  });
+
+  document.querySelectorAll("[data-preset]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const [h, s, c] = btn.dataset.preset.split(",").map(Number);
+      hookState = h;
+      screenState = s;
+      blockedChildren = c;
+      for (const b of $("hook-group").querySelectorAll("button")) {
+        b.classList.toggle("active", Number(b.dataset.val) === hookState);
+      }
+      for (const b of $("screen-group").querySelectorAll("button")) {
+        b.classList.toggle("active", Number(b.dataset.val) === screenState);
+      }
+      $("blocked-children").value = String(blockedChildren);
+      $("blocked-children-val").textContent = String(blockedChildren);
+      updateAuthority();
+    });
+  });
+
+  function wireColor(pickerId, hexId) {
+    $(pickerId).addEventListener("input", (ev) => {
+      $(hexId).value = ev.target.value.toLowerCase();
+      updateContrast();
+    });
+    $(hexId).addEventListener("input", (ev) => {
+      const parsed = parseHex24(ev.target.value);
+      if (parsed !== null) {
+        $(pickerId).value = "#" + parsed.toString(16).padStart(6, "0");
+        updateContrast();
+      }
+    });
+  }
+
+  wireColor("fg-picker", "fg-hex");
+  wireColor("bg-picker", "bg-hex");
+
+  $("swap-colors").addEventListener("click", () => {
+    const fg = $("fg-hex").value;
+    const bg = $("bg-hex").value;
+    $("fg-hex").value = bg;
+    $("bg-hex").value = fg;
+    const fgp = parseHex24(bg);
+    const bgp = parseHex24(fg);
+    if (fgp !== null) $("fg-picker").value = "#" + fgp.toString(16).padStart(6, "0");
+    if (bgp !== null) $("bg-picker").value = "#" + bgp.toString(16).padStart(6, "0");
+    updateContrast();
+  });
+
+  $("palette-swatches").addEventListener("click", (ev) => {
+    const btn = ev.target.closest("button[data-fg]");
+    if (!btn) return;
+    $("fg-hex").value = btn.dataset.fg;
+    $("fg-picker").value = btn.dataset.fg;
+    $("bg-hex").value = btn.dataset.bg;
+    $("bg-picker").value = btn.dataset.bg;
+    updateContrast();
+  });
+
+  $("speed").addEventListener("input", (ev) => {
+    speed = Number(ev.target.value);
+    $("speed-val").textContent = speed + "x";
+  });
+
+  $("res").addEventListener("input", (ev) => {
+    setCanvasSize(Number(ev.target.value));
+  });
+
+  $("tick-slider").addEventListener("input", (ev) => {
+    playing = false;
+    $("toggle-play").textContent = "Play";
+    tick = Number(ev.target.value);
+    renderFrame();
+  });
+
+  $("toggle-play").addEventListener("click", () => {
+    playing = !playing;
+    $("toggle-play").textContent = playing ? "Pause" : "Play";
+  });
+
+  $("step-tick").addEventListener("click", () => {
+    playing = false;
+    $("toggle-play").textContent = "Play";
+    tick = (tick + 1) >>> 0;
+    renderFrame();
+  });
+
+  $("reset-tick").addEventListener("click", () => {
+    tick = 0;
+    renderFrame();
+  });
+
+  $("wasm-file").addEventListener("change", async (ev) => {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    try {
+      await initFromBytes(await file.arrayBuffer());
+    } catch (err) {
+      showError("Failed to instantiate selected WASM file: " + err.message);
+    }
+  });
+
+  function loop() {
+    if (wasm && playing) {
+      tick = (tick + speed) >>> 0;
+      renderFrame();
+    }
+    requestAnimationFrame(loop);
+  }
+  requestAnimationFrame(loop);
+
+  fetch("./dist/orbix_bloodhound.wasm")
+    .then((res) => {
+      if (!res.ok) throw new Error("HTTP " + res.status + " loading ./dist/orbix_bloodhound.wasm");
+      return res.arrayBuffer();
+    })
+    .then(initFromBytes)
+    .catch((err) => {
+      showError(
+        "Could not auto-fetch ./dist/orbix_bloodhound.wasm (" + err.message + "). " +
+        "Run `sh build.sh` if missing, or load the file manually below."
+      );
+    });
+})();
+</script>
+</body>
+</html>

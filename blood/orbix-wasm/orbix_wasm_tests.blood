@@ -1,0 +1,129 @@
+namespace orbix_wasm
+
+test "drip_offset handles zero dimensions and stays bounded across ticks and columns" {
+    assert drip_offset(0u32, 0u32, 0u32, 0u32) == 0u32
+    assert drip_offset(10u32, 5u32, 0u32, 100u32) == 0u32
+    assert drip_offset(10u32, 5u32, 100u32, 0u32) == 0u32
+    assert drip_offset(0u32, 0u32, 1u32, 1u32) <= 1u32
+
+    // Bounded for all columns (including out-of-range col) and ticks.
+    let min_center: u32 = 256
+    let max_center: u32 = 0
+    for tick in 0u32..160u32 {
+        for col in 0u32..65u32 {
+            let d = drip_offset(col, tick, 64u32, 128u32)
+            assert d <= 128u32
+        }
+        let center_d = drip_offset(32u32, tick, 64u32, 128u32)
+        if center_d < min_center {
+            min_center = center_d
+        }
+        if center_d > max_center {
+            max_center = center_d
+        }
+    }
+    // Center drip animates noticeably over time and extends deeper than the meniscus.
+    assert max_center > min_center
+    assert max_center > 20u32
+
+    // Deterministic for identical inputs.
+    assert drip_offset(20u32, 77u32, 128u32, 128u32) == drip_offset(20u32, 77u32, 128u32, 128u32)
+}
+
+test "pixel_abgr always returns opaque alpha, obsidian corners, and Bloodhound crimson ring" {
+    // Zero and out-of-bounds dimensions safely return opaque Bloodhound obsidian (#100407).
+    assert pixel_abgr(0u32, 0u32, 0u32, 0u32, 0u32) == 0xff070410u32
+    assert pixel_abgr(0u32, 0u32, 0u32, 0u32, 64u32) == 0xff070410u32
+    assert pixel_abgr(0u32, 0u32, 0u32, 64u32, 0u32) == 0xff070410u32
+    assert pixel_abgr(128u32, 10u32, 0u32, 128u32, 128u32) == 0xff070410u32
+    assert pixel_abgr(10u32, 128u32, 0u32, 128u32, 128u32) == 0xff070410u32
+
+    let w: u32 = 96
+    let h: u32 = 96
+    // Bottom-left and bottom-right corners remain pure Bloodhound obsidian (#100407).
+    assert pixel_abgr(0u32, h - 1u32, 0u32, w, h) == 0xff070410u32
+    assert pixel_abgr(w - 1u32, h - 1u32, 0u32, w, h) == 0xff070410u32
+
+    let crimson_ring_pixels: u32 = 0
+    let highlight_pixels: u32 = 0
+    let y: u32 = 0
+    while y < h {
+        let x: u32 = 0
+        while x < w {
+            let px = pixel_abgr(x, y, 24u32, w, h)
+            // Always opaque alpha byte 0xFF.
+            assert (px & 0xff000000u32) == 0xff000000u32
+            let r = px & 0xffu32
+            let g = (px >> 8) & 0xffu32
+            let b = (px >> 16) & 0xffu32
+            // Strong arterial/crimson presence in the orbital ring & drips.
+            if r >= 200u32 && g <= 45u32 && b >= 25u32 && b <= 65u32 {
+                crimson_ring_pixels = crimson_ring_pixels + 1u32
+            }
+            // Wet meniscus specular highlight pixels near top drips.
+            if r == 255u32 && g >= 26u32 {
+                highlight_pixels = highlight_pixels + 1u32
+            }
+            x = x + 1u32
+        }
+        y = y + 1u32
+    }
+
+    assert crimson_ring_pixels > 200u32
+    assert highlight_pixels > 20u32
+}
+
+test "resolve_agent_state enforces Orbix Agent State Authority precedence matrix" {
+    // 1. Hook blocked (3) ALWAYS wins regardless of screen_state or blocked_children.
+    for screen in 0u32..4u32 {
+        assert resolve_agent_state(3u32, screen, 0u32) == 2u32
+        assert resolve_agent_state(3u32, screen, 2u32) == 2u32
+    }
+
+    // 2. Any blocked_children > 0 ALWAYS yields blocked (2), even over hook_state idle/working.
+    for hook in 0u32..4u32 {
+        for screen in 0u32..4u32 {
+            assert resolve_agent_state(hook, screen, 1u32) == 2u32
+            assert resolve_agent_state(hook, screen, 5u32) == 2u32
+        }
+    }
+
+    // 3. Hook working (2) overrides any screen_state when blocked_children == 0.
+    assert resolve_agent_state(2u32, 0u32, 0u32) == 1u32
+    assert resolve_agent_state(2u32, 1u32, 0u32) == 1u32
+    assert resolve_agent_state(2u32, 2u32, 0u32) == 1u32
+
+    // 4. Hook idle (1) overrides stale screen working (2) when blocked_children == 0.
+    assert resolve_agent_state(1u32, 0u32, 0u32) == 0u32
+    assert resolve_agent_state(1u32, 1u32, 0u32) == 0u32
+    assert resolve_agent_state(1u32, 2u32, 0u32) == 0u32
+
+    // 5. Hook none (0) falls back to screen_state: working (2) -> working (1), else idle (0).
+    assert resolve_agent_state(0u32, 0u32, 0u32) == 0u32
+    assert resolve_agent_state(0u32, 1u32, 0u32) == 0u32
+    assert resolve_agent_state(0u32, 2u32, 0u32) == 1u32
+}
+
+test "contrast_milli computes exact WCAG 2.1 Bloodhound palette and boundary ratios" {
+    let obsidian: u32 = 0x100407
+    let primary: u32 = 0xf7e8eb
+    let arterial: u32 = 0xff1a2d
+    let crimson: u32 = 0xd90429
+
+    // Exact Bloodhound palette contrast ratios over obsidian (#100407).
+    assert contrast_milli(primary, obsidian) == 16976u32
+    assert contrast_milli(obsidian, primary) == 16976u32
+    assert contrast_milli(arterial, obsidian) == 5216u32
+    assert contrast_milli(obsidian, arterial) == 5216u32
+    assert contrast_milli(crimson, obsidian) == 3836u32
+    assert contrast_milli(obsidian, crimson) == 3836u32
+
+    // WCAG extrema and identity.
+    assert contrast_milli(0xffffffu32, 0x000000u32) == 21000u32
+    assert contrast_milli(0x000000u32, 0xffffffu32) == 21000u32
+    assert contrast_milli(obsidian, obsidian) == 1000u32
+    assert contrast_milli(primary, primary) == 1000u32
+
+    // Upper 8 bits ignored cleanly (e.g. ARGB inputs).
+    assert contrast_milli(0xfff7e8ebu32, 0xff100407u32) == 16976u32
+}
