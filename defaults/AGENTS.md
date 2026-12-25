@@ -654,14 +654,12 @@ the tabs also leave room for the window buttons when the sidebar is narrower.
 
 ### Layouts and mods other people made
 
-People share layouts at orbix.dev/layouts and mods at orbix.dev/mods. Each
-is a folder laid out like this home: a layout has `layouts/<name>.json` and
-the `mods/<name>/` it needs; a mod is a piece for the person's own window,
-so it has only `mods/<name>/` and maybe a `keys.json` with the keys it
-expects. Both have a `RECIPE.md` (the brief to build it from scratch) and a
-`preview.png`. The files are one build of the recipe. Asked to add one
-(`orbix.dev/layouts/<owner>/<name>`, `orbix.dev/mods/<owner>/<name>`, or a
-folder on GitHub):
+A shared layout or mod is a folder laid out like this home: a layout has
+`layouts/<name>.json` and the `mods/<name>/` it needs; a mod is a piece for
+the person's own window, so it has only `mods/<name>/` and maybe a
+`keys.json` with the keys it expects. Both have a `RECIPE.md` (the brief to
+build it from scratch) and a `preview.png`. The files are one build of the
+recipe. Asked to add one (a folder on GitHub, or a local folder):
 
 1. Read the recipe and every file before writing anything. Before adding,
    tell the person if a mod reaches the network, runs programs (`exec`,
@@ -681,10 +679,8 @@ folder on GitHub):
    and deleting the files removes it.
 
 To share one: put that folder in a public GitHub repo (one folder each if
-there are several), write its `RECIPE.md`, save a screenshot of it as
-`preview.png` and add the repo topic `orbix-layout` for a layout or
-`orbix-mod` for a mod. It shows up at orbix.dev/layouts or orbix.dev/mods
-within the hour.
+there are several), write its `RECIPE.md` and save a screenshot of it as
+`preview.png`.
 
 A `RECIPE.md` is a brief: another agent with an empty folder builds the
 layout or mod from it. Write it from the real files, in this order:

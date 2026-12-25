@@ -10,8 +10,6 @@ Please open an issue for:
 - bugs in Orbix itself or in the layouts and mods it ships with;
 - things a mod cannot do yet (a missing API, an event, a setting).
 
-Show what you built in [Discord](https://discord.gg/PsgRfzmUDg) or share it as a layout ([GitHub topic `orbix-layout`](https://github.com/topics/orbix-layout), see [orbix.dev/layouts](https://orbix.dev/layouts)).
-
 ## Code contributions
 
 Discuss bigger changes in an issue first. Keep PRs small and focused.
