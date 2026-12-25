@@ -660,7 +660,7 @@ fn without_a_target_pipes_get_candidates_and_terminals_get_a_picker() {
 }
 
 #[test]
-fn bare_hc_in_a_terminal_can_start_a_new_shell() {
+fn bare_oc_in_a_terminal_can_start_a_new_shell() {
     let s = Session::new();
     let bin = s.bin.display().to_string();
     let outer = run(&s, &["env", "SHELL=/bin/sh", &bin]);
@@ -773,7 +773,7 @@ fn the_picker_takes_text_and_enter_in_one_read() {
 }
 
 #[test]
-fn hc_attach_reports_mode_2048_once_even_if_the_outer_terminal_replies() {
+fn oc_attach_reports_mode_2048_once_even_if_the_outer_terminal_replies() {
     let s = Session::new();
     let got = s.root.join("got");
     let probe = format!("stty raw -echo; printf '\\033[?2048hready'; cat > {}", got.display());
@@ -794,7 +794,7 @@ fn hc_attach_reports_mode_2048_once_even_if_the_outer_terminal_replies() {
 }
 
 #[test]
-fn hc_attach_relays_both_ways_and_detaches_on_ctrl_backslash() {
+fn oc_attach_relays_both_ways_and_detaches_on_ctrl_backslash() {
     let s = Session::new();
     let inner = run(&s, &["sh", "-c", "echo inner-ready; while read l; do echo inner-got-$l; done"]);
     // The attach client runs in a terminal of its own, which our viewer drives like a person.

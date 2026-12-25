@@ -88,7 +88,7 @@ fn an_install_in_a_read_only_folder_explains_how_to_update_it() {
 }
 
 #[test]
-fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
+fn update_from_a_file_swaps_oc_and_keeps_everything_running() {
     let mut s = Session::new();
     s.env.push(("OC_SESSION_VALUE".into(), "original".into()));
     let dir = s.root.join("bin");
@@ -152,7 +152,7 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
 }
 
 #[test]
-fn running_the_new_binary_with_from_itself_updates_installed_hc_or_refuses() {
+fn running_the_new_binary_with_from_itself_updates_installed_oc_or_refuses() {
     use std::os::unix::fs::PermissionsExt;
     let mut s = Session::new();
     let fake_bin = s.root.join("fake-bin");

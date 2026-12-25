@@ -102,12 +102,12 @@ impl Session {
     }
 
     pub fn oc(&self, args: &[&str]) -> Output {
-        self.try_hc(args).unwrap()
+        self.try_oc(args).unwrap()
     }
 
     /// Runs `oc`, retrying while a binary copied by a test is briefly held open by
     /// a process another test thread is starting ("text file busy").
-    fn try_hc(&self, args: &[&str]) -> std::io::Result<Output> {
+    fn try_oc(&self, args: &[&str]) -> std::io::Result<Output> {
         let mut tries = 0;
         loop {
             match self.cmd().args(args).stdin(Stdio::null()).output() {
@@ -121,7 +121,7 @@ impl Session {
     }
 
     /// Runs `oc` with `input` piped into it.
-    pub fn hc_input(&self, args: &[&str], input: &[u8]) -> Output {
+    pub fn oc_input(&self, args: &[&str], input: &[u8]) -> Output {
         let mut cmd = self.cmd();
         cmd.args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd.spawn().unwrap();
@@ -170,8 +170,8 @@ impl Drop for Session {
     fn drop(&mut self) {
         // Bring the core up (it adopts the holder's terminals), then stop everything.
         // Never panic here: a panic during cleanup aborts every other test's cleanup.
-        let _ = self.try_hc(&["server", "status"]);
-        let _ = self.try_hc(&["server", "stop"]);
+        let _ = self.try_oc(&["server", "status"]);
+        let _ = self.try_oc(&["server", "stop"]);
         // Anything still running from this session is a bug; never leave it behind.
         let mut leaks = Vec::new();
         let ours = format!("XDG_STATE_HOME={}\0", self.root.join("state").display());
@@ -250,7 +250,7 @@ fn procs_with(needle: &str) -> Vec<i32> {
 
 /// The env that points `local`'s core at a fake `ssh`: a target containing a host's name
 /// runs the remote command as that session's machine would (its own HOME and
-/// XDG dirs, `orbix-core` on PATH, nothing else from here); `nohc` is a
+/// XDG dirs, `orbix-core` on PATH, nothing else from here); `nooc` is a
 /// machine without oc; anything else can't be reached. `otp-` targets need a
 /// login first (`<target> exit` asks for code 123456; ssh's master then lets
 /// later calls in); `noisy-` targets print a banner before anything. While
@@ -272,7 +272,7 @@ pub fn fake_ssh(local: &Session, hosts: &[(&str, &Session)]) -> (String, String)
          [ -e {root}/down ] && {{ echo \"ssh: connect to host $target port 22: Connection refused\" >&2; exit 255; }}\ncase \"$target\" in otp-*)\n  \
          if [ \"$*\" = exit ]; then printf 'Verification code: '; read c; [ \"$c\" = 123456 ] || exit 255; touch $ok; exit 0; fi\n  \
          [ -e $ok ] || {{ echo \"$target: Permission denied (keyboard-interactive).\" >&2; exit 255; }} ;;\nesac\n\
-         case \"$target\" in noisy-*) echo 'Welcome to rohan!' ;; esac\ncase \"$target\" in\n{cases}  *nohc*) exec env -i HOME=/nonexistent PATH=/usr/bin:/bin sh -c \"$*\" ;;\n  \
+         case \"$target\" in noisy-*) echo 'Welcome to rohan!' ;; esac\ncase \"$target\" in\n{cases}  *nooc*) exec env -i HOME=/nonexistent PATH=/usr/bin:/bin sh -c \"$*\" ;;\n  \
          *) echo \"ssh: Could not resolve hostname $target: Name or service not known\" >&2; exit 255 ;;\nesac\n",
         root = local.root.display()
     );

@@ -200,7 +200,7 @@ methods! { Ctx<'_>;
         errors ["not_found", "machine_unknown"];
     "machine.add" => machine_add, MachineAddParams => crate::machines::Machine,
         "Add another machine: dial it over ssh, check that oc answers there, and keep it under a name.",
-        errors ["invalid_params", "name_taken", "already_added", "unreachable", "hc_missing", "incompatible", "denied"];
+        errors ["invalid_params", "name_taken", "already_added", "unreachable", "oc_missing", "incompatible", "denied"];
     "machine.list" => machine_list, Empty => MachineListResult,
         "The machines this core has added.",
         errors ["denied"];

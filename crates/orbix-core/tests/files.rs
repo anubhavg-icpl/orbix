@@ -21,7 +21,7 @@ fn files_are_written_read_and_edited_here_and_on_a_machine() {
     let here = s.root.display().to_string();
     for (on, home) in [(&["--cwd", &here][..], &s), (&["--on", "rohan"][..], &rohan)] {
         let file = |args: &[&'static str]| [&["file"], &args[..1], on, &args[1..]].concat();
-        let w = s.hc_input(&[&["--json"][..], &file(&["write", "src/lib.rs"])].concat(), src.as_bytes());
+        let w = s.oc_input(&[&["--json"][..], &file(&["write", "src/lib.rs"])].concat(), src.as_bytes());
         assert!(w.status.success(), "{on:?}: {}", String::from_utf8_lossy(&w.stderr));
         let path = home.root.join("src/lib.rs");
         let w: serde_json::Value = serde_json::from_slice(&w.stdout).unwrap();
@@ -69,14 +69,14 @@ fn a_write_swaps_the_file_in_whole_and_keeps_what_it_was() {
     std::os::unix::fs::symlink("run.sh", dir.join("link")).unwrap();
     let cwd = dir.display().to_string();
 
-    assert!(s.hc_input(&["file", "write", "--cwd", &cwd, "link"], b"#!/bin/sh\n").status.success());
+    assert!(s.oc_input(&["file", "write", "--cwd", &cwd, "link"], b"#!/bin/sh\n").status.success());
     assert_eq!(std::fs::read_to_string(&script).unwrap(), "#!/bin/sh\n", "through the link");
     assert!(dir.join("link").is_symlink(), "the link stays a link");
     assert_eq!(std::fs::metadata(&script).unwrap().permissions().mode() & 0o777, 0o750, "its mode kept");
     let names: Vec<_> = std::fs::read_dir(&dir).unwrap().map(|e| e.unwrap().file_name()).collect();
     assert_eq!(names.len(), 2, "no temp file left: {names:?}");
     std::os::unix::fs::symlink("later.sh", dir.join("dangling")).unwrap();
-    assert!(s.hc_input(&["file", "write", "--cwd", &cwd, "dangling"], b"x").status.success());
+    assert!(s.oc_input(&["file", "write", "--cwd", &cwd, "dangling"], b"x").status.success());
     assert_eq!(std::fs::read_to_string(dir.join("later.sh")).unwrap(), "x", "made where the link points");
     assert!(dir.join("dangling").is_symlink());
 
@@ -93,6 +93,6 @@ fn a_write_swaps_the_file_in_whole_and_keeps_what_it_was() {
     for name in ["fifo", "huge"] {
         assert_eq!(s.err(&["--json", "file", "read", "--cwd", &cwd, name]).1["error"]["kind"], "invalid_params");
     }
-    let big = s.hc_input(&["--json", "file", "write", "--cwd", &cwd, "big"], &vec![b'x'; (8 << 20) + 1]);
+    let big = s.oc_input(&["--json", "file", "write", "--cwd", &cwd, "big"], &vec![b'x'; (8 << 20) + 1]);
     assert!(String::from_utf8_lossy(&big.stderr).contains("invalid_params"), "8 MB at most");
 }

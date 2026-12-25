@@ -42,7 +42,7 @@ impl Inherited {
                 }
             }
         }
-        for key in [DETACH, DIRECT, "XPC_FLAGS", "_HC_RESPONSIBLE_PID"] {
+        for key in [DETACH, DIRECT, "XPC_FLAGS", "_OC_RESPONSIBLE_PID"] {
             env.remove(OsStr::new(key));
             unset.push(key.as_bytes().to_vec());
         }

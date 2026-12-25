@@ -198,7 +198,7 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
 }
 
 #[test]
-fn a_frozen_machine_never_freezes_hc() {
+fn a_frozen_machine_never_freezes_oc() {
     // rohan answers heartbeats every 200 ms; here, 2 s is all a machine gets.
     let mut rohan = Session::new();
     rohan.env.push(("OC_HEARTBEAT_MS".into(), "200".into()));

@@ -482,7 +482,7 @@ pub(crate) fn restored_environment(
             crate::sweep::RUNTIME,
             "OC_LAUNCHD_DIRECT",
             "OC_LAUNCHD_DETACH",
-            "_HC_RESPONSIBLE_PID",
+            "_OC_RESPONSIBLE_PID",
             LOGIN_CAPTURE,
             crate::resume::TOKEN,
         ]

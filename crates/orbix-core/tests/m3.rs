@@ -134,7 +134,7 @@ fn a_subscriber_that_falls_behind_gets_missed_and_a_snapshot() {
 }
 
 #[test]
-fn hc_events_prints_the_snapshot_then_one_line_per_event() {
+fn oc_events_prints_the_snapshot_then_one_line_per_event() {
     let s = Session::new();
     s.json(&["server", "start"]);
     let mut child = s.cmd().arg("events").stdout(std::process::Stdio::piped()).spawn().unwrap();

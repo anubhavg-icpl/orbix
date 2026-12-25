@@ -406,7 +406,7 @@ fn an_agent_starting_a_worker_tells_it_who_asked_and_how_to_answer() {
 }
 
 #[test]
-fn hc_flags_after_a_template_task_are_still_hcs() {
+fn oc_flags_after_a_template_task_are_still_ocs() {
     let s = session();
     template(&s, "reviewer", &format!("---\ndescription: r\ncommand: {ECHO_AGENT}\n---\n"));
     let cwd = s.root.display().to_string();

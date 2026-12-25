@@ -15,9 +15,9 @@ use std::time::{Duration, Instant};
 use tokio::net::tcp::{OwnedReadHalf, OwnedWriteHalf};
 use tokio::sync::{Semaphore, mpsc};
 
-const ENDPOINT_PREFIX: &str = "hc-tcp1 ";
+const ENDPOINT_PREFIX: &str = "oc-tcp1 ";
 const MAX_ENDPOINT_BYTES: usize = 128;
-const HANDSHAKE_MAGIC: [u8; 4] = *b"HCT1";
+const HANDSHAKE_MAGIC: [u8; 4] = *b"OCT1";
 const SERVER_TAG: &[u8] = b"herdr-local-tcp/1 server\0";
 const CLIENT_TAG: &[u8; 25] = b"herdr-local-tcp/1 client\0";
 const SERVER_OK: u8 = b'O';

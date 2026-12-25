@@ -23,7 +23,7 @@ fn run(s: &Session, extra: &[&str], body: &str) -> String {
 }
 
 /// `oc` as if typed inside terminal `t` (its OC_TERMINAL_ID).
-fn hc_in(s: &Session, t: &str, args: &[&str]) -> Value {
+fn oc_in(s: &Session, t: &str, args: &[&str]) -> Value {
     let out = s.cmd().env("OC_TERMINAL_ID", t).args(args).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     serde_json::from_slice(&out.stdout).unwrap()
@@ -129,9 +129,9 @@ fn a_terminal_is_nobodys_caller_in_another_session() {
 fn the_parent_comes_from_the_caller_or_flags() {
     let s = session();
     let p = run(&s, &[], "sleep 100");
-    let kid = hc_in(&s, &p, &["run", "--bg", "sleep", "100"]);
+    let kid = oc_in(&s, &p, &["run", "--bg", "sleep", "100"]);
     assert_eq!(kid["parent"], p.as_str());
-    let orphan = hc_in(&s, &p, &["run", "--bg", "--no-parent", "sleep", "100"]);
+    let orphan = oc_in(&s, &p, &["run", "--bg", "--no-parent", "sleep", "100"]);
     assert!(orphan["parent"].is_null());
     let adopted = s.json(&["run", "--bg", "--parent", &p, "sleep", "100"]);
     assert_eq!(adopted["parent"], p.as_str());
@@ -205,7 +205,7 @@ fn a_plain_programs_end_is_a_note_with_its_last_lines_unless_the_parent_saw_it()
         text(&s, &p).contains(&format!("parent-got:<oc>{silent} exited (exit 4). Read: oc read {silent}</oc>"))
     });
     // A program it waited for is no note: it has the result already.
-    hc_in(&s, &p, &["--json", "run", "sh", "-c", "echo waited-for"]);
+    oc_in(&s, &p, &["--json", "run", "sh", "-c", "echo waited-for"]);
     std::thread::sleep(Duration::from_millis(1500));
     assert!(!text(&s, &p).contains("parent-got:waited-for"), "{}", text(&s, &p));
 }
@@ -245,7 +245,7 @@ fn only_news_the_parent_has_not_seen_becomes_a_note() {
     let quiet = run(&s, &["--parent", &p, "--no-notify"], "r state=working; w c; r state=blocked; sleep 100");
     touch(&s, "a");
     wait_until("blocked", || get(&s, &read_it)["status"]["state"] == "blocked");
-    hc_in(&s, &p, &["--json", "read", &read_it]); // the parent looked: no note needed
+    oc_in(&s, &p, &["--json", "read", &read_it]); // the parent looked: no note needed
 
     let waiting = {
         let mut cmd = s.cmd();
@@ -273,7 +273,7 @@ fn wait_for_any_child_also_wakes_when_someone_messages_you() {
 
     let any = wait_children(&s, &p, "any");
     std::thread::sleep(Duration::from_millis(300));
-    hc_in(&s, &kid, &["send", &p, "found it"]);
+    oc_in(&s, &kid, &["send", &p, "found it"]);
     let r = any.join().unwrap();
     assert_eq!(
         (r["reason"].as_str(), r["from"].as_str()),
@@ -283,10 +283,10 @@ fn wait_for_any_child_also_wakes_when_someone_messages_you() {
     assert_eq!(r["children"], json!([]), "always present");
 
     // Typed while the parent was busy between two waits: the next wait hears it at once.
-    hc_in(&s, &kid, &["send", &p, "and this"]);
-    assert_eq!(hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"])["reason"], "message");
+    oc_in(&s, &kid, &["send", &p, "and this"]);
+    assert_eq!(oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"])["reason"], "message");
     assert_eq!(
-        hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"])["reason"],
+        oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"])["reason"],
         "timeout",
         "each message wakes one wait"
     );
@@ -294,8 +294,8 @@ fn wait_for_any_child_also_wakes_when_someone_messages_you() {
     // Typed into an idle parent it starts a turn there: nothing left pending.
     touch(&s, "idle");
     wait_until("idle", || get(&s, &p)["status"]["state"] == "idle");
-    hc_in(&s, &kid, &["send", &p, "hello"]);
-    assert_eq!(hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"])["reason"], "timeout");
+    oc_in(&s, &kid, &["send", &p, "hello"]);
+    assert_eq!(oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"])["reason"], "timeout");
 }
 
 #[test]
@@ -312,14 +312,14 @@ fn every_wait_wakes_when_someone_messages_the_waiter() {
         std::thread::spawn(move || serde_json::from_slice::<Value>(&cmd.output().unwrap().stdout).unwrap())
     };
     std::thread::sleep(Duration::from_millis(300));
-    hc_in(&s, &kid, &["send", &p, "picked option a, continuing"]);
+    oc_in(&s, &kid, &["send", &p, "picked option a, continuing"]);
     let r = one.join().unwrap();
     assert_eq!((r["reason"].as_str(), r["from"].as_str()), (Some("message"), Some(kid.as_str())), "{r}");
     assert_eq!((r["ended"].as_bool(), r["status"].as_str()), (Some(false), Some("working")), "it still runs: {r}");
 
     let all = wait_children(&s, &p, "all");
     std::thread::sleep(Duration::from_millis(300));
-    hc_in(&s, &kid, &["send", &p, "still going"]);
+    oc_in(&s, &kid, &["send", &p, "still going"]);
     let r = all.join().unwrap();
     assert_eq!((r["reason"].as_str(), r["from"].as_str()), (Some("message"), Some(kid.as_str())), "{r}");
     assert_eq!(r["children"][0]["reason"], "running", "{r}");
@@ -333,15 +333,15 @@ fn a_turn_that_already_reported_to_the_parent_is_not_news_again() {
     let silent = run(&s, &["--parent", &p], "r state=working; w b; r state=done; sleep 100");
     wait_until("working", || get(&s, &silent)["status"]["state"] == "working" && get(&s, &p)["reported"] == true);
 
-    hc_in(&s, &talker, &["send", &p, "my report"]);
-    assert_eq!(hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"])["reason"], "message");
+    oc_in(&s, &talker, &["send", &p, "my report"]);
+    assert_eq!(oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"])["reason"], "message");
     touch(&s, "a");
     wait_until("talker done", || get(&s, &talker)["status"]["state"] == "done");
-    let r = hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"]);
+    let r = oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"]);
     assert_eq!(r["reason"], "timeout", "its report already said it: {r}");
 
     touch(&s, "b");
-    let r = hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"]);
+    let r = oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "5"]);
     assert_eq!(ended(&r), [silent], "a silent turn end is still news");
 }
 
@@ -354,12 +354,12 @@ fn messages_between_agents_say_who_sent_them() {
     let shell = run(&s, &[], "stty -echo; while read -r l; do echo \"got:$l\"; done");
     wait_until("reported", || get(&s, &sender)["reported"] == true && get(&s, &agent)["reported"] == true);
 
-    hc_in(&s, &sender, &["send", &agent, "review it"]);
+    oc_in(&s, &sender, &["send", &agent, "review it"]);
     wait_until("tagged", || text(&s, &agent).contains(&format!("got:<oc from=\"{sender} boss\">review it</oc>")));
     s.json(&["send", &agent, "from a person"]);
     let line = |t: &str, want: &str| text(&s, t).lines().any(|l| l.trim_end() == want);
     wait_until("a person's send is untouched", || line(&agent, "got:from a person"));
-    hc_in(&s, &sender, &["send", &shell, "ls"]);
+    oc_in(&s, &sender, &["send", &shell, "ls"]);
     wait_until("a shell gets the command as is", || line(&shell, "got:ls"));
 }
 
@@ -374,7 +374,7 @@ fn notes_off_means_plain_messages_too() {
     let sender = run(&s, &["--name", "boss"], echo);
     let agent = run(&s, &[], echo);
     wait_until("reported", || get(&s, &sender)["reported"] == true && get(&s, &agent)["reported"] == true);
-    hc_in(&s, &sender, &["send", &agent, "review it"]);
+    oc_in(&s, &sender, &["send", &agent, "review it"]);
     wait_until("arrived", || text(&s, &agent).contains("review it"));
     assert!(text(&s, &agent).lines().any(|l| l.trim_end() == "got:review it"), "{}", text(&s, &agent));
     // A child of an agent gets stuck: no note either.
@@ -463,7 +463,7 @@ fn any_child_returns_when_all_are_idle() {
     wait_until("idle", || get(&s, &idle)["status"]["state"] == "idle");
     touch(&s, "a");
     wait_until("done", || get(&s, &done)["status"]["state"] == "done");
-    let wait = || hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"]);
+    let wait = || oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "0.5"]);
     assert_eq!(ended(&wait()), [done], "unseen news comes first");
     let r = wait();
     assert_eq!((r["ended"].as_bool(), r["reason"].as_str()), (Some(true), Some("children")), "{r}");
@@ -482,7 +482,7 @@ fn wait_for_any_child_returns_news_not_yet_seen() {
     touch(&s, "a");
     wait_until("a done", || get(&s, &a)["status"]["state"] == "done");
 
-    let r = hc_in(&s, &p, &["wait", "--children", "any", "--timeout", "10"]);
+    let r = oc_in(&s, &p, &["wait", "--children", "any", "--timeout", "10"]);
     assert_eq!(ended(&r), std::slice::from_ref(&a), "news from before the wait counts");
     let any = wait_children(&s, &p, "any");
     std::thread::sleep(Duration::from_millis(500));

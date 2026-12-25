@@ -66,7 +66,7 @@ fn streams_share_a_live_terminal_line() {
     let mut stalled = a.cmd().args(["stream", "--on", "box-b", "yes"]).stdout(Stdio::piped()).spawn().unwrap();
     stalled.stdout.as_mut().unwrap().read_exact(&mut [0; 1]).unwrap();
     let data = [0, 255, 128, 13, 10].repeat(40000);
-    let result = a.hc_input(&["stream", "--on", "box-b", "--", "sh", "-c", "cat; printf err >&2; exit 42"], &data);
+    let result = a.oc_input(&["stream", "--on", "box-b", "--", "sh", "-c", "cat; printf err >&2; exit 42"], &data);
     assert_eq!(result.status.code(), Some(42));
     assert_eq!(result.stdout, data);
     assert_eq!(result.stderr, b"err");
@@ -74,7 +74,7 @@ fn streams_share_a_live_terminal_line() {
         a.cmd().args(["stream", "--on", "box-b", "sh", "-c", "kill -TERM $$"]).stdin(Stdio::piped()).spawn().unwrap();
     let _open = early.stdin.take();
     assert_eq!(early.wait().unwrap().code(), Some(143));
-    let short = a.hc_input(&["stream", "--on", "box-b", "sh", "-c", "head -c 1; exit 17"], &data.repeat(10));
+    let short = a.oc_input(&["stream", "--on", "box-b", "sh", "-c", "head -c 1; exit 17"], &data.repeat(10));
     assert_eq!(short.status.code(), Some(17), "{}", String::from_utf8_lossy(&short.stderr));
     assert_eq!(short.stdout, [0]);
     assert_eq!(a.oc(&["stream", "--on", "box-b", "no-such-command-xyz"]).status.code(), Some(1));

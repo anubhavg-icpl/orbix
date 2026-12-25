@@ -11,11 +11,11 @@ use std::process::{Command, Stdio};
 use std::time::{Duration, Instant};
 
 use super::LOGIN_CAPTURE as CAPTURING;
-const MARKER: &[u8] = b"\0HC_LOGIN_ENV\0";
-const END: &[u8] = b"\0HC_LOGIN_END\0";
+const MARKER: &[u8] = b"\0OC_LOGIN_ENV\0";
+const END: &[u8] = b"\0OC_LOGIN_END\0";
 const DUMP: &str = "--oc-dump-login-env";
 const SCRIPT: &str =
-    "printf '\\0HC_LOGIN_ENV\\0'; \"$OC_LOGIN_CAPTURE\" --oc-dump-login-env; printf '\\0HC_LOGIN_END\\0'";
+    "printf '\\0OC_LOGIN_ENV\\0'; \"$OC_LOGIN_CAPTURE\" --oc-dump-login-env; printf '\\0OC_LOGIN_END\\0'";
 
 pub(super) fn maybe_dump() -> Option<i32> {
     if std::env::args_os().nth(1).as_deref() != Some(OsStr::new(DUMP)) || std::env::var_os(CAPTURING).is_none() {
@@ -284,11 +284,11 @@ mod tests {
     #[test]
     fn login_environment_ignores_profile_chatter_and_preserves_values() {
         let vars =
-            parse(b"hello\n\0HC_LOGIN_ENV\0PATH=/home/me/bin:/bin\0VALUE=one\ntwo=three\0\0HC_LOGIN_END\0goodbye\n")
+            parse(b"hello\n\0OC_LOGIN_ENV\0PATH=/home/me/bin:/bin\0VALUE=one\ntwo=three\0\0OC_LOGIN_END\0goodbye\n")
                 .unwrap();
         assert_eq!(vars[std::ffi::OsStr::new("PATH")], "/home/me/bin:/bin");
         assert_eq!(vars[std::ffi::OsStr::new("VALUE")], "one\ntwo=three");
         assert!(parse(b"hello\n").is_err());
-        assert!(parse(b"\0HC_LOGIN_ENV\0PATH=/bin").is_err());
+        assert!(parse(b"\0OC_LOGIN_ENV\0PATH=/bin").is_err());
     }
 }

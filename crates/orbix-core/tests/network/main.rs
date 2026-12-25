@@ -196,7 +196,7 @@ fn exec_stdout(s: &Session, machine: &str, argv: &[&str]) -> String {
 }
 
 fn join_via_stdin(s: &Session, invite: &str, name: &str) -> Value {
-    let out = s.hc_input(&["--json", "join", "--name", name], format!("{invite}\n").as_bytes());
+    let out = s.oc_input(&["--json", "join", "--name", name], format!("{invite}\n").as_bytes());
     assert!(out.status.success(), "oc join failed: {}\n{}", out.status, String::from_utf8_lossy(&out.stderr));
     serde_json::from_slice(&out.stdout).unwrap()
 }

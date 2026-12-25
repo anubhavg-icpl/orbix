@@ -4,7 +4,7 @@ mod common;
 use common::*;
 
 #[test]
-fn a_login_profile_running_hc_captures_only_once() {
+fn a_login_profile_running_oc_captures_only_once() {
     use std::os::unix::fs::PermissionsExt;
     let mut s = Session::new();
     let shell = s.root.join("login-shell");

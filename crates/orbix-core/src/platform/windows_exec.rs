@@ -89,7 +89,7 @@ mod via_tests {
 /// This machine's own shell: PowerShell 7 if installed, else Windows PowerShell.
 /// PowerShell's `cd` never tells Windows, so oc couldn't see its folder: each
 /// prompt does, after the person's own prompt ran (it reads `$?`).
-pub(super) const PROMPT_HOOK: &str = "$global:__hc_prompt = $function:prompt; function global:prompt { $p = & $global:__hc_prompt; \
+pub(super) const PROMPT_HOOK: &str = "$global:__oc_prompt = $function:prompt; function global:prompt { $p = & $global:__oc_prompt; \
      $l = $ExecutionContext.SessionState.Path.CurrentLocation; \
      if ($l.Provider.Name -eq 'FileSystem') { try { [Environment]::CurrentDirectory = $l.ProviderPath } catch {} }; $p }";
 

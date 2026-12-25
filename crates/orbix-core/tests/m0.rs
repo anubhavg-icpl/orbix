@@ -227,7 +227,7 @@ fn help_is_for_people_and_points_agents_to_their_own() {
 }
 
 #[test]
-fn hc_carries_the_license_of_everything_it_includes() {
+fn oc_carries_the_license_of_everything_it_includes() {
     let s = Session::new();
     let notices = String::from_utf8(s.oc(&["--licenses"]).stdout).unwrap();
     assert!(notices.contains("Mitchell Hashimoto, Ghostty contributors"), "libghostty-vt's own");

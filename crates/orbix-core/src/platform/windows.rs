@@ -675,7 +675,7 @@ pub fn swap_in(from: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io::R
     let exe = dir.join(RELEASE[0]);
     let oc = dir.join("oc.exe");
     let linked = |a: &Path, b: &Path| matches!((std::fs::metadata(a), std::fs::metadata(b)), (Ok(a), Ok(b)) if file_identity(&a) == file_identity(&b));
-    let hc_ours = linked(&oc, &exe);
+    let oc_ours = linked(&oc, &exe);
 
     // (staged, final) pairs, all staged before anything moves.
     let mut staged: Vec<(PathBuf, PathBuf)> = Vec::new();
@@ -697,7 +697,7 @@ pub fn swap_in(from: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io::R
         if !staged.first().is_some_and(|(s, _)| works(s)) {
             return Err(io::Error::from(io::ErrorKind::InvalidData));
         }
-        if hc_ours {
+        if oc_ours {
             std::fs::hard_link(&staged[0].0, aside(&oc, "new"))?;
             staged.push((aside(&oc, "new"), oc.clone()));
         }

@@ -167,7 +167,7 @@ fn help_reference_and_examples_are_current() {
 }
 
 #[test]
-fn checker_catches_drift_without_treating_program_arguments_as_hc_flags() {
+fn checker_catches_drift_without_treating_program_arguments_as_oc_flags() {
     let reference = reference();
     for good in [
         "oc machine add --via 'ssh -p 2222 host' --name box",

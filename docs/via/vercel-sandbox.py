@@ -10,8 +10,8 @@ pty. This makes `-i` a clean pipe:
 """
 import os, pty, subprocess, sys, threading, tty
 
-MARK = b"\x1d__hc_ready__\x1d"
-REMOTE = 'stty raw -echo; printf "\\035__hc_ready__\\035"; exec sh -c "$0"'
+MARK = b"\x1d__oc_ready__\x1d"
+REMOTE = 'stty raw -echo; printf "\\035__oc_ready__\\035"; exec sh -c "$0"'
 
 name, line = sys.argv[1], sys.argv[-1]
 master, slave = pty.openpty()

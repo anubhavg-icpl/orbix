@@ -249,7 +249,7 @@ fn is_windows(target: &str) -> bool {
 /// Where install.ps1 puts oc, from the home folder an ssh session starts in.
 /// Not PATH: sessions riding a shared login keep the PATH from before an
 /// install. `.\` reads the same in cmd and PowerShell.
-const WINDOWS_HC: &str = r".\AppData\Local\Programs\orbix-core\orbix-core.exe";
+const WINDOWS_OC: &str = r".\AppData\Local\Programs\orbix-core\orbix-core.exe";
 
 /// The pipe to the core there: `orbix-core connect`, found on PATH, else in
 /// ~/.local/bin. On Windows, whose shell may be cmd or PowerShell, one line
@@ -264,7 +264,7 @@ fn pipe(
     let remote = if windows {
         let session = session.map(|s| format!(" --session {s}")).unwrap_or_default();
         format!(
-            "cmd /d /c \"if exist {WINDOWS_HC} ({WINDOWS_HC} connect{session}) else (echo {NOT_HERE} 1>&2 & exit /b 127)\""
+            "cmd /d /c \"if exist {WINDOWS_OC} ({WINDOWS_OC} connect{session}) else (echo {NOT_HERE} 1>&2 & exit /b 127)\""
         )
     } else {
         let session = session.map(|s| format!("OC_SESSION={s} ")).unwrap_or_default();
@@ -393,7 +393,7 @@ async fn dial_once(
             // Some connection wrappers collapse all remote failures to exit code 1.
             if status == Some(127) || err.contains(NOT_HERE) {
                 return Err(RpcError::new(
-                    "hc_missing",
+                    "oc_missing",
                     format!("oc is not installed on {target}"),
                     format!("in a terminal, `{}` offers to copy this oc there", to.add()),
                 ));
@@ -642,7 +642,7 @@ fn install_windows(paths: &crate::paths::Paths, target: &str, session: Option<&s
         &format!("powershell -NoProfile -ExecutionPolicy Bypass -File oc-install.ps1 oc-install.zip{session}"),
         b"",
     )?;
-    run_there(paths, to, &format!("{WINDOWS_HC} --version"), b"")
+    run_there(paths, to, &format!("{WINDOWS_OC} --version"), b"")
 }
 
 #[cfg(test)]
@@ -694,7 +694,7 @@ mod tests {
         assert_eq!(
             line,
             format!(
-                "cmd /d /c \"if exist {WINDOWS_HC} ({WINDOWS_HC} connect --session s1) else (echo {NOT_HERE} 1>&2 & exit /b 127)\""
+                "cmd /d /c \"if exist {WINDOWS_OC} ({WINDOWS_OC} connect --session s1) else (echo {NOT_HERE} 1>&2 & exit /b 127)\""
             )
         );
     }

@@ -284,7 +284,7 @@ fn installed(s: &Session) -> PathBuf {
     exe
 }
 
-fn hc_at(s: &Session, exe: &Path, args: &[&str]) -> std::process::Output {
+fn oc_at(s: &Session, exe: &Path, args: &[&str]) -> std::process::Output {
     cmd_at(exe, &s.name, &s.root).args(args).output().unwrap()
 }
 
@@ -292,7 +292,7 @@ fn hc_at(s: &Session, exe: &Path, args: &[&str]) -> std::process::Output {
 fn update_swaps_the_whole_release_while_its_terminals_run() {
     let s = Session::new();
     let exe = installed(&s);
-    let run = hc_at(&s, &exe, &["run", "--bg", "ping", "-n", "120", "127.0.0.1"]);
+    let run = oc_at(&s, &exe, &["run", "--bg", "ping", "-n", "120", "127.0.0.1"]);
     let t = serde_json::from_slice::<Value>(&run.stdout).unwrap()["address"].as_str().unwrap().to_string();
     // Not oc's, even when named like oc's files: never cleaned up. An old
     // update's own leftover is.
@@ -303,7 +303,7 @@ fn update_swaps_the_whole_release_while_its_terminals_run() {
     let leftover = s.root.join(r"inst\orbix-core.exe.old-123-0123456789abcdef0123456789abcdef");
     std::fs::write(&leftover, "old").unwrap();
     let new = release(&s.root.join("new"), "new-build");
-    let out = hc_at(&s, &exe, &["update", "--from", new.to_str().unwrap()]);
+    let out = oc_at(&s, &exe, &["update", "--from", new.to_str().unwrap()]);
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     assert!(theirs.iter().all(|f| f.is_file()), "update deleted a file that isn't oc's");
     assert!(!leftover.exists(), "an old update's leftover stays");
@@ -321,13 +321,13 @@ fn an_update_that_cannot_finish_puts_everything_back() {
     let held = std::os::windows::fs::OpenOptionsExt::share_mode(std::fs::OpenOptions::new().read(true), 0)
         .open(s.root.join(r"inst\conpty\x64\OpenConsole.exe"))
         .unwrap();
-    let out = hc_at(&s, &exe, &["update", "--from", new.to_str().unwrap()]);
+    let out = oc_at(&s, &exe, &["update", "--from", new.to_str().unwrap()]);
     drop(held);
     assert!(!out.status.success(), "the update should have failed");
     assert!(marked(&exe, "old-build"), "orbix-core.exe back");
     assert!(marked(&s.root.join(r"inst\oc.exe"), "old-build"), "oc.exe back");
     assert!(s.root.join(r"inst\conpty\conpty.dll").is_file());
-    assert!(hc_at(&s, &exe, &["--version"]).status.success(), "oc still runs");
+    assert!(oc_at(&s, &exe, &["--version"]).status.success(), "oc still runs");
 }
 
 #[test]

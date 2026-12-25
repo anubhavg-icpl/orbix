@@ -489,7 +489,7 @@ fn a_bundle_installer_never_replaces_a_host_application() {
 
 #[cfg(target_os = "macos")]
 #[test]
-fn a_bundle_install_preserves_an_unrelated_hc_symlink() {
+fn a_bundle_install_preserves_an_unrelated_oc_symlink() {
     let mut s = Session::new();
     let r = Releases::new(&s, THIS, &[&here()]);
     let bin = s.root.join("bin");
@@ -618,7 +618,7 @@ fn the_install_script_marks_only_plain_release_downloads() {
 }
 
 #[test]
-fn hc_update_downloads_checks_and_swaps() {
+fn oc_update_downloads_checks_and_swaps() {
     let mut s = Session::new();
     let r = Releases::new(&s, NEWER, &[&here()]);
     let dir = s.root.join(".local/bin");
@@ -641,7 +641,7 @@ fn hc_update_downloads_checks_and_swaps() {
 }
 
 #[test]
-fn hc_update_to_a_version_takes_at_least_that_one() {
+fn oc_update_to_a_version_takes_at_least_that_one() {
     let mut s = Session::new();
     let r = Releases::new(&s, NEWER, &[&here()]);
     let dir = s.root.join(".local/bin");
@@ -665,7 +665,7 @@ fn hc_update_to_a_version_takes_at_least_that_one() {
 }
 
 #[test]
-fn hc_update_never_takes_a_release_of_another_generation() {
+fn oc_update_never_takes_a_release_of_another_generation() {
     let mut s = Session::new();
     let r = Releases::new(&s, NEWER, &[&here()]);
     let latest = r.root.join("core/latest.json");

@@ -98,9 +98,9 @@ fn exec_feeds_what_is_piped_with_stdin_flag_and_nothing_without() {
     // Past one argument's limit, binary, and echoed while it comes (no deadlock).
     let input: Vec<u8> = (0..=255u8).cycle().take(300_000).collect();
     for on in [&[][..], &["--on", "rohan"][..]] {
-        let out = s.hc_input(&[&["exec", "-i"], on, &["cat"]].concat(), &input);
+        let out = s.oc_input(&[&["exec", "-i"], on, &["cat"]].concat(), &input);
         assert!(out.stdout == input && out.status.success(), "{on:?}: {}", String::from_utf8_lossy(&out.stderr));
-        let out = s.hc_input(&[&["exec"], on, &["wc", "-c"]].concat(), &input);
+        let out = s.oc_input(&[&["exec"], on, &["wc", "-c"]].concat(), &input);
         assert_eq!(String::from_utf8_lossy(&out.stdout).trim(), "0", "{on:?}: not read without -i");
     }
 }

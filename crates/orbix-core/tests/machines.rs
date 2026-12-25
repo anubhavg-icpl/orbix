@@ -176,7 +176,7 @@ fn a_missing_unix_core_does_not_try_the_windows_line() {
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let (_, missing) = s.err(&["--json", "machine", "add", "unix-no-core"]);
-    assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");
+    assert_eq!(missing["error"]["kind"], "oc_missing", "{missing}");
     assert_eq!(std::fs::read_to_string(calls).unwrap(), "call\n");
 }
 
@@ -309,7 +309,7 @@ touch '{root}/copied'
         s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
         s.env.push(("ORBIX_RELEASES_URL".into(), format!("file://{}", s.root.join("releases").display())));
         let (_, missing) = s.err(&["--json", "machine", "add", "windows-msys"]);
-        assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");
+        assert_eq!(missing["error"]["kind"], "oc_missing", "{missing}");
         let added = s.json(&["machine", "add", "windows-msys", "--install"]);
         assert_eq!(added["id"], rohan.json(&["server", "status"])["core"]["id"], "{added}");
         assert!(s.root.join("installed").exists(), "the native installer ran");
@@ -425,13 +425,13 @@ fn a_box_that_asks_for_a_code_is_added_from_a_terminal() {
 }
 
 #[test]
-fn a_box_without_hc_gets_this_one_when_you_say_yes() {
+fn a_box_without_oc_gets_this_one_when_you_say_yes() {
     let mut bare = Session::new();
     bare.bin = bare.root.join("bin/orbix-core"); // nothing there: no oc on that box
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("bare", &bare)]));
     let (_, piped) = s.err(&["--json", "machine", "add", "bare"]);
-    assert_eq!(piped["error"]["kind"], "hc_missing");
+    assert_eq!(piped["error"]["kind"], "oc_missing");
     assert!(piped["error"]["hint"].as_str().unwrap().contains("in a terminal"), "{piped}");
 
     let t = run(&s, &["sh", "-c", &format!("{BIN} machine add bare; echo added-$?; sleep 100")]);
@@ -476,7 +476,7 @@ fn a_machine_reached_through_any_command_works_like_one_over_ssh() {
     // A box without oc still gets this one through that command; --install approves the copy.
     let bare_via = format!("f() {{ {command} bare \"$@\" || exit 1; }}; f");
     let (_, missing) = s.err(&["--json", "machine", "add", "--via", &bare_via, "--name", "bare"]);
-    assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");
+    assert_eq!(missing["error"]["kind"], "oc_missing", "{missing}");
     s.json(&["machine", "add", "--via", &bare_via, "--name", "bare", "--install"]);
     bare.bin = bare.root.join(".local/bin/orbix-core"); // so it is stopped at the end
     assert!(bare.bin.exists());
@@ -499,7 +499,7 @@ fn adding_says_what_went_wrong_and_saves_nothing() {
     s.json(&["machine", "add", "rohan"]);
     let kind = |args: &[&str]| s.err(&[&["--json", "machine"], args].concat()).1["error"]["kind"].clone();
 
-    assert_eq!(kind(&["add", "nohc"]), "hc_missing");
+    assert_eq!(kind(&["add", "nooc"]), "oc_missing");
     let (_, down) = s.err(&["--json", "machine", "add", "down"]);
     assert_eq!(down["error"]["kind"], "unreachable");
     assert!(down["error"]["message"].as_str().unwrap().contains("Could not resolve"), "{down}");

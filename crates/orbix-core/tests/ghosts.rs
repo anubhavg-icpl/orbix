@@ -320,7 +320,7 @@ fn a_holder_dying_during_stop_still_has_its_programs_ended_before_stop_returns()
 }
 
 #[test]
-fn a_terminal_that_started_another_hc_session_does_not_take_it_down() {
+fn a_terminal_that_started_another_oc_session_does_not_take_it_down() {
     let s = Session::new();
     // Ending a terminal's own job must not take down the core that job started.
     let inner = format!("OC_SESSION=inner {} events", s.bin.display());

@@ -62,8 +62,8 @@ pub(super) fn machine(
                 crate::machines::login(paths, reach)?;
             }
             let m = match call("machine.add", to(&p)) {
-                Err(e) if (p.install || at_terminal()) && matches!(e.kind.as_str(), "hc_missing" | "incompatible") => {
-                    let what = if e.kind == "hc_missing" { "has no oc" } else { "has an oc too old to talk to" };
+                Err(e) if (p.install || at_terminal()) && matches!(e.kind.as_str(), "oc_missing" | "incompatible") => {
+                    let what = if e.kind == "oc_missing" { "has no oc" } else { "has an oc too old to talk to" };
                     if !p.install {
                         eprint!("{target} {what}. Copy this oc ({}) there? [Y/n] ", env!("CARGO_PKG_VERSION"));
                         let mut answer = String::new();
