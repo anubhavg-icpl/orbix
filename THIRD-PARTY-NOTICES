@@ -1,9 +1,9 @@
-Herdr third-party notices
+Orbix third-party notices
 =========================
 Regenerate with just notices. See licenses/README.md.
 
 Input-SHA256: aad7a641e9b5dca9afba10c00912f4c3a05263fb8c6351a9d0c878b516d738d3 Cargo.lock
-Input-SHA256: fb6ae5f2b85d9381a1a3c3c03ae229a528d7e015c6ef667cc3045b6c89c50c10 Cargo.toml
+Input-SHA256: 8f0a9d8f44666b23e5881adbf3bad6836e4701efc7b030640eee321d2d96d6eb Cargo.toml
 Input-SHA256: c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4 LICENSE
 Input-SHA256: e58cb0de2dde300bcda769ca993fde2737f42c0274082f038621ab22975a49e2 about.toml
 Input-SHA256: 84a7a98c82140fb12c37fe42b93805baa16024cb3e5acc599b7ffe612c55d847 assets/fonts/LICENSE-SymbolsNerdFont.txt
@@ -11,7 +11,7 @@ Input-SHA256: 30f0c136e3c88e422d0791acd97238870f9054a9729bc34cf2ff0d4ed8cac4ad a
 Input-SHA256: e5e56b793839774266243b8dd89c618f2962f098a2076757a5f2839c27eaaabd assets/fonts/OFL.txt
 Input-SHA256: 9ccb6b1a96db08162bbeea238747fcf1e6d08537260f92529ae2eebe74d0f1b3 crates/ghostty-sys/Cargo.toml
 Input-SHA256: fbc6bf4ca768aadc8a6fed045721777034e8d4e2679af7cac7facac54dbce432 crates/ghostty-sys/build.rs
-Input-SHA256: 738dfb17593a98a4db85d8fa31f2cd300e40ae158ab17310d8d0b046685406a3 crates/orbix-shell/Cargo.toml
+Input-SHA256: 750688b67c6c944c8ee023ff94c5d71f65ec282ad83e45a5fc7e101872bd94dc crates/orbix-shell/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 crates/orbix-shell/LICENSE-APACHE
 Input-SHA256: cd6a0e1b53913eb4f2559b79aae3b7877b41e9c559c56a0231501cbd0fe2ad3a crates/orbix-shell/rquickjs-compat/Cargo.toml
 Input-SHA256: add9d7531d1b21646317a8958e38fc727506fa39d24bdecb44154d943c82753a defaults/icons/LICENSE-LobeHub.txt
@@ -33,7 +33,7 @@ Input-SHA256: f8ac2c75e7f629a87565c80d61ff9fe5aa15cdea0bda997d52a4dc13fdbd19cb l
 Input-SHA256: 5c537d6853e005298a285d508cff9ac7192cea23576c840d485b2b586a7ff177 licenses/Zig.txt
 Input-SHA256: d25e82e26acd42ca3ccc9993622631163425b869b9e16284226d534cff6470f2 licenses/highway-BSD3.txt
 Input-SHA256: 43070e2d4e532684de521b885f385d0841030efa2b1a20bafb76133a5e1379c1 licenses/highway.txt
-Input-SHA256: 94f0d07ca5e3eafa8e76d07764118b88298909ad664c34755a8700f84d97985c licenses/inventory.json
+Input-SHA256: 8070e5fb9aa012abbb77e7e0120b638d6a087f9fc503be5d41f693af05b66b44 licenses/inventory.json
 Input-SHA256: f9bc4423732350eb0b3f7ed7e91d530298476f8fec0c6c427a1c04ade22655af licenses/musl.txt
 Input-SHA256: 204bbed08ddeeecb362b4da36d3479a0167b7356a9d6024a24f9833affbe228a licenses/simdutf-TH.txt
 Input-SHA256: fc8dbc04e03ad4efc08a647ffe7f995b811a95bc04c0e85a56d5277c6593fa5f licenses/simdutf.txt
@@ -41,7 +41,7 @@ Input-SHA256: de219cece932aad5a817bf763393d8d149d378a15d2ad5320e3331eac07626dd l
 Input-SHA256: 1eda5a3b026870c737b22e8bcd4954338612c790db688242e003f41a4fa95175 licenses/uucode-LICENSE_unicode.txt
 Input-SHA256: 312e901e142be2477b4ca859e9311f9e3f80d33372991759b7921c1893605f33 licenses/uucode.txt
 Input-SHA256: d78ac01638fd241bde2eb2952e75c40e5f5fc8dce026971b547265d3845e8333 scripts/notices.hbs
-Input-SHA256: b72254346b6bb1b9bf4debda3628dd4850e6a63f633629efc3ffc3e6ba9ca90b scripts/notices.ts
+Input-SHA256: e828ff48e74211227eb2311a7ac534a983fb5502e9baac9fe9ae584e90f1b51b scripts/notices.ts
 Input-SHA256: 386211873e5b7a02f663ae4d7adf96285999f91608f8f9f31fecfd0f4095e6f1 vendor/ghostty/LICENSE
 Input-SHA256: b878e4fc36f9c2b6c9ad82e5ceba58c91905fde89f0ac3d3cb7ab413ea029e39 vendor/ghostty/build.zig.zon
 Input-SHA256: 57103e0424e9ca660756bb2cd0475ca3057e61e7f2d4038aba2a90eae890b932 vendor/ghostty/pkg/highway/build.zig.zon
@@ -51,24 +51,24 @@ Input-SHA256: e9a4a14099a87ae063a84f7d903535dc4d9977d2554775f561db4320436fce69 v
 Input-SHA256: fc90571cbef7acefb618bfef0cf9e301d8609ecfd229f17cfce8a935be6efa28 vendor/ghostty/pkg/wuffs/build.zig.zon
 Input-SHA256: cfaa8ecc23407128fab02c87ef67d9d36ec4c0e43274b359600014a38eb8c89f vendor/ghostty/src/build/GhosttyLibVt.zig
 Input-SHA256: 447c5e414458a29d38e260621e584118e77e02e692e05ffab08107e5ab4f03da vendor/ghostty/src/build/GhosttyZig.zig
-Input-SHA256: 931d7bde4b1373f7a8f4ec6e2f8d9a9859a36b2c17b2e8b52e42162eb6ba4d1f vendor/gpui-kit/Cargo.toml
+Input-SHA256: 88e432439bbf411da1396f71c50e07e11386e37b466a6abd8cea75ab05f8447a vendor/gpui-kit/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 vendor/gpui-kit/LICENSE-APACHE
 Input-SHA256: 2738c5f86caab96d98e5f4ef4104c5f2ad19bf22e0fcf3972368bb30a8e7ddef vendor/gpui-kit/crates/base/Cargo.toml
 Input-SHA256: d1b0449e5478c574ba4f686c2656df7fe77d66821a61f8b6ed3378a58ed9a811 vendor/gpui-kit/crates/base/LICENSE-APACHE
 Input-SHA256: 505ef2dd3cdc534e9e4297ff816c925035fdcae6dbd3152bf5a8faa78d14bb42 vendor/gpui-kit/crates/fps/Cargo.toml
-Input-SHA256: 0838f0ded17ca74e141f90bbf19110d7d7d87962ab86dd036285edffc78a7451 vendor/gpui-pre-apple/Cargo.toml
+Input-SHA256: f223b7a6dbb243dec0c4becbb04b9e0418f1e801409000c8b36ca9d935200664 vendor/gpui-pre-apple/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre-apple/LICENSE-APACHE
-Input-SHA256: f67695a48ef64dc0004eb066e66e4104042baafb15ce0dbb1bca1f048cc65499 vendor/gpui-pre-linux/Cargo.toml
+Input-SHA256: 48a4fb328eb13f50cb4054709b24683acdb16c5ccef8602e974801ef7892d043 vendor/gpui-pre-linux/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre-linux/LICENSE-APACHE
-Input-SHA256: a44a0b76061443a484d3e1b193c62da9669c78c83cf37d24e2bd195e11cd3325 vendor/gpui-pre-macos/Cargo.toml
+Input-SHA256: 8c75009f9945ceb9628bb6a4a811dfad8c9d48d2df08f0eb4aeb6054e73159f9 vendor/gpui-pre-macos/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre-macos/LICENSE-APACHE
-Input-SHA256: b2215d5c02b7ceed263cb19a7fc87e25a4ea904b27e9570bab64888b0b9cf78e vendor/gpui-pre-wgpu/Cargo.toml
+Input-SHA256: dbaf1bb2c4463099b5a257be0b2f4a3d86d9d74324664b3dca3ad34a804275ed vendor/gpui-pre-wgpu/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre-wgpu/LICENSE-APACHE
-Input-SHA256: a1bd3a6c26cfb927cf58bc26b193bc68ffdbd48c11f52989b755b8a8aa0b28c2 vendor/gpui-pre-windows/Cargo.toml
+Input-SHA256: f7a8bef62d0d5c2291049afd924ba949a972be255b78fa9e91dfba57eb12ce65 vendor/gpui-pre-windows/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre-windows/LICENSE-APACHE
-Input-SHA256: fd0385cf550b5c8048651d2e3ffb0ac7fac307df86cdda0dfc2f81f222575e9f vendor/gpui-pre/Cargo.toml
+Input-SHA256: a4e7efbf55c961fea8e7ed8513c9a1a34042ce14605dd5943ae1932f1db49469 vendor/gpui-pre/Cargo.toml
 Input-SHA256: 752daf2fb234ca4a1fa372c073fe127f44b7b90fd2529ae44273a64f9d53da7a vendor/gpui-pre/LICENSE-APACHE
-Input-SHA256: d98d4bb75c6a1f9fcd3d8db8febb95eaa15dbddf1e5ce02c06fd1bf41d33b751 vendor/quickjs-jit-runtime/Cargo.toml
+Input-SHA256: 5879ad292ec9534fe65a6229e7c1ac742d488c9dae4fc508e6f970cd2cdde70d vendor/quickjs-jit-runtime/Cargo.toml
 Input-SHA256: 976ad3d07927343ab99b31510625acba89eac8e0e517c712925620ddeda91b70 vendor/quickjs-jit-runtime/LICENSE
 
 Cargo dependencies
@@ -20829,7 +20829,7 @@ SOFTWARE.
 
 
 ----------------------------------------------------------------------
-Pixelated MS Sans Serif fonts (Herdr 98)
+Pixelated MS Sans Serif fonts (Orbix 98)
 https://github.com/jdan/98.css; unchanged font conversion.
 
 --- defaults/mods/win98/fonts/LICENSE-MSSansSerif.txt ---
@@ -21208,7 +21208,7 @@ Creative Commons Notice
 
 
 ----------------------------------------------------------------------
-PxPlus IBM VGA font (Herdr 98)
+PxPlus IBM VGA font (Orbix 98)
 https://int10h.org/oldschool-pc-fonts/
 
 --- defaults/mods/win98/fonts/LICENSE-PxPlus.txt ---
@@ -21642,8 +21642,8 @@ Creative Commons may be contacted at creativecommons.org.
 
 
 ----------------------------------------------------------------------
-Herdr logo artwork
-Ram path adapted from https://github.com/herdrdev/herdr/blob/HEAD/assets/logo.svg (Apache-2.0). Herdr 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
+Orbix logo artwork
+Ram path adapted from https://github.com/herdrdev/herdr/blob/HEAD/assets/logo.svg (Apache-2.0). Orbix 98 artwork is drawn by defaults/mods/win98/art/generate.ts, under the app's Apache-2.0 license.
 
 --- LICENSE ---
 Apache License

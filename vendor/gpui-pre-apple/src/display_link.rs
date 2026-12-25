@@ -1,4 +1,4 @@
-// HERDR: from zed #67486 (replace CAMetalDisplayLink with CADisplayLink).
+// ORBIX: from zed #67486 (replace CAMetalDisplayLink with CADisplayLink).
 use objc2::{
     DefinedClass, MainThreadMarker, MainThreadOnly, Message, define_class, msg_send,
     rc::Retained,

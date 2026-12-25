@@ -77,13 +77,13 @@ pub struct Setup {
 pub fn open(need: Need, requests: async_channel::Receiver<Request>, cx: &mut App) {
     let options = WindowOptions {
         window_bounds: Some(WindowBounds::Windowed(Bounds::centered(None, size(px(620.0), px(460.0)), cx))),
-        titlebar: Some(TitlebarOptions { title: Some("Herdr".into()), ..Default::default() }),
+        titlebar: Some(TitlebarOptions { title: Some("Orbix".into()), ..Default::default() }),
         app_id: Some("orbix-app".into()),
         ..Default::default()
     };
     let icon = Arc::new(Image::from_bytes(ImageFormat::Png, ICON.to_vec()));
     cx.open_window(options, |_, cx| cx.new(|_| Setup { need, state: State::Ready, requests: Some(requests), icon }))
-        .expect("cannot open the Herdr window");
+        .expect("cannot open the Orbix window");
     cx.activate(true);
 }
 
@@ -115,7 +115,7 @@ impl Setup {
                                     "kind": "toast",
                                     "notification": {
                                         "title": "Core choice could not be saved",
-                                        "body": format!("Herdr is using the selected core for this launch. {error}"),
+                                        "body": format!("Orbix is using the selected core for this launch. {error}"),
                                         "level": "warning",
                                     }
                                 }),
@@ -168,7 +168,7 @@ impl Setup {
             return;
         }
         if !crate::update::relaunch() {
-            self.state = State::Failed("Cannot restart Herdr. Close and reopen it to continue without WSL.".into());
+            self.state = State::Failed("Cannot restart Orbix. Close and reopen it to continue without WSL.".into());
             cx.notify();
             return;
         }
@@ -182,34 +182,34 @@ impl Setup {
         match &self.need {
             Need::Install => (
                 match wsl {
-                    Some(d) => format!("Herdr needs orbix-core in {d}"),
-                    None => "Herdr needs orbix-core".into(),
+                    Some(d) => format!("Orbix needs orbix-core in {d}"),
+                    None => "Orbix needs orbix-core".into(),
                 },
                 match wsl {
-                    Some(d) => format!("orbix-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it in WSL ({d})."),
-                    None => "orbix-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it on this computer.".into(),
+                    Some(d) => format!("orbix-core runs your terminals and agents, and keeps them alive when this window closes. Orbix couldn't find it in WSL ({d})."),
+                    None => "orbix-core runs your terminals and agents, and keeps them alive when this window closes. Orbix couldn't find it on this computer.".into(),
                 },
                 format!("Install it for me puts it in {place} (with oc), like its own installer: {installer}"),
             ),
             Need::Connect(error) => (
-                wsl.map_or_else(|| "Herdr can't connect to orbix-core".into(), |d| format!("Herdr can't reach WSL ({d}) or its orbix-core")),
+                wsl.map_or_else(|| "Orbix can't connect to orbix-core".into(), |d| format!("Orbix can't reach WSL ({d}) or its orbix-core")),
                 error.clone(),
                 "Once you've resolved this, try again.".into(),
             ),
             Need::Fix(Mismatch::TooOld { have, need }) => (
-                "Herdr needs a newer orbix-core".into(),
-                format!("Yours is {have}; this Herdr needs {need} or newer. Updating keeps your terminals running."),
+                "Orbix needs a newer orbix-core".into(),
+                format!("Yours is {have}; this Orbix needs {need} or newer. Updating keeps your terminals running."),
                 "Or update it yourself: oc update".into(),
             ),
             Need::Fix(Mismatch::Missing(methods)) => (
-                "Herdr needs a newer orbix-core".into(),
-                format!("Your orbix-core can't do everything this Herdr needs ({}). Updating keeps your terminals running.", methods.join(", ")),
+                "Orbix needs a newer orbix-core".into(),
+                format!("Your orbix-core can't do everything this Orbix needs ({}). Updating keeps your terminals running.", methods.join(", ")),
                 "Or update it yourself: oc update".into(),
             ),
             Need::Fix(Mismatch::Newer { generation }) => (
-                "This Herdr is older than your orbix-core".into(),
-                format!("Your orbix-core speaks a newer protocol (generation {generation}) than this Herdr understands. Update Herdr; your terminals keep running."),
-                format!("Update Herdr: {APP_INSTALL}"),
+                "This Orbix is older than your orbix-core".into(),
+                format!("Your orbix-core speaks a newer protocol (generation {generation}) than this Orbix understands. Update Orbix; your terminals keep running."),
+                format!("Update Orbix: {APP_INSTALL}"),
             ),
         }
     }

@@ -13,7 +13,7 @@ use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 const SENTINEL: &str = "--orbix-check-job";
-const DIRECT: &str = "HERDR_CHECK_DIRECT";
+const DIRECT: &str = "ORBIX_CHECK_DIRECT";
 static INTERRUPTED: AtomicI32 = AtomicI32::new(0);
 
 extern "C" fn interrupt(signal: libc::c_int) {

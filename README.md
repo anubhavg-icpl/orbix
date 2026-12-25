@@ -1,6 +1,6 @@
-# Herdr
+# Orbix
 
-Herdr is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
+Orbix is a desktop app for terminals and coding agents. Keep work in spaces, see which agents need you, and leave terminals running when you close the window.
 
 ## Install
 
@@ -12,10 +12,10 @@ curl -fsSL https://releases.orbix.dev/app/install.sh | sh
 
 Linux needs a desktop session and a working Vulkan driver. macOS builds are available for Apple Silicon; Intel Mac users can [build from source](#build-from-source). Linux builds are x86-64 and ARM64.
 
-The installer adds Herdr to your apps and puts the command in `~/.local/bin`.
+The installer adds Orbix to your apps and puts the command in `~/.local/bin`.
 Add that folder to your PATH if the installer asks.
-On macOS the app lives in `~/Applications/Herdr.app`.
-For drag-and-drop installation on Apple Silicon, download [Herdr.dmg](https://releases.orbix.dev/app/Herdr.dmg) and drag Herdr to Applications.
+On macOS the app lives in `~/Applications/Orbix.app`.
+For drag-and-drop installation on Apple Silicon, download [Orbix.dmg](https://releases.orbix.dev/app/Orbix.dmg) and drag Orbix to Applications.
 
 On macOS (Apple Silicon), you can also install with [Homebrew](https://brew.sh/):
 
@@ -31,13 +31,13 @@ Run in PowerShell on x64 Windows with curl and tar installed (Windows 10 1803 or
 irm https://releases.orbix.dev/app/install.ps1 | iex
 ```
 
-Herdr appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\orbix-app` to your user PATH. Open a new terminal to pick it up.
+Orbix appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\orbix-app` to your user PATH. Open a new terminal to pick it up.
 
 The shell and PowerShell installers download and run code. Read the [shell installer](distribution/install.sh) or [PowerShell installer](distribution/install.ps1) first if you prefer.
 They also install [orbix-core](https://github.com/herdrdev/orbix-core) if it is missing.
 The app can help install or update a core it cannot use.
 
-On Windows, uninstall Herdr from **Settings → Apps → Installed apps**.
+On Windows, uninstall Orbix from **Settings → Apps → Installed apps**.
 Your settings, mods, and orbix-core are kept (to remove orbix-core too, close your terminals and delete `%LOCALAPPDATA%\Programs\orbix-core`).
 
 ## Find your work
@@ -77,10 +77,10 @@ Remote work keeps running when your local window closes or your laptop sleeps, a
 
 Open the command palette to find an action by name, or open Settings to change fonts, colors, sounds and other preferences.
 Settings > Look also adjusts terminal line height, cell width and scroll speed. All default to 100%; layouts can override them with `terminal_line_height` (0.8–2), `terminal_cell_width` (0.8–2) and `terminal_scroll_speed` (0.1–5).
-The built-in layouts include Herdr, Terminals and Herdr 98.
+The built-in layouts include Orbix, Terminals and Orbix 98.
 A **layout** arranges the window. **Mods** are small JavaScript programs that draw its panels, menus and dialogs.
 
-Duplicate a shipped layout or mod before changing its structure or code. Your copies stay yours; Herdr updates the shipped ones on start.
+Duplicate a shipped layout or mod before changing its structure or code. Your copies stay yours; Orbix updates the shipped ones on start.
 Save a personal layout, mod or key file and the window reloads it.
 A broken edit keeps the last good version and reports the error.
 
@@ -139,7 +139,7 @@ just install
 Install [just](https://github.com/casey/just) to use these recipes.
 The platform installer builds a release and adds the app to your desktop.
 On Linux it links to this checkout, so keep the checkout in place.
-Quit and reopen Herdr to use the new build.
+Quit and reopen Orbix to use the new build.
 
 Documentation checks also need [Bun](https://bun.sh): `just docs-check` checks generated pages and CLI examples; `just docs-generate` refreshes the reference pages.
 

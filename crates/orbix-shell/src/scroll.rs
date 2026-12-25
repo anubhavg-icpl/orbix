@@ -24,7 +24,7 @@ pub(crate) struct Scrollable<E: InteractiveElement + Styled + ParentElement + El
     id: ElementId,
     element: E,
     axis: ScrollbarAxis,
-    // HERDR: `mode(...)` on an `overflow_*_scrollbar` element.
+    // ORBIX: `mode(...)` on an `overflow_*_scrollbar` element.
     mode: Option<gpui_base::ScrollbarMode>,
     owned_scroll: Option<crate::entities::PlainScrollHandle>,
 }

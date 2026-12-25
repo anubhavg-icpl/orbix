@@ -306,20 +306,20 @@ impl StateStyles {
 
 #[derive(Default)]
 struct Behavior {
-    /// HERDR: `frames(list, ms)` and `loop(property, policy)` (see [`apply_loops`]).
+    /// ORBIX: `frames(list, ms)` and `loop(property, policy)` (see [`apply_loops`]).
     frames: Option<(f64, Vec<String>)>,
     loops: SmallVec<[Loop; 1]>,
-    /// HERDR: `spin(ms)`: an svg turning once every `ms`.
+    /// ORBIX: `spin(ms)`: an svg turning once every `ms`.
     spin: Option<f64>,
     disabled: bool,
     selectable: Option<bool>,
     text_scrollable: Option<bool>,
-    /// HERDR: `raw_html(false)` keeps a TextView's Markdown HTML as text.
+    /// ORBIX: `raw_html(false)` keeps a TextView's Markdown HTML as text.
     raw_html: Option<bool>,
     on_link_click: Option<CallbackId>,
-    /// HERDR: `on_selection_change(handler)` on a TextView.
+    /// ORBIX: `on_selection_change(handler)` on a TextView.
     on_selection_change: Option<CallbackId>,
-    /// HERDR: `highlight_range(start, end, color)` on a TextView, in UTF-16
+    /// ORBIX: `highlight_range(start, end, color)` on a TextView, in UTF-16
     /// offsets of its Markdown source.
     text_highlights: Vec<(usize, usize, gpui::Hsla)>,
 
@@ -720,7 +720,7 @@ pub(crate) fn try_materialize(
     window: &mut Window,
     cx: &mut App,
 ) -> anyhow::Result<AnyElement> {
-    // HERDR: a check constructs elements once; it must not schedule animation frames.
+    // ORBIX: a check constructs elements once; it must not schedule animation frames.
     CHECKING.with(|c| c.set(true));
     let built = with_error_frame(|| materialize(runtime, snapshot, window, cx));
     CHECKING.with(|c| c.set(false));
@@ -1240,7 +1240,7 @@ fn materialize_text_view(
         behavior,
         ..
     } = *parts;
-    // HERDR: a cheap clone, for the offsets below.
+    // ORBIX: a cheap clone, for the offsets below.
     let source_text = spec.text.clone();
     let mut view = match spec.format {
         crate::spec::TextViewFormat::Html => TextView::html(spec.id, spec.text),
@@ -1256,7 +1256,7 @@ fn materialize_text_view(
     if let Some(raw_html) = behavior.raw_html {
         view = view.markdown_raw_html(raw_html);
     }
-    // HERDR: highlights and selection reports, in UTF-16 offsets of
+    // ORBIX: highlights and selection reports, in UTF-16 offsets of
     // the Markdown source, the way a script indexes its strings.
     for &(start, end, color) in &behavior.text_highlights {
         if let Some(range) = utf16_range_to_bytes(&source_text, start..end) {
@@ -1797,7 +1797,7 @@ fn materialize_media_component(
         }
         Component::Image(path) => {
             warn_unhonoured_a11y(&behavior, "image", &[]);
-            // HERDR: animated images need an identity to retain their frame state.
+            // ORBIX: animated images need an identity to retain their frame state.
             let mut source = gpui::ImageSource::from(path);
             if let gpui::ImageSource::Resource(gpui::Resource::Embedded(path)) = &mut source {
                 *path = crate::AppAssets::cache_key(path);
@@ -2014,7 +2014,7 @@ fn materialize_editor_component(
         Component::Textarea(handle) => {
             components::textarea::textarea(runtime, handle, refinement, behavior, states, children)
         }
-        // HERDR: retained source-code editor materialization.
+        // ORBIX: retained source-code editor materialization.
         Component::Editor(handle) => {
             components::editor::editor(runtime, handle, refinement, behavior, states, children, cx)
         }
@@ -2250,7 +2250,7 @@ where
         let writer = Rc::clone(&bounds);
         element = element.on_prepaint(move |value, _, _| writer.set(Some(value)));
 
-        // HERDR: controls need the same hover callbacks as plain layout elements.
+        // ORBIX: controls need the same hover callbacks as plain layout elements.
         if let Some(callback) = behavior.on_hover {
             let runtime = Rc::downgrade(runtime);
             let bounds = Rc::clone(&bounds);
@@ -3010,7 +3010,7 @@ fn motion_element_id(
         Component::Textarea(handle) => {
             gpui::ElementId::NamedInteger("gpui-shell-textarea".into(), *handle)
         }
-        // HERDR: stable identity across script editor renders.
+        // ORBIX: stable identity across script editor renders.
         Component::Editor(handle) => {
             gpui::ElementId::NamedInteger("gpui-shell-editor".into(), *handle)
         }
@@ -3211,7 +3211,7 @@ pub(in crate::materialize) fn resolve_ops(
                 "on_mouse_up_left" => behavior.on_mouse_up.push((MouseButton::Left, *id)),
                 "on_mouse_up_right" => behavior.on_mouse_up.push((MouseButton::Right, *id)),
                 "on_mouse_up_middle" => behavior.on_mouse_up.push((MouseButton::Middle, *id)),
-                // HERDR: the mouse's side buttons.
+                // ORBIX: the mouse's side buttons.
                 "on_mouse_down_back" => behavior.on_mouse_down.push((MouseButton::Navigate(NavigationDirection::Back), *id)),
                 "on_mouse_down_forward" => behavior.on_mouse_down.push((MouseButton::Navigate(NavigationDirection::Forward), *id)),
                 "on_mouse_up_back" => behavior.on_mouse_up.push((MouseButton::Navigate(NavigationDirection::Back), *id)),
@@ -4320,7 +4320,7 @@ fn dispatch_click(
     runtime.dispatch_click(callback, event, window, cx);
 }
 
-/// HERDR: `range`, UTF-16 offsets into `text`, as byte offsets; `None` when
+/// ORBIX: `range`, UTF-16 offsets into `text`, as byte offsets; `None` when
 /// it runs past the end. An offset inside a surrogate pair moves to the end
 /// of its character.
 fn utf16_range_to_bytes(text: &str, range: std::ops::Range<usize>) -> Option<std::ops::Range<usize>> {
@@ -4338,7 +4338,7 @@ fn utf16_range_to_bytes(text: &str, range: std::ops::Range<usize>) -> Option<std
     (units >= range.end).then(|| start.unwrap_or(text.len())..text.len())
 }
 
-/// HERDR: what `on_selection_change` hands a script.
+/// ORBIX: what `on_selection_change` hands a script.
 fn selection_value(source: &str, selection: &TextViewSelection) -> crate::HostValue {
     use crate::HostValue::{Number, Object, Str};
     let utf16 = |byte: usize| Number(source.get(..byte).map_or(0, |s| s.encode_utf16().count()) as f64);

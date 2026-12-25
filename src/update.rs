@@ -1,5 +1,5 @@
 //! The app's own updates. An installed app (Linux: `~/.local/share/orbix-app`,
-//! macOS: `Herdr.app`) checks `releases.orbix.dev/app/latest.json` a little
+//! macOS: `Orbix.app`) checks `releases.orbix.dev/app/latest.json` a little
 //! after it opens and every hour, downloads a newer build for this
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
 //! The frame then shows "Restart"; the swap happens on restart or the next
@@ -8,7 +8,7 @@
 //!
 //! A build from source never updates: only `scripts/package` (the release
 //! builds) sets `ORBIX_APP_RELEASE`. `scripts/install-macos` makes a
-//! Herdr.app too, so the install's shape alone can't tell.
+//! Orbix.app too, so the install's shape alone can't tell.
 //!
 //! The core is checked on the same clock (`core/latest.json`): a newer core
 //! of the same generation is offered (also applied after an app update), unless
@@ -36,7 +36,7 @@ fn find_root() -> Option<PathBuf> {
     let exe = std::env::current_exe().ok()?.canonicalize().ok()?;
     let dir = exe.parent()?;
     if cfg!(target_os = "macos") {
-        // Herdr.app/Contents/MacOS/Herdr
+        // Orbix.app/Contents/MacOS/Orbix
         let bundle = dir.parent()?.parent()?;
         (bundle.extension()? == "app").then(|| bundle.to_path_buf())
     } else {
@@ -46,13 +46,13 @@ fn find_root() -> Option<PathBuf> {
 }
 
 /// The folder or bundle name inside a release tarball.
-const PACKED: &str = if cfg!(target_os = "macos") { "Herdr.app" } else { "orbix-app" };
+const PACKED: &str = if cfg!(target_os = "macos") { "Orbix.app" } else { "orbix-app" };
 
 fn beside(root: &Path, suffix: &str) -> PathBuf {
     let mut name = root.file_name().unwrap_or_default().to_os_string();
     name.push(suffix);
     // macOS: Spotlight skips a folder ending in `.noindex`, so a staged
-    // `Herdr.app.new` never shows up in search under that name.
+    // `Orbix.app.new` never shows up in search under that name.
     if cfg!(target_os = "macos") {
         name.push(".noindex");
     }
@@ -71,7 +71,7 @@ fn target() -> String {
 }
 
 fn releases() -> String {
-    std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into())
+    std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into())
 }
 /// The core the app runs, from its `server.status`, and a newer release waiting.
 #[derive(Clone, Default, serde::Serialize)]
@@ -106,12 +106,12 @@ pub fn set_core(version: Option<String>, managed: Option<String>) {
 }
 
 fn checks_app() -> Option<PathBuf> {
-    root().filter(|_| option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some())
+    root().filter(|_| option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("ORBIX_RELEASES_URL").is_some())
 }
 
 /// A release build checks the core; a source build only when pointed at a test release server.
 fn checks_core() -> bool {
-    option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some()
+    option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("ORBIX_RELEASES_URL").is_some()
 }
 
 #[derive(Default)]
@@ -328,7 +328,7 @@ impl Updater {
             return Ok(());
         }
 
-        tracing::info!("downloading Herdr {version}");
+        tracing::info!("downloading Orbix {version}");
         let work = beside(root, ".download");
         let _ = std::fs::remove_dir_all(&work);
         std::fs::create_dir_all(&work).map_err(|e| format!("{}: {e}", work.display()))?;
@@ -593,7 +593,7 @@ fn run(cmd: &mut Command) -> Result<(), String> {
 
 fn exe_in(app: &Path) -> PathBuf {
     if cfg!(target_os = "macos") {
-        app.join("Contents/MacOS/Herdr")
+        app.join("Contents/MacOS/Orbix")
     } else {
         app.join(format!("orbix-app{}", std::env::consts::EXE_SUFFIX))
     }
@@ -1151,7 +1151,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn managed_cores_report_new_releases_without_running_updates() {
-        const CHILD: &str = "HERDR_TEST_MANAGED_CORE_UPDATE";
+        const CHILD: &str = "ORBIX_TEST_MANAGED_CORE_UPDATE";
         if std::env::var_os(CHILD).is_none() {
             let root = std::env::temp_dir().join(format!("orbix-managed-release-{}", std::process::id()));
             std::fs::create_dir_all(root.join("core")).unwrap();
@@ -1159,7 +1159,7 @@ mod tests {
             let output = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "update::tests::managed_cores_report_new_releases_without_running_updates", "--nocapture"])
                 .env(CHILD, "1")
-                .env("HERDR_RELEASES_URL", format!("file://{}", root.display()))
+                .env("ORBIX_RELEASES_URL", format!("file://{}", root.display()))
                 .output().unwrap();
             std::fs::remove_dir_all(root).unwrap();
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
@@ -1345,7 +1345,7 @@ mod tests {
         assert_eq!(release_signature(signature.status.success(), &String::from_utf8_lossy(&signature.stderr)), Ok(true));
         run(Command::new("/usr/bin/codesign").args(["--verify", "--deep", "--strict"]).arg(&app)).unwrap();
         run(Command::new("tar").arg("-xzf").arg(signed.join("app.tar.gz")).arg("-C").arg(&reference)).unwrap();
-        for file in ["Contents/Info.plist", "Contents/MacOS/Herdr", "Contents/_CodeSignature/CodeResources"] {
+        for file in ["Contents/Info.plist", "Contents/MacOS/Orbix", "Contents/_CodeSignature/CodeResources"] {
             assert_eq!(std::fs::read(app.join(file)).unwrap(), std::fs::read(reference.join(PACKED).join(file)).unwrap(), "{file} was modified");
         }
         for kind in ["adhoc", "unsigned"] {

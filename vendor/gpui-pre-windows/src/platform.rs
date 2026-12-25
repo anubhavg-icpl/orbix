@@ -1182,7 +1182,7 @@ impl WindowsPlatformInner {
     }
 
     fn translate_accelerator(&self, msg: &MSG) -> bool {
-        // HERDR: track pending Windows dead-key state on the UI thread.
+        // ORBIX: track pending Windows dead-key state on the UI thread.
         DEAD_KEYS.with(|state| state.observe(msg));
         if msg.message != WM_KEYDOWN && msg.message != WM_SYSKEYDOWN {
             return false;

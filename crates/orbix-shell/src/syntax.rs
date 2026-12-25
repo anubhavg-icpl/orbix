@@ -1,4 +1,4 @@
-// HERDR: built-in pure-Rust syntax highlighting for script editors, adapted from Base's showcase.
+// ORBIX: built-in pure-Rust syntax highlighting for script editors, adapted from Base's showcase.
 use std::{collections::HashMap, ops::Range, sync::LazyLock};
 
 use gpui::{Context, HighlightStyle, SharedString, Window};
@@ -200,7 +200,7 @@ fn semantic_name(scope: Scope, markdown: bool) -> Option<&'static str> {
     Some(name)
 }
 
-/// HERDR: Markdown's scopes, so a Markdown editor shows its structure. A marker
+/// ORBIX: Markdown's scopes, so a Markdown editor shows its structure. A marker
 /// (`#`, `**`, a list bullet) takes its construct's name rather than
 /// `punctuation`, the way VS Code colors it. Lists and links name only their
 /// marker and URL: the list item's own text stays plain.
@@ -236,7 +236,7 @@ fn markup_name(scope: &str) -> Option<&'static str> {
         .map(|(_, name)| *name)
 }
 
-/// HERDR: a Markdown name a mod gave no color takes the color of a code name,
+/// ORBIX: a Markdown name a mod gave no color takes the color of a code name,
 /// so a mod that themes `keyword`, `string` and `comment` themes Markdown too.
 fn markup_fallback(root: &str) -> Option<&'static str> {
     Some(match root {
@@ -280,7 +280,7 @@ fn brace_fold_ranges(text: &str) -> Vec<FoldRange> {
     ranges
 }
 
-/// HERDR: semantic overrides fall back to readable, dark-editor defaults.
+/// ORBIX: semantic overrides fall back to readable, dark-editor defaults.
 #[derive(Default)]
 pub(crate) struct SyntaxStyles(pub std::collections::HashMap<String, gpui::Hsla>);
 

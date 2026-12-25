@@ -1,4 +1,4 @@
-//! HERDR: file drags keep their source machine; remote paths are never local files.
+//! ORBIX: file drags keep their source machine; remote paths are never local files.
 
 use gpui::{Context, IntoElement, ParentElement, Pixels, Point, Render, Styled, Window, div, px};
 use serde::Deserialize;

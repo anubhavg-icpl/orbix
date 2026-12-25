@@ -52,7 +52,7 @@ pub(crate) fn write(path: &Path, text: &str, expected: Option<&str>) -> Result<(
     }
     if read(path)?.as_deref() != expected {
         return Err(
-            "The file changed outside Herdr. Reload before saving; your draft is still here."
+            "The file changed outside Orbix. Reload before saving; your draft is still here."
                 .into(),
         );
     }
@@ -157,7 +157,7 @@ mod tests {
     use super::*;
     #[test]
     fn guest_write_paths_preserve_linux_names_and_leave_host_files_native() {
-        let host = Path::new(r"C:\Herdr\settings.json");
+        let host = Path::new(r"C:\Orbix\settings.json");
         let literal = Path::new(r"/home/alice/back\slash.txt");
         assert_eq!(crate::wsl::guest_path(host, "Ubuntu"), None);
         assert_eq!(crate::wsl::guest_path(literal, "Ubuntu").as_deref(), literal.to_str());

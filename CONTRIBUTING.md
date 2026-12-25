@@ -1,13 +1,13 @@
 # Contributing
 
-Herdr is built to be changed by your agent. If what you want can be done with a mod or a layout, build it, there is no need to wait for us.
+Orbix is built to be changed by your agent. If what you want can be done with a mod or a layout, build it, there is no need to wait for us.
 
 Issues that ask for a custom mod, or for a feature a mod can already do, get closed.
 
-The same goes for pull requests: the layouts and mods Herdr ships take fixes only. Build the features you want as your own mod.
+The same goes for pull requests: the layouts and mods Orbix ships take fixes only. Build the features you want as your own mod.
 
 Please open an issue for:
-- bugs in Herdr itself or in the layouts and mods it ships with;
+- bugs in Orbix itself or in the layouts and mods it ships with;
 - things a mod cannot do yet (a missing API, an event, a setting).
 
 Show what you built in [Discord](https://discord.gg/PsgRfzmUDg) or share it as a layout ([GitHub topic `orbix-layout`](https://github.com/topics/orbix-layout), see [orbix.dev/layouts](https://orbix.dev/layouts)).

@@ -23,7 +23,7 @@ modifiers and smooth pointer movement. Coordinates are relative to the
 1280×820 app window. Inspect the generated clip before uploading.
 
 Output: `/var/tmp/orbix-notes-media/<version>/<scene>.webp`.
-Override the base with `HERDR_NOTES_MEDIA_DIR`. Launch the app with that
+Override the base with `ORBIX_NOTES_MEDIA_DIR`. Launch the app with that
 same variable to preview CHANGELOG images pointing at the final URLs:
 `https://media.orbix.dev/<version>/<scene>.webp`. No CHANGELOG rewrite needed.
 

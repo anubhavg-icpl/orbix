@@ -453,7 +453,7 @@ pub fn install(ctx: &Ctx<'_>, module: &Object<'_>, runtime: Weak<ShellRuntime>) 
         ),
     )?;
 
-    // HERDR: retained source editors with built-in syntax and validated semantic colors.
+    // ORBIX: retained source editors with built-in syntax and validated semantic colors.
     let create_editor = runtime.clone();
     globals.set(
         "__editor_state_new",
@@ -462,7 +462,7 @@ pub fn install(ctx: &Ctx<'_>, module: &Object<'_>, runtime: Weak<ShellRuntime>) 
                 refuse_creation_in_render(&ctx, "EditorState.new(...)")?;
                 let options: crate::entities::EditorOptions = serde_json::from_str(&json)
                     .map_err(|error| Exception::throw_type(&ctx, &error.to_string()))?;
-                // HERDR: reject invalid editor font sizes before retaining state.
+                // ORBIX: reject invalid editor font sizes before retaining state.
                 if options
                     .font_size
                     .is_some_and(|size| !size.is_finite() || size <= 0.)
@@ -508,7 +508,7 @@ pub fn install(ctx: &Ctx<'_>, module: &Object<'_>, runtime: Weak<ShellRuntime>) 
         ),
     )?;
 
-    // HERDR: a textarea's selection operations (read, set, replace).
+    // ORBIX: a textarea's selection operations (read, set, replace).
     let token_editor = runtime.clone();
     globals.set(
         "__editor_text_call",
@@ -580,7 +580,7 @@ pub fn install(ctx: &Ctx<'_>, module: &Object<'_>, runtime: Weak<ShellRuntime>) 
         ),
     )?;
 
-    // HERDR: toggle wrapping on a live editor; it re-wraps lines without re-highlighting.
+    // ORBIX: toggle wrapping on a live editor; it re-wraps lines without re-highlighting.
     let wrap_editor = runtime.clone();
     globals.set(
         "__editor_set_soft_wrap",
@@ -1353,7 +1353,7 @@ pub fn install(ctx: &Ctx<'_>, module: &Object<'_>, runtime: Weak<ShellRuntime>) 
         }),
     )?;
 
-    // HERDR: where a scroll area is, read back by the script. Either kind of
+    // ORBIX: where a scroll area is, read back by the script. Either kind of
     // handle; pairs of scalars, shaped into objects by the prelude. Offsets
     // count up from the start (GPUI's count down), in the pixels a script
     // writes, so they compare with its own row heights at any zoom.
@@ -1461,7 +1461,7 @@ fn live(
         .ok_or_else(|| Exception::throw_type(ctx, "this input state has been released"))
 }
 
-// HERDR: an editor's indent width: a whole number of columns, at most 16.
+// ORBIX: an editor's indent width: a whole number of columns, at most 16.
 const MAX_TAB_SIZE: f64 = 16.;
 
 fn editor_tab_size(
@@ -1482,7 +1482,7 @@ fn editor_tab_size(
     })
 }
 
-// HERDR: a distinct resolver prevents mixing code-editor and textarea handles.
+// ORBIX: a distinct resolver prevents mixing code-editor and textarea handles.
 fn live_editor(
     ctx: &Ctx<'_>,
     runtime: &Weak<ShellRuntime>,
@@ -1860,7 +1860,7 @@ fn live_virtual_scroll(
         .ok_or_else(|| Exception::throw_type(ctx, "this scroll handle has been released"))
 }
 
-// HERDR: reads the position behind a `ScrollHandle` or a `VirtualListScrollHandle`.
+// ORBIX: reads the position behind a `ScrollHandle` or a `VirtualListScrollHandle`.
 fn read_scroll<R>(
     ctx: &Ctx<'_>,
     runtime: &Weak<ShellRuntime>,
@@ -1874,7 +1874,7 @@ fn read_scroll<R>(
     Ok(read(scroll, scale.get()))
 }
 
-// HERDR: GPUI's offset falls below zero as the content scrolls; a script reads
+// ORBIX: GPUI's offset falls below zero as the content scrolls; a script reads
 // how far it has scrolled. Never negative, an overscroll included.
 fn scrolled(offset: gpui::Pixels, scale: f32) -> f64 {
     (0. - crate::value::script_px(offset, scale)).max(0.)

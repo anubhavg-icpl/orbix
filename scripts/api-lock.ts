@@ -90,7 +90,7 @@ function createVirtualHost(files: Map<string, string>): ts.CompilerHost {
   };
 }
 
-function wrapHerdrModule(orbixDts: string): string {
+function wrapOrbixModule(orbixDts: string): string {
   const body = orbixDts
     .replace(/\r\n/g, "\n")
     .split("\n")
@@ -111,7 +111,7 @@ function createStandaloneProgram(
   const files = new Map<string, string>([
     ["/runtime-builtins.d.ts", RUNTIME_BUILTINS_DTS],
     ["/gpui-kit.d.ts", kitDts.replace(/\r\n/g, "\n")],
-    ["/orbix.d.ts", wrapHerdrModule(orbixDts)],
+    ["/orbix.d.ts", wrapOrbixModule(orbixDts)],
   ]);
   return ts.createProgram(
     [...files.keys()],
@@ -184,9 +184,9 @@ function identSafe(raw: string): string {
  * like `Path` / `BackgroundStop`), excluding pure factory helper types
  * (`ComponentType`, `PartType`, `WebSocketType`) and `OtpEvent`.
  *
- * A mod never constructs a handle from an object literal; Herdr creates the
+ * A mod never constructs a handle from an object literal; Orbix creates the
  * NEW handle and hands it to the mod, which calls methods on it and passes it
- * back to Herdr APIs (`Input.new(state)`, `dock_area(area)`, etc.). Therefore
+ * back to Orbix APIs (`Input.new(state)`, `dock_area(area)`, etc.). Therefore
  * handle compatibility is always output-directional (`New.H <: Old.H`), so
  * adding a method to `Context`, `InputState`, or `NativeElement` is a pure
  * addition rather than a contravariant break.
@@ -307,7 +307,7 @@ function namespaceDeclarations(
   handles: Map<string, Set<string>>,
   emptyHandles: Map<string, Set<string>>,
 ): NamespacedApi {
-  const combined = `${kitDts.replace(/\r\n/g, "\n")}\n${wrapHerdrModule(orbixDts)}`;
+  const combined = `${kitDts.replace(/\r\n/g, "\n")}\n${wrapOrbixModule(orbixDts)}`;
   const sf = ts.createSourceFile("input.d.ts", combined, ts.ScriptTarget.ES2022, true);
 
   const declaredModules = new Set<string>();
@@ -1288,7 +1288,7 @@ function collectTypePolarities(
     if (sym) record(sym, polarity);
 
     // For handle interfaces, even if referenced in parameter position, their own
-    // methods are invoked by mods on handles Herdr provides (output polarity = +1).
+    // methods are invoked by mods on handles Orbix provides (output polarity = +1).
     const effectivePolarity: 1 | -1 =
       sym && isHandleName(sym.getName()) ? 1 : polarity;
 
@@ -1480,8 +1480,8 @@ function getTypeParamsMeta(
 }
 
 /**
- * Checks that `newKit` + `newHerdr` is valid TypeScript and backwards
- * compatible with `oldKit` + `oldHerdr` for every module, nested namespace,
+ * Checks that `newKit` + `newOrbix` is valid TypeScript and backwards
+ * compatible with `oldKit` + `oldOrbix` for every module, nested namespace,
  * global, export, handle/interface/class/View member, overload order (including
  * class and generic overloads), visibility modifier, generic constraints and
  * defaults (including handles), parameter count, optional input/output
@@ -1506,19 +1506,19 @@ function getTypeParamsMeta(
  */
 export function checkApiCompatibility(
   oldKit: string,
-  oldHerdr: string,
+  oldOrbix: string,
   newKit: string,
-  newHerdr: string,
+  newOrbix: string,
 ): CompatReport {
   const failures: CompatFailure[] = [];
 
   // Step 1: Compile standalone OLD and NEW bundles (caching OLD across repeated
   // checks against the same baseline). Fail on any NEW TypeScript diagnostic
   // not already in OLD (catches deleted imports, bad syntax, etc.).
-  const oldCached = getOrCreateOldCache(oldKit, oldHerdr);
+  const oldCached = getOrCreateOldCache(oldKit, oldOrbix);
   const oldProg = oldCached.prog;
   const oldDiags = oldCached.diags;
-  const newProg = createStandaloneProgram(newKit, newHerdr, oldProg);
+  const newProg = createStandaloneProgram(newKit, newOrbix, oldProg);
   const newDiags = collectBundleDiagnostics(newProg);
   for (const diag of newDiags) {
     if (!oldDiags.has(diag)) {
@@ -1553,17 +1553,17 @@ export function checkApiCompatibility(
   if (
     cachedOldPrep &&
     cachedOldPrep.kit === oldKit &&
-    cachedOldPrep.orbix === oldHerdr &&
+    cachedOldPrep.orbix === oldOrbix &&
     cachedOldPrep.handlesSig === handlesSig
   ) {
     polarities = cachedOldPrep.polarities;
     oldNs = cachedOldPrep.oldNs;
   } else {
     polarities = collectTypePolarities(oldProg, handles);
-    oldNs = namespaceDeclarations(oldKit, oldHerdr, "__old__/", handles, emptyHandles);
-    cachedOldPrep = { kit: oldKit, orbix: oldHerdr, handlesSig, polarities, oldNs };
+    oldNs = namespaceDeclarations(oldKit, oldOrbix, "__old__/", handles, emptyHandles);
+    cachedOldPrep = { kit: oldKit, orbix: oldOrbix, handlesSig, polarities, oldNs };
   }
-  const newNs = namespaceDeclarations(newKit, newHerdr, "__new__/", handles, emptyHandles);
+  const newNs = namespaceDeclarations(newKit, newOrbix, "__new__/", handles, emptyHandles);
 
   const inspectFiles = new Map<string, string>([
     ["/runtime-builtins.d.ts", RUNTIME_BUILTINS_DTS],
@@ -1707,7 +1707,7 @@ export function checkApiCompatibility(
 
           if (isViewClass) {
             // Mods subclass `View`: hooks are rewritten to strict function-typed
-            // properties so `_view_sub_` checks hook parameters as outputs Herdr
+            // properties so `_view_sub_` checks hook parameters as outputs Orbix
             // hands to mods (`New.Param <: Old.Param`) and hook returns as inputs
             // mods hand back (`Old.Return <: New.Return`). `_view_api_` checks
             // non-hook members only so widening `render` return stays valid.
@@ -2226,7 +2226,7 @@ export function checkKitchenSinkCoverageSource(
   const files = new Map<string, string>([
     ["/runtime-builtins.d.ts", RUNTIME_BUILTINS_DTS],
     ["/gpui-kit.d.ts", normalizedKit],
-    ["/orbix.d.ts", wrapHerdrModule(orbixDts)],
+    ["/orbix.d.ts", wrapOrbixModule(orbixDts)],
     ["/fixture.js", fixtureSource],
   ]);
 
@@ -2543,14 +2543,14 @@ export function checkKitchenSinkCoverageSource(
 
 export function loadRepoApi(root = resolve(".")): {
   releasedKit: string;
-  releasedHerdr: string;
+  releasedOrbix: string;
   currentKit: string;
-  currentHerdr: string;
+  currentOrbix: string;
 } {
   return {
     releasedKit: readFileSync(join(root, "api/released/gpui-kit.d.ts"), "utf8"),
-    releasedHerdr: readFileSync(join(root, "api/released/orbix.d.ts"), "utf8"),
+    releasedOrbix: readFileSync(join(root, "api/released/orbix.d.ts"), "utf8"),
     currentKit: readFileSync(join(root, "api/gpui-kit.d.ts"), "utf8"),
-    currentHerdr: readFileSync(join(root, "api/orbix.d.ts"), "utf8"),
+    currentOrbix: readFileSync(join(root, "api/orbix.d.ts"), "utf8"),
   };
 }

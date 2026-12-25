@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""The bench's scenarios in Ghostty alone and in Herdr 1.x inside Ghostty,
+"""The bench's scenarios in Ghostty alone and in Orbix 1.x inside Ghostty,
 measured the same way (macOS: instructions, energy, wakeups) for a CPU
 baseline comparison.
 
     scripts/bench_compare.py ghostty|orbix --root <bench artifact folder>
 
-Herdr 1.x runs in a throwaway session (`orbix --session hb1`), stopped and
+Orbix 1.x runs in a throwaway session (`orbix --session hb1`), stopped and
 deleted after. Run `scripts/bench.py` first: it writes the fake agent.
 """
 
@@ -70,7 +70,7 @@ def main():
         measure("tui", [g])
         kill(g)
         return
-    env = dict(os.environ, HERDR_SESSION="hb1", PATH=os.path.expanduser("~/.local/bin") + ":/opt/homebrew/bin:" + os.environ["PATH"])
+    env = dict(os.environ, ORBIX_SESSION="hb1", PATH=os.path.expanduser("~/.local/bin") + ":/opt/homebrew/bin:" + os.environ["PATH"])
     h = lambda *a: json.loads(subprocess.run(["orbix", *a], env=env, capture_output=True, text=True).stdout or "{}")
     g = ghostty(os.path.expanduser("~/.local/bin/orbix"), "--session", "hb1")
     client = int(subprocess.run(["pgrep", "-fx", "orbix --session hb1"], capture_output=True, text=True).stdout)

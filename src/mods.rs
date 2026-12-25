@@ -1,5 +1,5 @@
 //! Mods: folders of JavaScript under ~/.config/orbix-app/mods that agents write and
-//! Herdr runs live (gpui-shell), plus the `orbix` module they import.
+//! Orbix runs live (gpui-shell), plus the `orbix` module they import.
 
 use crate::{layout::Node, links};
 use gpui::App;
@@ -432,7 +432,7 @@ fn as_shipped(dir: &Path, files: &Files) -> bool {
 
 /// File path (inside the mod) to content fingerprint.
 type Files = std::collections::BTreeMap<String, String>;
-/// Default mods Herdr installed, with the files as installed.
+/// Default mods Orbix installed, with the files as installed.
 type Installed = std::collections::BTreeMap<String, Files>;
 
 /// FNV-1a: stable across builds, unlike std's hasher.
@@ -441,7 +441,7 @@ fn fingerprint(bytes: &[u8]) -> String {
     format!("{h:016x}")
 }
 
-/// Whether every file Herdr installed is still there as installed.
+/// Whether every file Orbix installed is still there as installed.
 fn untouched(dir: &Path, files: &Files) -> bool {
     files.iter().all(|(path, want)| std::fs::read(dir.join(path)).is_ok_and(|b| fingerprint(&b) == *want))
 }
@@ -1647,7 +1647,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
             move |a| {
                 let k = a.string(0)?;
                 if k == "herd.enabled" {
-                    return Ok(HostValue::Bool(std::env::var_os("HERDR_HERD").is_some_and(|v| v == "1")));
+                    return Ok(HostValue::Bool(std::env::var_os("ORBIX_HERD").is_some_and(|v| v == "1")));
                 }
                 record(&reads, &shared_key(k));
                 Ok(with_shared(|s| s.values.get(k).map(to_host).unwrap_or(HostValue::Null)))
@@ -2094,7 +2094,7 @@ mod tests {
 
     #[test]
     fn oc_runs_the_core_the_app_uses_even_without_an_oc_link() {
-        const CHILD: &str = "HERDR_TEST_OC_IS_THE_CORE";
+        const CHILD: &str = "ORBIX_TEST_OC_IS_THE_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "mods::tests::oc_runs_the_core_the_app_uses_even_without_an_oc_link", "--nocapture"])
@@ -2137,7 +2137,7 @@ mod tests {
     #[cfg(target_os = "linux")]
     #[test]
     fn exec_keeps_a_background_job_running() {
-        const CHILD: &str = "HERDR_TEST_BACKGROUND_EXEC";
+        const CHILD: &str = "ORBIX_TEST_BACKGROUND_EXEC";
         if std::env::var_os(CHILD).is_some() {
             let args = ["--noprofile", "--norc", "-ic", "printf ready"].map(String::from);
             let (code, stdout, stderr) = run_blocking("/bin/bash", &args, None, Duration::from_secs(2)).unwrap();
@@ -2157,7 +2157,7 @@ mod tests {
                 "script",
                 "-qec",
                 r#"exec /bin/bash --noprofile --norc -mc '
-                    "$HERDR_TEST_BINARY" --exact mods::tests::exec_keeps_a_background_job_running &
+                    "$ORBIX_TEST_BINARY" --exact mods::tests::exec_keeps_a_background_job_running &
                     child=$!
                     wait "$child"
                     status=$?
@@ -2170,7 +2170,7 @@ mod tests {
                 "/dev/null",
             ])
             .env(CHILD, "1")
-            .env("HERDR_TEST_BINARY", std::env::current_exe().unwrap())
+            .env("ORBIX_TEST_BINARY", std::env::current_exe().unwrap())
             .stdin(Stdio::null())
             .output()
             .unwrap();

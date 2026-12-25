@@ -144,8 +144,8 @@ fn find_host(configured: Option<&str>) -> Option<PathBuf> {
     if let Some(found) = pick(configured.map(|c| vec![expand(c, &home)]).unwrap_or_default()) {
         return Some(found);
     }
-    // Tests: HERDR_CORE_DIRS replaces every place Herdr would look.
-    if let Some(dirs) = std::env::var_os("HERDR_CORE_DIRS") {
+    // Tests: ORBIX_CORE_DIRS replaces every place Orbix would look.
+    if let Some(dirs) = std::env::var_os("ORBIX_CORE_DIRS") {
         return pick(std::env::split_paths(&dirs).flat_map(|d| names(&d)).collect());
     }
     // The quick places first; the login shell (slow) only if they have none.
@@ -170,7 +170,7 @@ fn dirs_on(path: &std::ffi::OsStr) -> impl Iterator<Item = PathBuf> + '_ {
     std::env::split_paths(path)
 }
 
-/// Where orbix-core gets installed: its own installer and Herdr 1.x's
+/// Where orbix-core gets installed: its own installer and Orbix 1.x's
 /// (~/.local/bin), Homebrew, mise, Nix, cargo.
 fn usual_dirs(home: &Path) -> Vec<PathBuf> {
     if cfg!(windows) {
@@ -189,7 +189,7 @@ fn usual_dirs(home: &Path) -> Vec<PathBuf> {
     if cfg!(target_os = "macos") {
         dirs.push(home.join(".local/share/orbix-core/current/Contents/MacOS"));
         // Older installers placed the bundle directly in orbix-core.
-        dirs.push(home.join(".local/share/orbix-core/Herdr Core.app/Contents/MacOS"));
+        dirs.push(home.join(".local/share/orbix-core/Orbix Core.app/Contents/MacOS"));
     }
     dirs
 }
@@ -235,7 +235,7 @@ fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
 /// Installs the core's latest release with its own installer (into
 /// ~/.local/bin, or OC_INSTALL_DIR), then finds it. Err: what went wrong.
 pub fn install() -> Result<PathBuf, String> {
-    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
+    let releases = std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
     if crate::wsl::active().is_some() {
         return crate::wsl::install_core(&releases);
     }
@@ -327,7 +327,7 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
     if !official {
         return Ok(());
     }
-    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
+    let releases = std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
     let mut cmd = crate::spawn::command("sh");
     cmd.args([
         "-c",
@@ -376,7 +376,7 @@ mod tests {
     fn the_independent_core_bundle_is_a_discovery_fallback() {
         let home = Path::new("/Users/test");
         let dir = home.join(".local/share/orbix-core/current/Contents/MacOS");
-        let legacy = home.join(".local/share/orbix-core/Herdr Core.app/Contents/MacOS");
+        let legacy = home.join(".local/share/orbix-core/Orbix Core.app/Contents/MacOS");
         let dirs = usual_dirs(home);
         assert_eq!(&dirs[dirs.len() - 2..], &[dir.clone(), legacy]);
         assert_eq!(names(&dir)[0], dir.join("orbix-core"));
@@ -385,7 +385,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn setup_can_replace_an_unusable_core_before_reconnecting() {
-        const CHILD: &str = "HERDR_TEST_RESELECT_CORE";
+        const CHILD: &str = "ORBIX_TEST_RESELECT_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "core_bin::tests::setup_can_replace_an_unusable_core_before_reconnecting", "--nocapture"])

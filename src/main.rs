@@ -46,7 +46,7 @@ mod wsl;
 use gpui::*;
 
 const HELP: &str = "\
-orbix-app: the Herdr desktop app. With no arguments it opens the window.
+orbix-app: the Orbix desktop app. With no arguments it opens the window.
 
 Usage:
   orbix-app                        open the window
@@ -67,10 +67,10 @@ agents. The app shows them and arranges them in spaces and tabs.
 Home: ~/.config/orbix-app (ORBIX_APP_HOME picks another).
 ";
 
-/// The folder tests put their scratch data in: `HERDR_TEST_TMPDIR` if set, else /var/tmp.
+/// The folder tests put their scratch data in: `ORBIX_TEST_TMPDIR` if set, else /var/tmp.
 #[cfg(test)]
 fn test_tmp() -> std::path::PathBuf {
-    std::env::var_os("HERDR_TEST_TMPDIR").map_or_else(|| "/var/tmp".into(), Into::into)
+    std::env::var_os("ORBIX_TEST_TMPDIR").map_or_else(|| "/var/tmp".into(), Into::into)
 }
 
 /// A Windows window app has no console: answers to `orbix-app ls` and the
@@ -112,7 +112,7 @@ fn main() {
     if args.len() > 1 {
         attach_console();
     }
-    // `orbix-app check <mod>` / `orbix-app types <mod>`: gpui-shell's own checker, with Herdr's module installed.
+    // `orbix-app check <mod>` / `orbix-app types <mod>`: gpui-shell's own checker, with Orbix's module installed.
     if matches!(args.get(1).map(String::as_str), Some("check" | "types")) {
         if args[1] == "check" && let Err(error) = prepare_wsl_check() {
             eprintln!("orbix-app check: {error}");
@@ -207,7 +207,7 @@ fn main() {
         // Mods run programs already; the user's own links (dotfiles, Nix) may point out.
         .with_assets(orbix_shell::AppAssets::new(mods::app_dir()).following_links())
         .run(move |cx| {
-            cx.set_app_identity("dev.herdr.app", "Herdr");
+            cx.set_app_identity("dev.herdr.app", "Orbix");
             let fonts = settings::BUNDLED_FONTS.iter().map(|f| std::borrow::Cow::Borrowed(*f)).collect();
             if let Err(e) = cx.text_system().add_fonts(fonts) {
                 tracing::warn!("bundled fonts not loaded: {e:#}");
@@ -269,7 +269,7 @@ pub fn open_main(core: std::sync::Arc<oc::Core>, requests: async_channel::Receiv
                 // macOS: always see-through, so a layout can draw its own title bar
                 // live; the app drags the window (window/titlebar.rs).
                 titlebar: Some(TitlebarOptions {
-                    title: Some("Herdr".into()),
+                    title: Some("Orbix".into()),
                     // Windows: hidden for good (it can't change live); the app draws it.
                     appears_transparent: cfg!(any(target_os = "macos", windows)),
                     traffic_light_position: cfg!(target_os = "macos").then(|| point(px(12.0), px(7.0))),
@@ -279,11 +279,11 @@ pub fn open_main(core: std::sync::Arc<oc::Core>, requests: async_channel::Receiv
                 // system's off on the first render, while KWin maps the window, shrinks
                 // it to 20x20; turning it on later (a "system" layout) is fine.
                 window_decorations: Some(WindowDecorations::Client),
-                // Herdr Dev and other side-by-side builds get their own dock icon.
+                // Orbix Dev and other side-by-side builds get their own dock icon.
                 app_id: Some(std::env::var("ORBIX_APP_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "orbix-app".into())),
                 ..Default::default()
             };
             cx.open_window(options, |window, cx| cx.new(|cx| window::AppWindow::new(core, requests, window, cx)))
-                .expect("cannot open the Herdr window");
+                .expect("cannot open the Orbix window");
             cx.activate(true);
 }

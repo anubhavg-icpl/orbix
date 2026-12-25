@@ -42,9 +42,9 @@ export default class Probe extends View {
 
 #[cfg(windows)]
 #[test]
-#[ignore = "requires a Windows desktop and HERDR_TEST_WSL_DISTRO naming an installed distribution"]
+#[ignore = "requires a Windows desktop and ORBIX_TEST_WSL_DISTRO naming an installed distribution"]
 fn check_uses_the_selected_guest_home() {
-    let distro = std::env::var("HERDR_TEST_WSL_DISTRO").unwrap();
+    let distro = std::env::var("ORBIX_TEST_WSL_DISTRO").unwrap();
     let root = std::env::temp_dir().join(format!("orbix-check-wsl-{}", std::process::id()));
     let home = root.join("home");
     let module = root.join("mod");
@@ -88,15 +88,15 @@ fn check_rejects_wsl(distro: &str) -> String {
 #[cfg(windows)]
 #[test]
 fn check_stops_before_loading_a_mod_if_its_distro_is_unreachable() {
-    let error = check_rejects_wsl(&format!("HerdrMissingTest-{}", std::process::id()));
+    let error = check_rejects_wsl(&format!("OrbixMissingTest-{}", std::process::id()));
     assert!(error.contains("orbix-app check:") && error.contains("WSL"), "{error}");
 }
 
 #[cfg(windows)]
 #[test]
-#[ignore = "requires HERDR_TEST_WSL_CORELESS_DISTRO naming an installed distribution without a guest core"]
+#[ignore = "requires ORBIX_TEST_WSL_CORELESS_DISTRO naming an installed distribution without a guest core"]
 fn check_stops_before_loading_a_mod_if_no_guest_core_was_validated() {
-    let error = check_rejects_wsl(&std::env::var("HERDR_TEST_WSL_CORELESS_DISTRO").unwrap());
+    let error = check_rejects_wsl(&std::env::var("ORBIX_TEST_WSL_CORELESS_DISTRO").unwrap());
     assert!(error.contains("No guest orbix-core"), "{error}");
 }
 

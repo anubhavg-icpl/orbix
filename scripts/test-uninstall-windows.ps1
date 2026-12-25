@@ -7,12 +7,12 @@ function Assert($Condition, $Message) {
 
 $id = [guid]::NewGuid().ToString('N')
 $tmp = Join-Path ([IO.Path]::GetTempPath()) "orbix uninstall test-$id"
-$registry = "Software\HerdrTest-$id"
+$registry = "Software\OrbixTest-$id"
 $envKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("$registry\Environment")
 try {
     $destination = Join-Path $tmp 'Programs\orbix-app'
     foreach ($kind in 'ExpandString', 'String') {
-        $menu = if ($kind -eq 'ExpandString') { Join-Path $tmp 'Herdr.lnk' }
+        $menu = if ($kind -eq 'ExpandString') { Join-Path $tmp 'Orbix.lnk' }
         $kept = '%USERPROFILE%\bin;;C:\other;'
         $envKey.SetValue('Path', "$kept;$destination\;C:\other\orbix-app;$destination", $kind)
         foreach ($suffix in '', '.old', '.old-backup', '.new', '.install-stage', '-other') {
@@ -21,9 +21,9 @@ try {
         if ($menu) { New-Item -ItemType File -Path $menu -Force | Out-Null }
         New-Item -ItemType File -Path "$destination.new.json" -Force | Out-Null
         New-Item -ItemType File -Path "$destination.download" -Force | Out-Null
-        Register-HerdrUninstall $destination '1.2.3' "$registry\Uninstall"
+        Register-OrbixUninstall $destination '1.2.3' "$registry\Uninstall"
         $entry = Get-ItemProperty "HKCU:\$registry\Uninstall"
-        Assert ($entry.DisplayName -eq 'Herdr') 'Display name missing'
+        Assert ($entry.DisplayName -eq 'Orbix') 'Display name missing'
         Assert ($entry.DisplayVersion -eq '1.2.3') 'Display version missing'
         Assert ($entry.InstallLocation -eq $destination) 'Install location missing'
         Assert ($entry.DisplayIcon.Contains("$destination\orbix-app.exe")) 'Display icon missing'
@@ -42,7 +42,7 @@ try {
     }
     Remove-Item -LiteralPath (Split-Path $destination) -Recurse -Force
     $envKey.SetValue('Path', "$kept;$destination", 'ExpandString')
-    Register-HerdrUninstall $destination '1.2.3' "$registry\Uninstall"
+    Register-OrbixUninstall $destination '1.2.3' "$registry\Uninstall"
     Remove-OrbixApp $destination $null "$registry\Uninstall" "$registry\Environment"
     Assert (-not (Test-Path "HKCU:\$registry\Uninstall")) 'Orphaned Installed Apps entry remains'
     $raw = $envKey.GetValue('Path', '', [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)

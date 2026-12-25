@@ -9,7 +9,7 @@ const MAX_IMAGE_BYTES: usize = 5 * 1024 * 1024;
 const ENDPOINT: &str = "https://telemetry.orbix.dev/v1/feedback";
 
 fn endpoint() -> Option<String> {
-    std::env::var("HERDR_FEEDBACK_URL").ok().filter(|u| !u.is_empty())
+    std::env::var("ORBIX_FEEDBACK_URL").ok().filter(|u| !u.is_empty())
         .or_else(|| option_env!("ORBIX_APP_RELEASE").map(|_| ENDPOINT.to_owned()))
 }
 
@@ -46,7 +46,7 @@ pub fn attach(bytes: &[u8]) -> Result<String, String> {
     let (bytes, ext) = match sniff(bytes) {
         Some(ext) => (bytes.to_vec(), ext),
         None => {
-            let img = image::load_from_memory(bytes).map_err(|_| "That isn't an image Herdr can read.".to_owned())?;
+            let img = image::load_from_memory(bytes).map_err(|_| "That isn't an image Orbix can read.".to_owned())?;
             let mut png = std::io::Cursor::new(Vec::new());
             img.write_to(&mut png, image::ImageFormat::Png).map_err(|_| "Couldn't convert that image.".to_owned())?;
             (png.into_inner(), "png")

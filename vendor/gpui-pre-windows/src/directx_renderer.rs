@@ -82,7 +82,7 @@ struct DirectXResources {
 struct DirectXRenderPipelines {
     shadow_pipeline: PipelineState<Shadow>,
     quad_pipeline: PipelineState<Quad>,
-    // HERDR: tiny shaders for translucent plain quads; they read `quad_pipeline`'s buffer.
+    // ORBIX: tiny shaders for translucent plain quads; they read `quad_pipeline`'s buffer.
     plain_quad_vertex: ID3D11VertexShader,
     plain_quad_fragment: ID3D11PixelShader,
     opaque_quad_pipeline: OpaqueQuadPipeline,
@@ -468,7 +468,7 @@ impl DirectXRenderer {
     /// goes through MetalRenderer; this is the Windows analogue). Draws into
     /// the existing render target, copies it into a `D3D11_USAGE_STAGING`
     /// texture, maps it, and converts BGRA to RGBA.
-    // HERDR: expose offscreen frame capture under render-to-image.
+    // ORBIX: expose offscreen frame capture under render-to-image.
     #[cfg(any(test, feature = "test-support", feature = "render-to-image"))]
     pub(crate) fn render_to_image(
         &mut self,
@@ -1706,7 +1706,7 @@ fn update_buffer<T>(
 }
 
 #[inline]
-// HERDR: a solid background with no border and no rounded corner, which
+// ORBIX: a solid background with no border and no rounded corner, which
 // `quad_fragment` would fill with exactly its solid color.
 fn is_plain_quad(quad: &Quad) -> bool {
     // Every field by name: a new `Quad` field fails to build here, so whoever
@@ -1729,7 +1729,7 @@ fn is_plain_quad(quad: &Quad) -> bool {
         && [b.top, b.right, b.bottom, b.left] == [zero; 4]
 }
 
-// HERDR: draw a quad batch as runs of plain quads (plain shaders) and other
+// ORBIX: draw a quad batch as runs of plain quads (plain shaders) and other
 // quads (full shaders). Runs keep the batch's order and depth semantics.
 fn draw_quad_runs(
     pipelines: &DirectXRenderPipelines,
@@ -2184,7 +2184,7 @@ mod dxgi {
     }
 }
 
-// HERDR: plain quads must look exactly like `quad_fragment` draws them, and
+// ORBIX: plain quads must look exactly like `quad_fragment` draws them, and
 // the plain pixel shader must stay tiny: WARP (no GPU) runs it on the CPU.
 #[cfg(test)]
 mod plain_quad_tests {

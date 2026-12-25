@@ -168,7 +168,7 @@ fn all() -> Vec<Note> {
 }
 
 fn media_path(url: &str) -> std::path::PathBuf {
-    let preview = std::env::var_os("HERDR_NOTES_MEDIA_DIR").is_some()
+    let preview = std::env::var_os("ORBIX_NOTES_MEDIA_DIR").is_some()
         && local_media_path(url, std::path::Path::new("")).is_some();
     path(if preview { "update-notes-preview" } else { "update-notes-media" }).join(crate::update::sha256(url.as_bytes()))
 }
@@ -183,7 +183,7 @@ fn local_media_path(url: &str, dir: &std::path::Path) -> Option<std::path::PathB
 }
 
 fn preview_media(url: &str) -> bool {
-    let Some(dir) = std::env::var_os("HERDR_NOTES_MEDIA_DIR") else { return false };
+    let Some(dir) = std::env::var_os("ORBIX_NOTES_MEDIA_DIR") else { return false };
     let Some(local) = local_media_path(url, std::path::Path::new(&dir)) else { return false };
     let file = media_path(url);
     let _ = std::fs::create_dir_all(path("update-notes-preview"));

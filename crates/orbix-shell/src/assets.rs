@@ -41,7 +41,7 @@ impl AppAssets {
         Self { root, follow_links: false }
     }
 
-    /// HERDR: also serves a file that a link inside the directory points outside it
+    /// ORBIX: also serves a file that a link inside the directory points outside it
     /// (dotfiles, Nix and Home Manager link the user's files in). For a host
     /// whose scripts already have more than that, such as running programs, the
     /// refusal protects nothing and breaks those setups. `..` stays refused.

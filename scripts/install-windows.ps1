@@ -34,7 +34,7 @@ function Install-OrbixAppFiles($Binary, $Icon, $Destination) {
         }
         if ($installed -and (Test-Path -LiteralPath $backup)) {
             try { Remove-Item -LiteralPath $backup -Recurse -Force }
-            catch { Write-Warning "Previous build remains at $backup. Remove it after quitting Herdr." }
+            catch { Write-Warning "Previous build remains at $backup. Remove it after quitting Orbix." }
         }
     }
 }
@@ -48,16 +48,16 @@ if ($env:OS -ne "Windows_NT") { throw "This installer requires Windows." }
 Push-Location "$PSScriptRoot\.."
 try {
     cargo build --release --locked --target-dir target
-    if ($LASTEXITCODE) { throw "Herdr build failed (exit $LASTEXITCODE)." }
+    if ($LASTEXITCODE) { throw "Orbix build failed (exit $LASTEXITCODE)." }
     $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
     Install-OrbixAppFiles "target\release\orbix-app.exe" "assets\icons\orbix-ui-icon-clean.svg" $dir
     $version = cargo pkgid --locked -p orbix-app
-    if ($LASTEXITCODE) { throw "Could not read Herdr's package version (exit $LASTEXITCODE)." }
+    if ($LASTEXITCODE) { throw "Could not read Orbix's package version (exit $LASTEXITCODE)." }
 } finally {
     Pop-Location
 }
 
-$menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Herdr.lnk"
+$menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Orbix.lnk"
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
 $link.TargetPath = Join-Path $dir "orbix-app.exe"
 $link.WorkingDirectory = $env:USERPROFILE
@@ -72,12 +72,12 @@ try {
     if (-not $listed) {
         $kind = if ($key.GetValueNames() -contains "Path") { $key.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
         $key.SetValue("Path", $(if ($raw) { "$($raw.TrimEnd(';'));$dir" } else { $dir }), $kind)
-        [Environment]::SetEnvironmentVariable("HERDR_INSTALLING", "1", "User")
-        [Environment]::SetEnvironmentVariable("HERDR_INSTALLING", $null, "User")
+        [Environment]::SetEnvironmentVariable("ORBIX_INSTALLING", "1", "User")
+        [Environment]::SetEnvironmentVariable("ORBIX_INSTALLING", $null, "User")
     }
 } finally {
     $key.Close()
 }
 if (($env:Path -split ";") -notcontains $dir) { $env:Path += ";$dir" }
-Register-HerdrUninstall $dir ($version -replace '^.*#(?:.*@)?', '')
-Write-Host "Installed orbix-app. Quit and reopen Herdr to use the new build."
+Register-OrbixUninstall $dir ($version -replace '^.*#(?:.*@)?', '')
+Write-Host "Installed orbix-app. Quit and reopen Orbix to use the new build."

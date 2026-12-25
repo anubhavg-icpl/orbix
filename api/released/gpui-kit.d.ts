@@ -275,7 +275,7 @@ declare module "gpui-kit" {
 
   /**
    * A pointer button, for `on_mouse_down`, `on_mouse_up` and which one opens
-   * a `Popover`. HERDR: `back` and `forward` are the mouse's side buttons.
+   * a `Popover`. ORBIX: `back` and `forward` are the mouse's side buttons.
    */
   export type MouseButton = "left" | "right" | "middle" | "back" | "forward";
 
@@ -20758,7 +20758,7 @@ declare module "gpui-base" {
   export const Checkbox: ComponentType;
   /** A controlled switch. No styling. */
   export const Switch: ComponentType;
-  /** HERDR: a settled selection in a TextView. */
+  /** ORBIX: a settled selection in a TextView. */
   export interface TextViewSelection {
     /** The selected text in this view, trimmed as when copying it. */
     text: string;
@@ -20776,13 +20776,13 @@ declare module "gpui-base" {
     /** Overrides TextView's default URL opening and reports the resolved URL. */
     on_link_click(handler: (url: string, cx: Context) => void): this;
     /**
-     * HERDR: called when a selection settles (the pointer is released, a
+     * ORBIX: called when a selection settles (the pointer is released, a
      * double or triple click, select-all), and with `null` when a reported
      * selection is cleared. Whitespace alone reports as `null`.
      */
     on_selection_change(handler: (selection: TextViewSelection | null, cx: Context) => void): this;
     /**
-     * HERDR: paints `color` behind the text rendered from `[start, end)`,
+     * ORBIX: paints `color` behind the text rendered from `[start, end)`,
      * UTF-16 offsets into the Markdown source, like `selection.range`. Chain once
      * per range; later ones paint over earlier ones. Markdown only.
      */
@@ -21573,7 +21573,7 @@ declare module "gpui-base" {
   /** The frame around retained multi-line text state. */
   export const Textarea: { new: (state: TextareaState) => NativeElement };
 
-  // HERDR: built-in source editing and read-only code viewing.
+  // ORBIX: built-in source editing and read-only code viewing.
   export interface EditorState {
     value(): string;
     /** Programmatic replacement works even in readonly mode. */
@@ -21602,7 +21602,7 @@ declare module "gpui-base" {
     new: (options?: {
       language?: string;
       value?: string;
-      /** HERDR: concrete code font; defaults to the shell theme's mono font. */
+      /** ORBIX: concrete code font; defaults to the shell theme's mono font. */
       font_family?: string;
       /** Font size in pixels; defaults to the theme's mono_md size. */
       font_size?: number;

@@ -164,7 +164,7 @@ jobs:
         if: runner.os == 'macOS'
         timeout-minutes: 5
         env:
-          HERDR_SHOT_NATIVE_TEST: "1"
+          ORBIX_SHOT_NATIVE_TEST: "1"
         run: |
           cargo test --locked $PKGS \
             --config 'profile.dev.package."*".opt-level=0' \

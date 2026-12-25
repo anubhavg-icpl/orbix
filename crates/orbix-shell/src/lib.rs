@@ -59,7 +59,7 @@ pub(crate) mod capability;
 mod component;
 mod component_registry;
 mod input_tokens;
-// HERDR: syntax highlighting shipped with script editors.
+// ORBIX: syntax highlighting shipped with script editors.
 mod syntax;
 pub use input_tokens::{
     InlineTokenCallbacks, inline_token_click_data, inline_token_context_data,
@@ -276,7 +276,7 @@ pub fn set_development_mode(enabled: bool) {
 /// installed too.
 pub fn init(cx: &mut App) {
     gpui_base::init(cx);
-    // HERDR (H1): pin global layout direction to LTR regardless of system
+    // ORBIX (H1): pin global layout direction to LTR regardless of system
     // locale so sliders, input arrow keys/selection, and rich-text alignment
     // match master. Paragraph BiDi alignment (unicode_bidi::get_base_direction)
     // still derives from each paragraph's own text independently.

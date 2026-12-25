@@ -52,7 +52,7 @@ done
 exit 97''')
                 result = self.run_script("distribution/install.sh", "Darwin", arch)
                 self.assertEqual(result.returncode, 1)
-                self.assertIn("Installing Herdr test for macos-x86_64", result.stdout)
+                self.assertIn("Installing Orbix test for macos-x86_64", result.stdout)
                 self.assertIn("download is damaged", result.stderr)
 
     def test_windows_shells_are_pointed_at_the_powershell_installer(self):
@@ -83,7 +83,7 @@ done
 exit 97''')
                 result = self.run_script("distribution/install.sh", "Darwin", "x86_64")
                 self.assertEqual(result.returncode, 1)
-                self.assertIn("Installing Herdr test for macos-aarch64", result.stdout)
+                self.assertIn("Installing Orbix test for macos-aarch64", result.stdout)
                 self.assertIn("download is damaged", result.stderr)
                 self.assertNotIn("Intel Macs", result.stderr)
 
@@ -106,7 +106,7 @@ echo "$url" >> "{log}"
 case $url in */latest.json) cp "{manifest}" "$out"; exit 0 ;; esac
 exit 22''')
         env = dict(os.environ, PATH=f"{self.bin}:{os.environ['PATH']}", TEST_OS="Linux", TEST_ARCH="x86_64",
-                   HOME=str(home), XDG_DATA_HOME=str(data), HERDR_RELEASES_URL=releases)
+                   HOME=str(home), XDG_DATA_HOME=str(data), ORBIX_RELEASES_URL=releases)
         result = subprocess.run([str(ROOT / "distribution/install.sh")], cwd=ROOT, env=env,
                                 capture_output=True, text=True, check=False)
         self.assertIn("download failed", result.stderr)
@@ -131,13 +131,13 @@ exit 22''')
         home = self.bin / "home"
         (home / ".local/bin").mkdir(parents=True)
         (home / ".local/bin/orbix-core").touch()
-        source = self.bin / "source/Herdr.app/Contents"
+        source = self.bin / "source/Orbix.app/Contents"
         source.mkdir(parents=True)
         plist = b"signed release plist must stay unchanged"
         (source / "Info.plist").write_bytes(plist)
         archive = self.bin / "release.tar.gz"
         with tarfile.open(archive, "w:gz") as tar:
-            tar.add(source.parent, arcname="Herdr.app")
+            tar.add(source.parent, arcname="Orbix.app")
         sha = hashlib.sha256(archive.read_bytes()).hexdigest()
         manifest = self.bin / "manifest.json"
         manifest.write_text('{"version":"1.0.0","targets":{"macos-aarch64":{"url":"release","sha256":"%s"}}}' % sha)
@@ -147,7 +147,7 @@ for a; do
   prev=$a
 done
 case $url in */latest.json) cp "{manifest}" "$out" ;; release) cp "{archive}" "$out" ;; *) exit 97 ;; esac''')
-        installed = home / "Applications/Herdr.app/Contents/Info.plist"
+        installed = home / "Applications/Orbix.app/Contents/Info.plist"
         installed.parent.mkdir(parents=True)
         installed.write_bytes(b"previous installed app")
         fixture = self.bin / "signature.txt"
@@ -239,7 +239,7 @@ printf 'dev PATH added' >> "$3"''')
         checkout = self.bin / "checkout"
         for path in [
             "Cargo.toml", "LICENSE", "THIRD-PARTY-NOTICES", "scripts/package",
-            "assets/icons/orbix-ui-icon-clean.svg", "assets/icons/Herdr.icns",
+            "assets/icons/orbix-ui-icon-clean.svg", "assets/icons/Orbix.icns",
             "distribution/uninstall.ps1",
         ]:
             destination = checkout / path
@@ -255,7 +255,7 @@ printf 'dev PATH added' >> "$3"''')
         self.stub("cargo", "exit 0")
         for os_name, arch, target, prefix in (
             ("Linux", "x86_64", "linux-x86_64", "orbix-app"),
-            ("Darwin", "arm64", "macos-aarch64", "Herdr.app/Contents/Resources"),
+            ("Darwin", "arm64", "macos-aarch64", "Orbix.app/Contents/Resources"),
             ("MINGW64_NT", "x86_64", "windows-x86_64", "orbix-app"),
         ):
             with self.subTest(target=target):

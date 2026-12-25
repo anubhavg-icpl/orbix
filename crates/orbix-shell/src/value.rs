@@ -9,7 +9,7 @@ use crate::error::{Result as ShellResult, ShellError};
 use gpui::{Hsla, Pixels, px, rgba};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-// HERDR: one app-wide zoom applied to every pixel length a script writes, so
+// ORBIX: one app-wide zoom applied to every pixel length a script writes, so
 // zooming the host app zooms every script view with it.
 static PIXEL_SCALE: AtomicU32 = AtomicU32::new(0x3f80_0000); // 1.0
 
@@ -26,7 +26,7 @@ pub(crate) fn scaled_px(value: f32) -> Pixels {
     px(value * pixel_scale())
 }
 
-// HERDR: the reverse, for a length handed back to a script: what it would have
+// ORBIX: the reverse, for a length handed back to a script: what it would have
 // written to get this many pixels on screen. To a hundredth, so dividing by
 // the zoom leaves no float dust (1200 at zoom 1.2 reads 1000, not 999.99994).
 pub(crate) fn script_px(value: Pixels, scale: f32) -> f64 {

@@ -1,5 +1,5 @@
 # Vendored from https://github.com/longbridge/gpui-kit at 832cfdc0: only the
-# crates Herdr uses. Herdr patches are marked `HERDR:`.
+# crates Orbix uses. Orbix patches are marked `ORBIX:`.
 [workspace]
 members = [
     "crates/base",

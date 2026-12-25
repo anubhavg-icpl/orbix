@@ -5601,7 +5601,7 @@ export default class Note extends View {
     draw(&mut context, &view);
 }
 
-// HERDR: exercise editor exports, retained value/events, and materialization beside an input.
+// ORBIX: exercise editor exports, retained value/events, and materialization beside an input.
 #[gpui::test]
 fn an_editor_holds_highlighted_code_beside_an_input(cx: &mut TestAppContext) {
     cx.update(|cx| crate::init(cx));
@@ -5660,7 +5660,7 @@ export default class Code extends View {
     assert!(tree.contains("changes=1"), "{tree}");
 }
 
-// HERDR: an editor reads and replaces its selection like a textarea, so a script can format it.
+// ORBIX: an editor reads and replaces its selection like a textarea, so a script can format it.
 #[gpui::test]
 fn a_script_editor_reads_and_replaces_its_selection(cx: &mut TestAppContext) {
     cx.update(|cx| crate::init(cx));
@@ -5696,7 +5696,7 @@ export default class Notes extends View {
     assert!(tree.contains("picked=6-11 after=15-15"), "{tree}");
 }
 
-// HERDR: a live editor switches wrapping both ways and keeps its text and selection.
+// ORBIX: a live editor switches wrapping both ways and keeps its text and selection.
 #[gpui::test]
 fn a_script_editor_toggles_soft_wrap_in_place(cx: &mut TestAppContext) {
     cx.update(|cx| crate::init(cx));
@@ -5754,7 +5754,7 @@ export default class Code extends View {
     }
 }
 
-// HERDR: readonly rejects keyboard edits without disabling selection or programmatic refresh.
+// ORBIX: readonly rejects keyboard edits without disabling selection or programmatic refresh.
 #[gpui::test]
 fn a_readonly_script_editor_remains_selectable(cx: &mut TestAppContext) {
     cx.update(|cx| crate::init(cx));
@@ -5807,7 +5807,7 @@ export default class Code extends View {
     });
 }
 
-// HERDR: what Tab inserts in a script editor made from `init`, which may set
+// ORBIX: what Tab inserts in a script editor made from `init`, which may set
 // the indent with `EditorState.new` options or `set_tab_size`.
 fn editor_tab_inserts(cx: &mut TestAppContext, init: &str) -> String {
     cx.update(|cx| crate::init(cx));
@@ -5845,7 +5845,7 @@ export default class Code extends View {{
     context.update(|_, cx| editor.read(cx).value().to_string())
 }
 
-// HERDR: `tab_size` and `hard_tabs` decide what Tab inserts; omitted, it stays 2 spaces.
+// ORBIX: `tab_size` and `hard_tabs` decide what Tab inserts; omitted, it stays 2 spaces.
 #[gpui::test]
 fn a_script_editor_indents_by_its_tab_size(cx: &mut TestAppContext) {
     let new = |options: &str| {
@@ -5867,7 +5867,7 @@ fn a_script_editor_indents_by_its_tab_size(cx: &mut TestAppContext) {
     );
 }
 
-// HERDR: a tab size that is not a whole number of columns from 1 to 16 is refused.
+// ORBIX: a tab size that is not a whole number of columns from 1 to 16 is refused.
 #[gpui::test]
 fn a_script_editor_refuses_a_bad_tab_size(cx: &mut TestAppContext) {
     cx.update(|cx| crate::init(cx));
@@ -8582,7 +8582,7 @@ export default class Surface extends View {
     );
 }
 
-// HERDR: the mouse's side buttons reach a script by name, each only its own handler.
+// ORBIX: the mouse's side buttons reach a script by name, each only its own handler.
 #[gpui::test]
 fn a_script_hears_the_back_and_forward_buttons(cx: &mut TestAppContext) {
     use gpui::{MouseButton, NavigationDirection};

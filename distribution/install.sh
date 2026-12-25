@@ -1,17 +1,17 @@
 #!/bin/sh
-# Installs the Herdr app, and orbix-core if there's none yet:
+# Installs the Orbix app, and orbix-core if there's none yet:
 #
 #   curl -fsSL https://releases.orbix.dev/app/install.sh | sh
 #
 # Linux: the app into ~/.local/share/orbix-app, `orbix-app` in ~/.local/bin,
-# a launcher entry and icon. macOS: Herdr.app into ~/Applications, keeping
+# a launcher entry and icon. macOS: Orbix.app into ~/Applications, keeping
 # its release signature intact (ad hoc for unsigned/dev builds). The core, with its
 # own installer, into ~/.local/bin/orbix-core (and `oc`) only if none is
 # there yet; the app
 # keeps it current after that. Running it again updates the app.
 set -eu
 
-releases=${HERDR_RELEASES_URL:-https://releases.orbix.dev}
+releases=${ORBIX_RELEASES_URL:-https://releases.orbix.dev}
 bin="$HOME/.local/bin"
 
 say() { printf '%s\n' "$*"; }
@@ -61,7 +61,7 @@ version=$(tr -d '\n ' < "$tmp/latest.json" | sed -n 's/^{"version":"\([^"]*\)".*
 # use are marked: one with a query or fragment (a mirror's signed URL) is
 # fetched exactly as the manifest gives it.
 src=install
-for have in "${XDG_DATA_HOME:-$HOME/.local/share}/orbix-app" "$HOME/Applications/Herdr.app" /Applications/Herdr.app; do
+for have in "${XDG_DATA_HOME:-$HOME/.local/share}/orbix-app" "$HOME/Applications/Orbix.app" /Applications/Orbix.app; do
   if [ -e "$have" ]; then src=reinstall; fi
 done
 case $url in
@@ -70,7 +70,7 @@ case $url in
   *) download=$url ;;
 esac
 
-say "Installing Herdr ${version:-} for $target..."
+say "Installing Orbix ${version:-} for $target..."
 curl -fsSL "$download" -o "$tmp/app.tar.gz" || fail "download failed"
 [ "$(sha256 "$tmp/app.tar.gz")" = "$want" ] || fail "download is damaged (checksum mismatch); try again"
 tar -xzf "$tmp/app.tar.gz" -C "$tmp"
@@ -90,7 +90,7 @@ if [ "$os" = linux ]; then
   cat > "$data/applications/orbix-app.desktop" <<EOF
 [Desktop Entry]
 Type=Application
-Name=Herdr
+Name=Orbix
 Comment=Terminals and coding agents that keep running
 Exec=$bin/orbix-app
 Icon=orbix-app
@@ -106,14 +106,14 @@ EOF
     dbus-send --session --type=signal /KIconLoader org.kde.KIconLoader.iconChanged int32:0 2>/dev/null || true
 else
   apps="$HOME/Applications"
-  app="$apps/Herdr.app"
+  app="$apps/Orbix.app"
   mkdir -p "$apps"
   # Prepared in the temp folder, so Spotlight never indexes a half-made
   # bundle under a temporary name in Applications.
   # Never change a certificate-signed bundle: macOS permissions follow its
   # signing identity. Only unsigned/ad-hoc development builds need this PATH.
   signed=false
-  if signature=$(/usr/bin/codesign -dvv "$tmp/Herdr.app" 2>&1); then
+  if signature=$(/usr/bin/codesign -dvv "$tmp/Orbix.app" 2>&1); then
     if printf '%s\n' "$signature" | grep -q '^Authority=Developer ID Application:'; then
       signed=true
     elif ! printf '%s\n' "$signature" | grep -qx 'Signature=adhoc'; then
@@ -123,24 +123,24 @@ else
     fail "cannot determine app signature: $signature"
   fi
   if [ "$signed" = true ]; then
-    /usr/bin/codesign --verify --deep --strict "$tmp/Herdr.app" || fail "invalid app signature"
+    /usr/bin/codesign --verify --deep --strict "$tmp/Orbix.app" || fail "invalid app signature"
   else
-    /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" "$tmp/Herdr.app/Contents/Info.plist"
-    /usr/bin/codesign --force --sign - "$tmp/Herdr.app" >/dev/null 2>&1
+    /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin" "$tmp/Orbix.app/Contents/Info.plist"
+    /usr/bin/codesign --force --sign - "$tmp/Orbix.app" >/dev/null 2>&1
   fi
   rm -rf "$app"
-  mv "$tmp/Herdr.app" "$app"
-  ln -sfn "$app/Contents/MacOS/Herdr" "$bin/orbix-app"
+  mv "$tmp/Orbix.app" "$app"
+  ln -sfn "$app/Contents/MacOS/Orbix" "$bin/orbix-app"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" 2>/dev/null || true
 fi
 
 # The core: installed only if there's none yet. One that's already there
 # (yours, or from a package manager) is left alone; the app updates it.
 if [ ! -e "$bin/orbix-core" ] && ! command -v orbix-core >/dev/null 2>&1; then
-  curl -fsSL "$releases/core/install.sh" | OC_INSTALL_DIR="$bin" HERDR_RELEASES_URL="$releases" sh || say "orbix-core didn't install; Herdr will offer it when it opens."
+  curl -fsSL "$releases/core/install.sh" | OC_INSTALL_DIR="$bin" ORBIX_RELEASES_URL="$releases" sh || say "orbix-core didn't install; Orbix will offer it when it opens."
 fi
 
-say "Herdr is installed. Open it from your apps, or run: orbix-app"
+say "Orbix is installed. Open it from your apps, or run: orbix-app"
 case ":$PATH:" in
   *":$bin:"*) ;;
   *) say "Add $bin to your PATH to use orbix-app and oc from a terminal." ;;

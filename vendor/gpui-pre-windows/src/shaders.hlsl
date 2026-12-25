@@ -870,7 +870,7 @@ float4 opaque_quad_fragment(OpaqueQuadFragmentInput input): SV_Target {
     return input.color;
 }
 
-// HERDR: Solid unrounded borderless translucent quads (opaque rectangles are
+// ORBIX: Solid unrounded borderless translucent quads (opaque rectangles are
 // already drawn by opaque_quad_pipeline and culled here identically to quad_vertex).
 OpaqueQuadFragmentInput plain_quad_vertex(uint vertex_id: SV_VertexID, uint instance_id: SV_InstanceID) {
     uint quad_id = batch_start_index + instance_id;

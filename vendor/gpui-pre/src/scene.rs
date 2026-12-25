@@ -65,7 +65,7 @@ pub struct Scene {
     pub surfaces: Vec<PaintSurface>,
     pub native_views: Vec<PaintNativeView>,
     animations: Vec<SpriteAnimation>,
-    // HERDR: Quad is a GPU buffer layout. Keep timed fills out of that layout.
+    // ORBIX: Quad is a GPU buffer layout. Keep timed fills out of that layout.
     quad_animations: Vec<QuadAnimation>,
 }
 
@@ -325,7 +325,7 @@ impl Scene {
         debug_assert!(self.layer_stack.is_empty(), "unbalanced scene layers");
         let keys = &mut Vec::new();
         sort_in_place(&mut self.shadows, keys, |shadow| (shadow.order, 0));
-        // HERDR: The sort keys include the insertion index, even for equal orders.
+        // ORBIX: The sort keys include the insertion index, even for equal orders.
         sort_and_remap(
             &mut self.quads,
             keys,
@@ -534,7 +534,7 @@ pub(crate) enum PaintOperation {
 pub enum Primitive {
     Shadow(Shadow),
     Quad(Quad),
-    // HERDR: retain the base fill and timing when replaying cached paint operations.
+    // ORBIX: retain the base fill and timing when replaying cached paint operations.
     AnimatedFill(Quad, Box<TimedTransformation>),
     Path(PaintedPath),
     Underline(Underline),

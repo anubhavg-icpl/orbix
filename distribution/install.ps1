@@ -1,12 +1,12 @@
-# Installs the Herdr app on Windows, and orbix-core if there's none yet:
+# Installs the Orbix app on Windows, and orbix-core if there's none yet:
 #
 #   powershell -c "irm https://releases.orbix.dev/app/install.ps1 | iex"
 #
 # The app into %LOCALAPPDATA%\Programs\orbix-app (added to your PATH for
-# `orbix-app`), Herdr in the Start menu. The core, with its own installer,
+# `orbix-app`), Orbix in the Start menu. The core, with its own installer,
 # only if none is there yet; the app keeps it current after that. Running it
 # again updates the app (an open one keeps running until it quits). No admin
-# needed. HERDR_RELEASES_URL points elsewhere (tests).
+# needed. ORBIX_RELEASES_URL points elsewhere (tests).
 
 # Its own scope: under `irm | iex` it would otherwise set the caller's variables.
 & {
@@ -16,7 +16,7 @@ $ProgressPreference = "SilentlyContinue"
 # throw, not exit: under `irm | iex`, exit would close the person's window.
 function Fail($why) { throw "orbix: $why" }
 
-$releases = if ($env:HERDR_RELEASES_URL) { $env:HERDR_RELEASES_URL.TrimEnd("/") } else { "https://releases.orbix.dev" }
+$releases = if ($env:ORBIX_RELEASES_URL) { $env:ORBIX_RELEASES_URL.TrimEnd("/") } else { "https://releases.orbix.dev" }
 $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
@@ -44,7 +44,7 @@ try {
     $plain = $t.url.StartsWith("$releases/", [StringComparison]::Ordinal) -and $t.url.IndexOfAny([char[]]"?#") -lt 0
     $download = if ($plain) { "$($t.url)?src=$src" } else { $t.url }
 
-    Write-Host "Installing Herdr $($m.version) for $target..."
+    Write-Host "Installing Orbix $($m.version) for $target..."
     curl.exe -fsSL $download -o "$tmp\app.tar.gz"
     if ($LASTEXITCODE) { Fail "download failed: $($t.url)" }
     # .NET, not Get-FileHash: that one fails when PowerShell 7 starts 5.1.
@@ -63,7 +63,7 @@ try {
     Remove-Item -Recurse -Force "$dir.old" -ErrorAction SilentlyContinue
 
     $exe = Join-Path $dir "orbix-app.exe"
-    $menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Herdr.lnk"
+    $menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Orbix.lnk"
     $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
     $link.TargetPath = $exe
     $link.WorkingDirectory = $env:USERPROFILE
@@ -76,7 +76,7 @@ try {
         $powershell = Join-Path $env:SystemRoot "System32\WindowsPowerShell\v1.0\powershell.exe"
         & $powershell -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $uninstaller -RegisterVersion $m.version
         if ($LASTEXITCODE) {
-            Write-Warning "Herdr was installed, but its Installed Apps entry could not be registered (exit $LASTEXITCODE)."
+            Write-Warning "Orbix was installed, but its Installed Apps entry could not be registered (exit $LASTEXITCODE)."
         }
     }
 
@@ -88,8 +88,8 @@ try {
         $kind = if ($key.GetValueNames() -contains "Path") { $key.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
         $key.SetValue("Path", $(if ($raw) { "$($raw.TrimEnd(';'));$dir" } else { $dir }), $kind)
         # Setting any user variable tells running programs the environment changed.
-        [Environment]::SetEnvironmentVariable("HERDR_INSTALLING", "1", "User")
-        [Environment]::SetEnvironmentVariable("HERDR_INSTALLING", $null, "User")
+        [Environment]::SetEnvironmentVariable("ORBIX_INSTALLING", "1", "User")
+        [Environment]::SetEnvironmentVariable("ORBIX_INSTALLING", $null, "User")
     }
     $key.Close()
     if (($env:Path -split ";") -notcontains $dir) { $env:Path += ";$dir" }
@@ -99,14 +99,14 @@ try {
     $core = Join-Path $env:LOCALAPPDATA "Programs\orbix-core\orbix-core.exe"
     if (-not (Test-Path $core) -and -not (Get-Command orbix-core -ErrorAction SilentlyContinue)) {
         try {
-            $env:HERDR_RELEASES_URL = $releases
+            $env:ORBIX_RELEASES_URL = $releases
             Invoke-RestMethod "$releases/core/install.ps1" | Invoke-Expression
         } catch {
-            Write-Host "orbix-core didn't install; Herdr will offer it when it opens."
+            Write-Host "orbix-core didn't install; Orbix will offer it when it opens."
         }
     }
 
-    Write-Host "Herdr is installed. Open it from the Start menu, or run: orbix-app"
+    Write-Host "Orbix is installed. Open it from the Start menu, or run: orbix-app"
 } finally {
     Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue
 }

@@ -11,7 +11,7 @@ import {
   loadRepoApi,
 } from "./api-lock";
 
-const { releasedKit, releasedHerdr, currentKit, currentHerdr } = loadRepoApi();
+const { releasedKit, releasedOrbix, currentKit, currentOrbix } = loadRepoApi();
 
 /**
  * Explicit allowlist for symbols intentionally not exercised in the headless
@@ -56,7 +56,7 @@ const KITCHEN_SINK_ALLOWLIST = new Map<string, string>([
 
 describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   test("current api/ is backwards compatible with api/released/", () => {
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, currentKit, currentHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, currentKit, currentOrbix);
     if (!report.ok) {
       const details = report.failures
         .map((f) => `  - ${f.target}: ${f.message}`)
@@ -79,7 +79,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "on_press<Self extends Element>(this: Self, handler: (event: ClickEvent, cx: Context) => void): Self;",
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
     expect(report.failures.some((f) => f.message.includes("on_click"))).toBe(true);
   });
@@ -87,7 +87,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   test("fails on removed member", () => {
     const mutatedKit = releasedKit.replace("    notify(target?: Entity): void;", "");
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
     expect(report.failures.some((f) => f.message.includes("notify"))).toBe(true);
   });
@@ -137,7 +137,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
     test(`fails on strict method check: ${label}`, () => {
       const mutatedKit = releasedKit.replace(from, to);
       expect(mutatedKit).not.toBe(releasedKit);
-      const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+      const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
       expect(report.ok, `expected breaking failure for: ${label}`).toBe(false);
     });
   }
@@ -148,7 +148,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       '  export function div(): Omit<NativeElement, "child">;',
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
     expect(
       report.failures.some((f) => f.target.includes("div") && f.message.includes("child")),
@@ -156,11 +156,11 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   });
 
   test("fails on new required field in an input interface (OverlaySpec)", () => {
-    const mutatedHerdr = releasedHerdr.replace(
+    const mutatedOrbix = releasedOrbix.replace(
       "export interface OverlaySpec {",
       "export interface OverlaySpec {\n  requiredTitle: string;",
     );
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, mutatedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, mutatedOrbix);
     expect(report.ok).toBe(false);
     expect(
       report.failures.some(
@@ -170,8 +170,8 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   });
 
   test("fails on new required field via merged interface declaration", () => {
-    const mergedHerdr = `${releasedHerdr}\nexport interface OverlaySpec {\n  mergedRequired: string;\n}\n`;
-    const mergedReport = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, mergedHerdr);
+    const mergedOrbix = `${releasedOrbix}\nexport interface OverlaySpec {\n  mergedRequired: string;\n}\n`;
+    const mergedReport = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, mergedOrbix);
     expect(mergedReport.ok).toBe(false);
     expect(
       mergedReport.failures.some(
@@ -182,12 +182,12 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
 
   test("fails when an optional property is removed from an input object/interface", () => {
     // Inline options object on real `exec`
-    const removedExecOpt = releasedHerdr.replace(
+    const removedExecOpt = releasedOrbix.replace(
       "options?: { cwd?: string; on?: string | null; timeout?: number }",
       "options?: { cwd?: string; timeout?: number }",
     );
-    expect(removedExecOpt).not.toBe(releasedHerdr);
-    const execReport = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, removedExecOpt);
+    expect(removedExecOpt).not.toBe(releasedOrbix);
+    const execReport = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, removedExecOpt);
     expect(execReport.ok).toBe(false);
     expect(
       execReport.failures.some((f) => f.target.includes("exec") && f.message.includes("`on`")),
@@ -212,12 +212,12 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       ),
     ).toBe(true);
 
-    const mutatedReal = releasedHerdr.replace(
+    const mutatedReal = releasedOrbix.replace(
       "export interface PaneInfo {\n  pane: string;",
       "export interface PaneInfo {\n  pane: string | null;",
     );
-    expect(mutatedReal).not.toBe(releasedHerdr);
-    const realReport = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, mutatedReal);
+    expect(mutatedReal).not.toBe(releasedOrbix);
+    const realReport = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, mutatedReal);
     expect(realReport.ok).toBe(false);
     expect(
       realReport.failures.some(
@@ -227,12 +227,12 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   });
 
   test("fails when an output union type alias widens (Status)", () => {
-    const mutatedHerdr = releasedHerdr.replace(
+    const mutatedOrbix = releasedOrbix.replace(
       'export type Status = "working" | "blocked" | "done" | "idle";',
       'export type Status = "working" | "blocked" | "done" | "idle" | "paused";',
     );
-    expect(mutatedHerdr).not.toBe(releasedHerdr);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, mutatedHerdr);
+    expect(mutatedOrbix).not.toBe(releasedOrbix);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, mutatedOrbix);
     expect(report.ok).toBe(false);
     expect(report.failures.some((f) => f.message.includes("paused"))).toBe(true);
   });
@@ -278,7 +278,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "    toString(encoding?: string): string;",
       "    private toString(encoding?: string): string;",
     );
-    const bufReport = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const bufReport = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(bufReport.ok).toBe(false);
     expect(bufReport.failures.some((f) => f.message.includes("private"))).toBe(true);
 
@@ -310,7 +310,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "",
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
     expect(report.failures.some((f) => f.message.includes("Cannot find name"))).toBe(true);
   });
@@ -323,7 +323,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "    notify(target?: Entity): void;\n    extra_helper(): boolean;",
     );
     expect(addedContextMethod).not.toBe(releasedKit);
-    const ctxReport = checkApiCompatibility(releasedKit, releasedHerdr, addedContextMethod, releasedHerdr);
+    const ctxReport = checkApiCompatibility(releasedKit, releasedOrbix, addedContextMethod, releasedOrbix);
     expect(ctxReport.ok, JSON.stringify(ctxReport.failures)).toBe(true);
   });
 
@@ -333,7 +333,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "    value(): string;\n    clear_all(): void;",
     );
     expect(addedInputMethod).not.toBe(releasedKit);
-    const inputReport = checkApiCompatibility(releasedKit, releasedHerdr, addedInputMethod, releasedHerdr);
+    const inputReport = checkApiCompatibility(releasedKit, releasedOrbix, addedInputMethod, releasedOrbix);
     expect(inputReport.ok, JSON.stringify(inputReport.failures)).toBe(true);
   });
 
@@ -345,7 +345,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       .replace('    | "unknown"', '    | "unknown"\n    | "custom_role"')
       .replace('    | "top_left"', '    | "top_left"\n    | "custom_anchor"');
     expect(widenedInputUnions).not.toBe(releasedKit);
-    const unionReport = checkApiCompatibility(releasedKit, releasedHerdr, widenedInputUnions, releasedHerdr);
+    const unionReport = checkApiCompatibility(releasedKit, releasedOrbix, widenedInputUnions, releasedOrbix);
     expect(unionReport.ok, JSON.stringify(unionReport.failures)).toBe(true);
 
     // Input-only Placement widening passes when not also an output.
@@ -361,7 +361,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
   });
 
   test("passes when an optional field is added inside Promise<{...}> and {...}[]", () => {
-    const mutatedHerdr = releasedHerdr
+    const mutatedOrbix = releasedOrbix
       .replace(
         "export interface ExecResult {\n  code: number;\n  stdout: string;\n  stderr: string;\n}",
         "export interface ExecResult {\n  code: number;\n  stdout: string;\n  stderr: string;\n  signal?: string;\n}",
@@ -370,8 +370,8 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
         "export function keys(): { section: string; keys: string; action: string }[];",
         "export function keys(): { section: string; keys: string; action: string; source?: string }[];",
       );
-    expect(mutatedHerdr).not.toBe(releasedHerdr);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, mutatedHerdr);
+    expect(mutatedOrbix).not.toBe(releasedOrbix);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, mutatedOrbix);
     expect(report.ok, JSON.stringify(report.failures)).toBe(true);
   });
 
@@ -382,7 +382,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       'init?(props: import("gpui-shell").Props | undefined, cx: AsyncContext | null): void;',
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
@@ -393,7 +393,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       'init?(props: import("gpui-shell").Props | undefined, cx: Context): void;',
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
@@ -404,7 +404,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "abstract render(cx: Context | undefined): Element | Entity | string;",
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
@@ -415,7 +415,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       'constructor(props: import("gpui-shell").Props);',
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
@@ -425,31 +425,31 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "abstract render(cx: Context): Element | Entity | string | null;\n    resize?(cx: Context): void;",
     );
     expect(mutatedKit).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, releasedOrbix);
     expect(report.ok, JSON.stringify(report.failures)).toBe(true);
   });
 
   test("fails when a function drops a parameter (exec options, process.exit code)", () => {
-    const execDropped = releasedHerdr.replace(
+    const execDropped = releasedOrbix.replace(
       "export function exec(command: string, args?: string[], options?: { cwd?: string; on?: string | null; timeout?: number }): Promise<ExecResult>;",
       "export function exec(command: string, args?: string[]): Promise<ExecResult>;",
     );
-    expect(execDropped).not.toBe(releasedHerdr);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, execDropped).ok).toBe(false);
+    expect(execDropped).not.toBe(releasedOrbix);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, execDropped).ok).toBe(false);
 
     const exitDropped = releasedKit.replace(
       "export function exit(code?: number): void;",
       "export function exit(): void;",
     );
     expect(exitDropped).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, exitDropped, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, exitDropped, releasedOrbix).ok).toBe(false);
   });
 
   test("fails when a handle method drops an optional parameter (Context.notify)", () => {
     const target = "    notify(target?: Entity): void;";
     const notifyDropped = releasedKit.split(target).join("    notify(): void;");
     expect(notifyDropped).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, notifyDropped, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, notifyDropped, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
@@ -460,21 +460,21 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       '    on_token_click(listener: (event: import("gpui-base").InlineTokenClickEvent, cx: Context) => void): NativeElement;',
     );
     expect(flattened).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, flattened, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, flattened, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
   test("fails when an optional property is removed from a global input options type (fetch headers?)", () => {
     const removedHeaders = releasedKit.replace("  headers?: Record<string, string>;", "");
     expect(removedHeaders).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, removedHeaders, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, removedHeaders, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
   test("fails when an optional property is removed from an output interface (PaneInfo.scroll?)", () => {
-    const removedScroll = releasedHerdr.replace("  scroll?: PaneScroll | null;", "");
-    expect(removedScroll).not.toBe(releasedHerdr);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, removedScroll);
+    const removedScroll = releasedOrbix.replace("  scroll?: PaneScroll | null;", "");
+    expect(removedScroll).not.toBe(releasedOrbix);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, removedScroll);
     expect(report.ok).toBe(false);
   });
 
@@ -500,35 +500,35 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "export function join(a: string, b: string): string;",
     );
     expect(joinBounded).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, joinBounded, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, joinBounded, releasedOrbix).ok).toBe(false);
 
     const joinMinIncreased = releasedKit.replace(
       "export function join(...parts: string[]): string;",
       "export function join(a: string, ...parts: string[]): string;",
     );
     expect(joinMinIncreased).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, joinMinIncreased, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, joinMinIncreased, releasedOrbix).ok).toBe(false);
 
     const joinNarrowed = releasedKit.replace(
       "export function join(...parts: string[]): string;",
       'export function join(...parts: "a"[]): string;',
     );
     expect(joinNarrowed).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, joinNarrowed, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, joinNarrowed, releasedOrbix).ok).toBe(false);
 
     const consoleDropped = releasedKit.replace(
       "log(...values: unknown[]): void;",
       "log(): void;",
     );
     expect(consoleDropped).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, consoleDropped, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, consoleDropped, releasedOrbix).ok).toBe(false);
 
     const nextTickDropped = releasedKit.replace(
       "export function nextTick(callback: (...args: unknown[]) => void, ...args: unknown[]): void;",
       "export function nextTick(callback: () => void): void;",
     );
     expect(nextTickDropped).not.toBe(releasedKit);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, nextTickDropped, releasedHerdr).ok).toBe(false);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, nextTickDropped, releasedOrbix).ok).toBe(false);
   });
 
   test("fails when a runtime re-export becomes type-only (gpui export type *)", () => {
@@ -537,21 +537,21 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       'export type * from "gpui-kit";',
     );
     expect(typeOnlyGpui).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, typeOnlyGpui, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, typeOnlyGpui, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
   test("fails when an optional field is removed from a union member (LinkClick.link.line) and allows adding one", () => {
-    const removedLine = releasedHerdr.replace("        line?: number;", "");
-    expect(removedLine).not.toBe(releasedHerdr);
-    expect(checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, removedLine).ok).toBe(false);
+    const removedLine = releasedOrbix.replace("        line?: number;", "");
+    expect(removedLine).not.toBe(releasedOrbix);
+    expect(checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, removedLine).ok).toBe(false);
 
-    const addedField = releasedHerdr.replace(
+    const addedField = releasedOrbix.replace(
       "        line?: number;",
       "        line?: number;\n        end_line?: number;",
     );
-    expect(addedField).not.toBe(releasedHerdr);
-    const addReport = checkApiCompatibility(releasedKit, releasedHerdr, releasedKit, addedField);
+    expect(addedField).not.toBe(releasedOrbix);
+    const addReport = checkApiCompatibility(releasedKit, releasedOrbix, releasedKit, addedField);
     expect(addReport.ok, JSON.stringify(addReport.failures)).toBe(true);
   });
 
@@ -561,12 +561,12 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "export interface InputRange { readonly start: number; end: number }",
     );
     expect(readonlyStart).not.toBe(releasedKit);
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, readonlyStart, releasedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, readonlyStart, releasedOrbix);
     expect(report.ok).toBe(false);
   });
 
   test("passes on doc-comment-only changes", () => {
-    const mutatedHerdr = releasedHerdr.replace(
+    const mutatedOrbix = releasedOrbix.replace(
       "/** The user's home directory. */",
       "/** The user's home directory (rewritten doc comment). */",
     );
@@ -574,7 +574,7 @@ describe("mod API lock (Gate 2: TypeScript compiler assignability)", () => {
       "/** An element with no layout of its own. */",
       "/** An element with no layout of its own (rewritten doc comment). */",
     );
-    const report = checkApiCompatibility(releasedKit, releasedHerdr, mutatedKit, mutatedHerdr);
+    const report = checkApiCompatibility(releasedKit, releasedOrbix, mutatedKit, mutatedOrbix);
     expect(report.ok, JSON.stringify(report.failures)).toBe(true);
   });
 });
@@ -585,7 +585,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
   test("kitchen-sink fixture type-checks and covers the entire API baseline", () => {
     const report = checkKitchenSinkCoverage(
       currentKit,
-      currentHerdr,
+      currentOrbix,
       fixturePath,
       KITCHEN_SINK_ALLOWLIST,
     );
@@ -621,7 +621,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
 
     const report = checkKitchenSinkCoverageSource(
       currentKit,
-      currentHerdr,
+      currentOrbix,
       mutated,
       KITCHEN_SINK_ALLOWLIST,
     );
@@ -632,7 +632,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
 
   test("automatically catches new orbix functions, non-style NativeElement methods, interfaces, default exports, object type aliases, and View methods", () => {
     const source = readFileSync(fixturePath, "utf8");
-    const extraHerdr = `${currentHerdr}\nexport function experimentalPing(): boolean;\n`;
+    const extraOrbix = `${currentOrbix}\nexport function experimentalPing(): boolean;\n`;
     const extraKit = `${currentKit
       .replace(
         "    // Style methods that take an argument.",
@@ -648,7 +648,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
       )}\ndeclare module "newmodule" {\n  export default function ping(): void;\n}\n`;
     const report = checkKitchenSinkCoverageSource(
       extraKit,
-      extraHerdr,
+      extraOrbix,
       source,
       KITCHEN_SINK_ALLOWLIST,
     );

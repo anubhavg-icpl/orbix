@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 
 const root = resolve(import.meta.dir, "..");
-const mediaDir = process.env.HERDR_NOTES_MEDIA_DIR || "/var/tmp/orbix-notes-media";
+const mediaDir = process.env.ORBIX_NOTES_MEDIA_DIR || "/var/tmp/orbix-notes-media";
 const limit = 1_500_000;
 export function version(value: string) {
   if (!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(value)) throw new Error("expected a version such as 0.1.7 (without v)");
@@ -92,7 +92,7 @@ async function clip(scene: string, v: string) {
   try {
     await run(["bash", sandbox, "up"], env);
     await run(["bash", script, "setup"], env);
-    action = Bun.spawn(["bash", script, "play"], { cwd: root, env: { ...env, HERDR_NOTES_POINTER_FILE: pointerFile }, stdout: "inherit", stderr: "inherit" });
+    action = Bun.spawn(["bash", script, "play"], { cwd: root, env: { ...env, ORBIX_NOTES_POINTER_FILE: pointerFile }, stdout: "inherit", stderr: "inherit" });
     const start = performance.now();
     for (let i = 0; i < 60; i++) {
       await Bun.sleep(Math.max(0, start + i * 1000 / 12 - performance.now()));

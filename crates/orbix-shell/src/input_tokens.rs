@@ -306,7 +306,7 @@ macro_rules! state_binding {
 }
 state_binding!(InputState, invoke_input, input_token_state_methods);
 state_binding!(TextareaState, invoke_textarea, textarea_token_state_methods);
-/// HERDR: the selection operations of a source editor, so scripts can format
+/// ORBIX: the selection operations of a source editor, so scripts can format
 /// the selection. Editors have no inline tokens.
 pub(crate) const EDITOR_METHODS: &[(&str, bool)] = &[
     ("selected_range", true),

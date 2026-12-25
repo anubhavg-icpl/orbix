@@ -1187,7 +1187,7 @@ pub(crate) mod exports {
         "Input",
         "InputState",
         "NumberInput",
-        // HERDR: source editor exports in gpui-base.
+        // ORBIX: source editor exports in gpui-base.
         "Editor",
         "EditorState",
         "Textarea",
@@ -1535,7 +1535,7 @@ impl ShellRuntime {
         *self.source_revision.borrow_mut() = Some(Box::new(provider));
     }
 
-    // HERDR: terminal links can be checked without running mod code.
+    // ORBIX: terminal links can be checked without running mod code.
     /// Compiles a module and checks a named export without evaluating the module.
     pub fn check_module(directory: &Path, entry: &str, export: &str) -> Result<()> {
         let runtime = Self::new_isolated()?;
@@ -1570,7 +1570,7 @@ impl ShellRuntime {
         })
     }
 
-    // HERDR: terminal link handlers run once per click, even without a view.
+    // ORBIX: terminal link handlers run once per click, even without a view.
     /// Invokes one export without mounting a view. The returned future owns the runtime
     /// so dropping it on window close also cancels the script's pending host work.
     pub fn call_module(
@@ -1784,7 +1784,7 @@ impl ShellRuntime {
         )
     }
 
-    // HERDR: the plain interpreter. In a long-lived window the JIT's upkeep ran
+    // ORBIX: the plain interpreter. In a long-lived window the JIT's upkeep ran
     // on the main thread and grew with every loaded mod copy (module
     // generations are never freed), freezing the window for seconds; mod JS
     // ran no faster with it outside tight numeric loops.
@@ -2144,7 +2144,7 @@ impl ShellRuntime {
         cx.set_global(RuntimeGlobal(Rc::downgrade(self)));
     }
 
-    /// HERDR: a new VM that becomes the application's default runtime, for a
+    /// ORBIX: a new VM that becomes the application's default runtime, for a
     /// host replacing one whose copies are still closing. [`Self::new`] refuses
     /// while the previous runtime is alive. Its copies keep it until they finish
     /// closing, and it is freed when the last of them drops it.
@@ -2154,7 +2154,7 @@ impl ShellRuntime {
         Ok(runtime)
     }
 
-    /// HERDR: how much of its heap ceiling this VM holds, from 0 to 1.
+    /// ORBIX: how much of its heap ceiling this VM holds, from 0 to 1.
     ///
     /// Each reload evaluates the application again in the same context, and
     /// QuickJS frees evaluated modules only with the context, so this grows
@@ -5517,7 +5517,7 @@ struct ApplicationModuleRegistration {
     sources: Rc<code_cache::SourceFiles>,
 }
 
-// HERDR: standalone entries use the same dependencies as views. Preparing
+// ORBIX: standalone entries use the same dependencies as views. Preparing
 // them needs no runtime, so a click can wait for Git off the UI thread.
 fn prepare_module(
     store: &GitDependencyStore,
@@ -6117,7 +6117,7 @@ globalThis.__gpui = (() => {
     return this;
   };
 
-  // HERDR: looping animation that never re-enters the script. `frames` shows
+  // ORBIX: looping animation that never re-enters the script. `frames` shows
   // one string after another as the element's text (a spinner); `loop` swings
   // a property between two values. Both run on a clock shared by every view,
   // so spinners stay in step, and only while the element is drawn.
@@ -6155,7 +6155,7 @@ globalThis.__gpui = (() => {
     return this;
   };
 
-  // HERDR: an svg turning once every `ms`, forever (a spinner), natively.
+  // ORBIX: an svg turning once every `ms`, forever (a spinner), natively.
   methods.spin = function (ms) {
     const period = finiteDuration(ms ?? 1000, "spin period");
     if (period < 100) throw new RangeError("spin period must be at least 100 milliseconds");
@@ -6233,7 +6233,7 @@ globalThis.__gpui = (() => {
   // an unknown button name is refused rather than falling back to the left one.
   methods.mouse_button = function (value) {
     value = String(value);
-    // HERDR: back and forward are the mouse's side buttons.
+    // ORBIX: back and forward are the mouse's side buttons.
     if (!["left", "right", "middle", "back", "forward"].includes(value)) {
       throw new TypeError(
         "mouse_button(value) must be left, right, middle, back or forward; got " +
@@ -6779,7 +6779,7 @@ globalThis.__gpui = (() => {
     release: () => __dock_release(handle),
   });
 
-  // HERDR: where the area is, the same three readers on both kinds of handle.
+  // ORBIX: where the area is, the same three readers on both kinds of handle.
   const scrollPosition = (handle) => ({
     offset: () => {
       const [x, y] = __scroll_offset(handle);
@@ -7328,7 +7328,7 @@ globalThis.__gpui = (() => {
     NumberInput: {
       new: (state) => element(__number_input_element(state.__handle)),
     },
-    // HERDR: code editor uses the same value/event lifecycle as TextareaState.
+    // ORBIX: code editor uses the same value/event lifecycle as TextareaState.
     EditorState: {
       new: (options = {}) => {
         const handle = __editor_state_new(JSON.stringify(options));
@@ -8466,7 +8466,7 @@ impl ShellRuntime {
                     ("on_window_mouse_up", "left") => "on_window_mouse_up_left",
                     ("on_window_mouse_up", "right") => "on_window_mouse_up_right",
                     ("on_window_mouse_up", "middle") => "on_window_mouse_up_middle",
-                    // HERDR: the mouse's side buttons.
+                    // ORBIX: the mouse's side buttons.
                     ("on_mouse_down", "back") => "on_mouse_down_back",
                     ("on_mouse_down", "forward") => "on_mouse_down_forward",
                     ("on_mouse_up", "back") => "on_mouse_up_back",
@@ -9955,7 +9955,7 @@ fn mouse_button_payload<'js>(
         match button {
             gpui::MouseButton::Right => "right",
             gpui::MouseButton::Middle => "middle",
-            // HERDR: the mouse's side buttons.
+            // ORBIX: the mouse's side buttons.
             gpui::MouseButton::Navigate(gpui::NavigationDirection::Back) => "back",
             gpui::MouseButton::Navigate(gpui::NavigationDirection::Forward) => "forward",
             _ => "left",

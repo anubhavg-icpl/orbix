@@ -366,7 +366,7 @@ $ProgressPreference = 'SilentlyContinue'
 $lock = [Threading.Mutex]::new($false, 'Local\OrbixAppWslKeepAwake')
 if (!$lock.WaitOne(5000)) { return }
 try {
-    $distro = $env:HERDR_WSL_DISTRO
+    $distro = $env:ORBIX_WSL_DISTRO
     if ($distro -match '[\s"]') {
         $distro = '"' + ($distro -replace '(\\*)"', '$1$1\"' -replace '(\\+)$', '$1$1') + '"'
     }
@@ -374,7 +374,7 @@ try {
     $session = (Get-Process -Id $PID).SessionId
     $keepers = Get-CimInstance Win32_Process -Filter "Name = 'wsl.exe' AND SessionId = $session" |
         Where-Object { $_.CommandLine -and $_.CommandLine.TrimEnd().EndsWith(" $arguments", [StringComparison]::OrdinalIgnoreCase) }
-    if ($env:HERDR_WSL_AWAKE -eq '1') {
+    if ($env:ORBIX_WSL_AWAKE -eq '1') {
         if (!$keepers) {
             Start-Process "$env:SystemRoot\System32\wsl.exe" -ArgumentList $arguments -WindowStyle Hidden
         }
@@ -390,8 +390,8 @@ try {
         .encode(script.encode_utf16().flat_map(u16::to_le_bytes).collect::<Vec<_>>());
     if let Err(error) = crate::spawn::command("powershell.exe")
         .args(["-NoProfile", "-NonInteractive", "-EncodedCommand", &script])
-        .env("HERDR_WSL_DISTRO", distro)
-        .env("HERDR_WSL_AWAKE", if start { "1" } else { "0" })
+        .env("ORBIX_WSL_DISTRO", distro)
+        .env("ORBIX_WSL_AWAKE", if start { "1" } else { "0" })
         .stdin(Stdio::null())
         .stdout(Stdio::null())
         .stderr(Stdio::inherit())

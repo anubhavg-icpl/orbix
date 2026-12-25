@@ -429,7 +429,7 @@ impl WindowsWindowInner {
             lparam,
             &self.state,
             |keystroke, prefer_character_input| {
-                // HERDR: prefer native WM_CHAR text when completing a pending dead key.
+                // ORBIX: prefer native WM_CHAR text when completing a pending dead key.
                 let prefer_character_input = prefer_character_input
                     || DEAD_KEYS.with(|state| state.prefers_text(&keystroke));
                 PlatformInput::KeyDown(KeyDownEvent {
@@ -1729,7 +1729,7 @@ fn process_key(vkey: VIRTUAL_KEY, scan_code: u16) -> (Option<String>, bool) {
     )
 }
 
-// HERDR: verify dead-key completion uses native text across windows.
+// ORBIX: verify dead-key completion uses native text across windows.
 #[cfg(test)]
 mod dead_key_tests {
     use super::parse_normal_key;

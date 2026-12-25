@@ -1,5 +1,5 @@
 name: Bug
-description: Something broke in Herdr or a shipped layout or mod.
+description: Something broke in Orbix or a shipped layout or mod.
 labels: [bug]
 body:
   - type: textarea
@@ -18,7 +18,7 @@ body:
   - type: input
     id: version
     attributes:
-      label: Herdr version
+      label: Orbix version
       description: Find it in Settings or run orbix-app --version.
     validations:
       required: true

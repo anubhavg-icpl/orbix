@@ -1,6 +1,6 @@
-# Herdr app
+# Orbix app
 
-The Herdr 2 desktop app (`orbix-app`): a native GPUI client of
+The Orbix 2 desktop app (`orbix-app`): a native GPUI client of
 [orbix-core](https://github.com/herdrdev/orbix-core). Can (`ogulcancelik`)
 maintains it.
 
@@ -73,7 +73,7 @@ checked on those systems, not only by cross-compiling.
 `just build`, `just test` (what CI runs, on Linux), `just check` (the tests).
 `just install` builds and installs the desktop app using the platform installer.
 On Windows it updates `%LOCALAPPDATA%\Programs\orbix-app` and the Start menu;
-quit and reopen Herdr to use the new build. Windows recipes use PowerShell by default;
+quit and reopen Orbix to use the new build. Windows recipes use PowerShell by default;
 `just --shell pwsh --shell-arg -Command <recipe>` uses pwsh.
 
 Never run a bare `target/*/orbix-app` (no arguments) on a machine where you
@@ -97,7 +97,7 @@ commits, single line, no AI co-author lines. Only Can releases (a `v*` tag, afte
 
 CHANGELOG.md: every release gets a `## [x.y.z] - YYYY-MM-DD` section
 (`### New` / `### Fixed`), written at release time from the commits since the
-last tag; Herdr shows it as the update notes. One line per change, in user
+last tag; Orbix shows it as the update notes. One line per change, in user
 words (what a person notices, not code), with the issue or PR number and
 `thanks @name` for contributors. Leave out internal changes and fixes for bugs
 that never shipped.

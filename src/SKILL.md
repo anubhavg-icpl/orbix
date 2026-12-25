@@ -1,6 +1,6 @@
 # orbix-app: drive the person's window
 
-Herdr shows spaces, tabs and panes. orbix-core (`oc`) runs their terminals
+Orbix shows spaces, tabs and panes. orbix-core (`oc`) runs their terminals
 and keeps them alive when the window closes. Use `orbix-app` only to change
 what the person sees. For starting, reading, messaging, waiting on or cleaning
 up agents and programs, read `oc --skill` and use oc.
@@ -140,7 +140,7 @@ the exit code and last output lines.
 On Windows, Settings → Machines can run "This computer" inside a WSL
 distribution. Choose Restart or run `app.restart` to apply a selection; until
 then the current environment stays active. If the selected distribution lacks
-orbix-core, Setup offers to install it there. Herdr keeps WSL running after
+orbix-core, Setup offers to install it there. Orbix keeps WSL running after
 closing the window. Switching environments lets the old distro stop.
 `app.restart` saves layout
 documents before relaunching and keeps terminals running; `app.update` requires
@@ -148,14 +148,14 @@ a downloaded update. Local folders, shells, and commands use that distribution,
 while the app home stays on Windows.
 
 A terminal started with oc opts into the window with `orbix.space=<id>`.
-`orbix.tab=<id>` chooses its tab; without it, Herdr creates a tab in that space.
+`orbix.tab=<id>` chooses its tab; without it, Orbix creates a tab in that space.
 Workers without a label or a pane stay hidden. Do not add labels just to run a
 background worker. Use app commands when the user wants to see a new tab or
 split, oc for orchestration that need not change the screen.
 
 Closing a pane, tab or space ends the terminals in it. Core ends their dependent
 children and keeps children started with `--outlive-parent` running. On cores
-older than 0.1.13, Herdr also ends hidden children when closing. `terminal.kill`
+older than 0.1.13, Orbix also ends hidden children when closing. `terminal.kill`
 always follows the sub-agent tree. Both walks stop at children with a pane or a
 `orbix.space` label. Core still applies parent-lifetime rules to every exit.
 
@@ -181,11 +181,11 @@ those files or the generated guide. The app rewrites them on start.
   that same color to round each pane. The focus line and program fill follow
   the curve. A lone pane still rounds when its frame is hidden.
   An enclosing container cover takes precedence.
-- Herdr (`main`) offers Pane gaps, Sidebar button, Space marks and Helpers
+- Orbix (`main`) offers Pane gaps, Sidebar button, Space marks and Helpers
   in Settings > Look.
   Pane gaps can be off or 4, 8 or 12 pixels. The sidebar button can fold
   the sidebar to a narrow rail or hide it. Space marks use colors or letters.
-  Helpers start shown or folded in the agents list, and Herdr remembers your
+  Helpers start shown or folded in the agents list, and Orbix remembers your
   own folds.
 - A layout can declare switches and short choices with root `options`.
   Settings > Look shows them for the active layout. Choices live in
@@ -212,11 +212,11 @@ those files or the generated guide. The app rewrites them on start.
   `"focus"` from `nextCommand()` and focuses its own keyboard handle.
 - A mod's `watchFolder(dir)` promise has `cancel()`; cancel it when the folder
   is no longer shown. It resolves with `[]` and releases only that call.
-- Shipped mods belong to Herdr: duplicate with `mod.clone` before editing.
+- Shipped mods belong to Orbix: duplicate with `mod.clone` before editing.
   Shipped layouts likewise use `layout.clone` for a personal copy.
   Discover required arguments with `orbix-app commands`.
 - `InputState`, `TextareaState` and `EditorState` use `focus()` to take the
-  keyboard and `blur()` to hand it back to Herdr. `release()` frees the state.
+  keyboard and `blur()` to hand it back to Orbix. `release()` frees the state.
 - Save to reload. A broken save keeps the old version running and reports
   an error in `status`; a still-working screen is not proof the edit worked.
 - Make only the requested change. Don't touch unrelated mods or settings.
@@ -264,7 +264,7 @@ capture or permissions. It needs a running window that has drawn a frame;
 
 ## Problems and safety
 
-If Herdr misbehaves, `orbix-app feedback "<what happened>"` drafts a report.
+If Orbix misbehaves, `orbix-app feedback "<what happened>"` drafts a report.
 The person reviews and sends it; it does not silently send feedback.
 
 Never experiment with pointer/key automation on the person's real display.
