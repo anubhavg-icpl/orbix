@@ -10,7 +10,7 @@ docs:
 
 [windows]
 docs:
-    $env:HC_UPDATE_DOCS='1'; cargo test --locked -p herdr-core --test cli_docs
+    $env:HC_UPDATE_DOCS='1'; cargo test --locked -p orbix-core --test cli_docs
 
 [unix]
 docs-check:
@@ -18,7 +18,7 @@ docs-check:
 
 [windows]
 docs-check:
-    Remove-Item Env:HC_UPDATE_DOCS -ErrorAction SilentlyContinue; cargo test --locked -p herdr-core --test cli_docs
+    Remove-Item Env:HC_UPDATE_DOCS -ErrorAction SilentlyContinue; cargo test --locked -p orbix-core --test cli_docs
 
 [unix]
 test:
@@ -69,13 +69,13 @@ pre-release: check docs-check
     last=$(git describe --tags --abbrev=0 --match 'v*')
     echo; echo "Since $last:"; git log --oneline "$last"..HEAD
     echo
-    if git diff --quiet "$last"..HEAD -- crates/herdr-core/src/SKILL.md; then
-      echo "review: the agent manual (hc --skill, crates/herdr-core/src/SKILL.md) is unchanged since $last. Does it still match the changes above?"
+    if git diff --quiet "$last"..HEAD -- crates/orbix-core/src/SKILL.md; then
+      echo "review: the agent manual (hc --skill, crates/orbix-core/src/SKILL.md) is unchanged since $last. Does it still match the changes above?"
     else
       echo "review: the agent manual (hc --skill) changed since $last. Read it once more."
     fi
     echo "review: README.md and docs/ describe the changes above."
-    echo "review: skills/herdr-core/SKILL.md only says when to use hc; change it only if that changed."
+    echo "review: skills/orbix-core/SKILL.md only says when to use hc; change it only if that changed."
 
 # Bump the version, refresh the schema snapshots, commit. Tags nothing.
 [unix]
@@ -87,12 +87,12 @@ release-prepare version:
     git fetch origin master --tags
     @git merge-base --is-ancestor origin/master HEAD || { echo "error: behind origin/master"; exit 1; }
     @! git rev-parse -q --verify "refs/tags/v{{version}}" >/dev/null || { echo "error: v{{version}} already exists"; exit 1; }
-    sed -i.bak 's/^version = ".*"/version = "{{version}}"/' crates/herdr-core/Cargo.toml && rm -f crates/herdr-core/Cargo.toml.bak
-    sed -i.bak '/^name = "herdr-core"$/ { n; s/^version = ".*"$/version = "{{version}}"/; }' Cargo.lock && rm -f Cargo.lock.bak
-    HC_UPDATE_SCHEMA=1 cargo test --locked -p herdr-core --test m0
+    sed -i.bak 's/^version = ".*"/version = "{{version}}"/' crates/orbix-core/Cargo.toml && rm -f crates/orbix-core/Cargo.toml.bak
+    sed -i.bak '/^name = "orbix-core"$/ { n; s/^version = ".*"$/version = "{{version}}"/; }' Cargo.lock && rm -f Cargo.lock.bak
+    HC_UPDATE_SCHEMA=1 cargo test --locked -p orbix-core --test m0
     cp schema/hc.openrpc.json schema/released.openrpc.json
     just check
-    git add Cargo.lock crates/herdr-core/Cargo.toml schema
+    git add Cargo.lock crates/orbix-core/Cargo.toml schema
     git commit -m "chore: release {{version}}"
     @echo "v{{version}} prepared. Review it, then: just release-publish {{version}}"
 
@@ -100,7 +100,7 @@ release-prepare version:
 [unix]
 release-publish version:
     @[ -z "$(git status --porcelain)" ] || { echo "error: working tree must be clean"; exit 1; }
-    @grep -q '^version = "{{version}}"' crates/herdr-core/Cargo.toml || { echo "error: this checkout is not {{version}}; run just release-prepare {{version}}"; exit 1; }
+    @grep -q '^version = "{{version}}"' crates/orbix-core/Cargo.toml || { echo "error: this checkout is not {{version}}; run just release-prepare {{version}}"; exit 1; }
     @! git rev-parse -q --verify "refs/tags/v{{version}}" >/dev/null || { echo "error: v{{version}} already exists"; exit 1; }
     git push origin HEAD:master
     @sha="$(git rev-parse HEAD)"; run=""; \

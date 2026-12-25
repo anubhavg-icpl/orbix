@@ -60,15 +60,15 @@ See [machines](machines.md).
 
 | Item | Default |
 | --- | --- |
-| Unix state | `~/.local/state/herdr-core/<session>/` |
-| Unix config | `~/.config/herdr-core/config.toml` |
-| Windows state | `%LOCALAPPDATA%\herdr-core\<session>\` |
-| Windows config | `%APPDATA%\herdr-core\config.toml` |
+| Unix state | `~/.local/state/orbix-core/<session>/` |
+| Unix config | `~/.config/orbix-core/config.toml` |
+| Windows state | `%LOCALAPPDATA%\orbix-core\<session>\` |
+| Windows config | `%APPDATA%\orbix-core\config.toml` |
 | Templates | A templates directory beside the config file |
 
 `XDG_STATE_HOME` and `XDG_CONFIG_HOME` override the state and config homes on both platforms.
-On Unix, sockets live under `$XDG_RUNTIME_DIR/herdr-core/` when set.
-Otherwise core uses `/run/user/<uid>/herdr-core/` if that runtime directory exists, then falls back to the session's state directory.
+On Unix, sockets live under `$XDG_RUNTIME_DIR/orbix-core/` when set.
+Otherwise core uses `/run/user/<uid>/orbix-core/` if that runtime directory exists, then falls back to the session's state directory.
 The client socket is named `<session>.sock`; holder sockets sit beside it.
 On Windows, pipe names include the account name and session.
 
@@ -101,11 +101,11 @@ When the signing profile is configured, the workflow signs and verifies the exec
 If the profile is unset, it publishes unsigned builds. Windows may block those builds.
 Do not assume every downloaded build is signed.
 
-`hc update --from /path/to/herdr-core` installs a local build instead of downloading one.
+`hc update --from /path/to/orbix-core` installs a local build instead of downloading one.
 Only use a build you trust. The updater's compatibility checks are not a review of its code.
 
-On macOS, a release that ships `Herdr Core.app` installs as that bundle when hc is installed under your home folder and not as root.
-With the default release service, the installer and `hc update` refuse the bundle unless `codesign` finds it signed by Herdr's Apple team (`2W9652Q7QR`) with identifier `dev.herdr.core`.
+On macOS, a release that ships `Orbix Core.app` installs as that bundle when hc is installed under your home folder and not as root.
+With the default release service, the installer and `hc update` refuse the bundle unless `codesign` finds it signed by Orbix's Apple team (`2W9652Q7QR`) with identifier `dev.herdr.core`.
 Once hc runs from the bundle, an update will not replace it with a bare executable.
-As root or outside your home folder, they install the plain `herdr-core` executable, checked only by its SHA-256.
-With another `HERDR_RELEASES_URL`, or `hc update --from` a bundle, an ad-hoc signature with that identifier is enough, so that service or file is trusted as it is.
+As root or outside your home folder, they install the plain `orbix-core` executable, checked only by its SHA-256.
+With another `ORBIX_RELEASES_URL`, or `hc update --from` a bundle, an ad-hoc signature with that identifier is enough, so that service or file is trusted as it is.

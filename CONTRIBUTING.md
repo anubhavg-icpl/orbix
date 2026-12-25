@@ -1,6 +1,6 @@
 # Contributing
 
-Report bugs and request features in [issues](https://github.com/herdrdev/herdr-core/issues). Discuss bigger changes there before writing a PR. Keep PRs small and add tests for behavior changes.
+Report bugs and request features in [issues](https://github.com/herdrdev/orbix-core/issues). Discuss bigger changes there before writing a PR. Keep PRs small and add tests for behavior changes.
 
 Core is an agent-neutral terminal runtime, not a multiplexer. We don't add per-agent integrations or hooks. Agent status comes only from OSC 7501; see [core's status docs](schema/README.md#status). Agent-specific status support belongs in the program or its integration, not core.
 
@@ -23,7 +23,7 @@ rustup target add x86_64-pc-windows-msvc
 ## Checks
 
 ```sh
-cargo build --locked -p herdr-core
+cargo build --locked -p orbix-core
 just check
 just docs-check
 ```

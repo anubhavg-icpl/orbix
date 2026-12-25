@@ -39,8 +39,8 @@ Machines
                               (--via 'fly ssh console -a x --pty=false -C')
 
 No terminal
-  stream --on m <cmd>         pipe bytes through a Herdr Network command
-  forward m <port|here:there> forward a loopback port over Herdr Network
+  stream --on m <cmd>         pipe bytes through an Orbix Network command
+  forward m <port|here:there> forward a loopback port over Orbix Network
   exec [--on m] <cmd>         run it, print exactly what it wrote, exit with its code
                               (-i: feed it what is piped in)
   file read|write|edit [--on m] <path>
@@ -61,7 +61,7 @@ kill, rm, wait and interrupt pick one when it's left out.
 Options: --json (default when piped; run and read print text), -V --version,
 --licenses (what hc includes, and their licenses).
 Per command: hc <command> --help
-Settings: ~/.config/herdr-core/config.toml. notes = false: hc types nothing
+Settings: ~/.config/orbix-core/config.toml. notes = false: hc types nothing
 on its own (no notes to parent agents, no <hc> tags on messages).
 shell = ["nu"] overrides the shell for new terminals and keep recovery.
 draft_wait = 60: seconds a draft holds sends and notes after your last key;
@@ -218,12 +218,12 @@ Options:
 ## hc forward
 
 ```text
-Forward a local loopback port to a Herdr Network machine
+Forward a local loopback port to an Orbix Network machine
 
 Usage: hc forward [OPTIONS] <MACHINE> <PORT|LOCAL:REMOTE>
 
 Arguments:
-  <MACHINE>            Herdr Network machine serving the remote port
+  <MACHINE>            Orbix Network machine serving the remote port
   <PORT|LOCAL:REMOTE>  One port for both ends, or separate local and remote ports
 
 Options:
@@ -592,7 +592,7 @@ Usage: hc server restart [OPTIONS]
 
 Options:
       --fresh
-          Take this shell's environment for new terminals; run from a terminal outside Herdr
+          Take this shell's environment for new terminals; run from a terminal outside Orbix
 
       --json
           JSON output even in a terminal
@@ -636,7 +636,7 @@ Options:
 ## hc stream
 
 ```text
-Stream binary stdin, stdout and stderr through Herdr Network
+Stream binary stdin, stdout and stderr through Orbix Network
 
 Usage: hc stream [OPTIONS] --on <MACHINE> <ARGV>...
 
@@ -645,7 +645,7 @@ Arguments:
 
 Options:
       --json          JSON output even in a terminal
-      --on <MACHINE>  Herdr Network machine to run on
+      --on <MACHINE>  Orbix Network machine to run on
       --cwd <CWD>     Directory on that machine (defaults to its home)
   -h, --help          Print help
 ```
@@ -653,7 +653,7 @@ Options:
 ## hc templates
 
 ```text
-Templates you can run by name (~/.config/herdr-core/templates)
+Templates you can run by name (~/.config/orbix-core/templates)
 
 Usage: hc templates [OPTIONS]
 
@@ -670,7 +670,7 @@ Swap this hc for another build and restart (terminals keep running)
 Usage: hc update [OPTIONS]
 
 Options:
-      --from <FILE>      A herdr-core binary to use (default: download the latest release)
+      --from <FILE>      An orbix-core binary to use (default: download the latest release)
       --json             JSON output even in a terminal
       --version <X.Y.Z>  At least this release (`0.1.4`): nothing changes when this hc is already that or newer
       --force            Allow an older version (saved state only moves forward), or a release of another protocol generation

@@ -1,4 +1,4 @@
-# herdr-core API
+# orbix-core API
 
 `hc.openrpc.json` is the whole request/response API as an
 [OpenRPC](https://open-rpc.org) document: every method with its params,

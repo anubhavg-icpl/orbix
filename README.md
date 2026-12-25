@@ -1,4 +1,4 @@
-# herdr-core (`hc`)
+# orbix-core (`hc`)
 
 `hc` runs programs and coding agents in terminals that stay alive after you leave.
 Agents can start other agents, send them work, and hear back; you can attach to any terminal and take over.
@@ -32,7 +32,7 @@ use the user and system environment, including PATH.
 
 Updates and `hc server restart` keep the running core's environment.
 Use `hc server start` for a stopped core or `hc server restart --fresh` to
-adopt the environment of a shell outside Herdr.
+adopt the environment of a shell outside Orbix.
 An update that starts the replacement implicitly without a saved environment
 uses the platform defaults.
 
@@ -75,8 +75,8 @@ saves nothing starts blank.
 
 With no program, `hc run --bg` starts the machine's shell: `$SHELL` (or
 `/bin/sh`) on Unix, PowerShell 7 on Windows if available, else Windows PowerShell.
-Override it in `~/.config/herdr-core/config.toml` (Windows:
-`%APPDATA%\herdr-core\config.toml`, or `$XDG_CONFIG_HOME/herdr-core/config.toml`
+Override it in `~/.config/orbix-core/config.toml` (Windows:
+`%APPDATA%\orbix-core\config.toml`, or `$XDG_CONFIG_HOME/orbix-core/config.toml`
 when set):
 
 ```toml
@@ -179,7 +179,7 @@ You need Rust, Zig 0.16, and just. CI pins the Rust version in [.github/workflow
 
 ```sh
 git submodule update --init --depth 1
-cargo build --locked -p herdr-core
+cargo build --locked -p orbix-core
 just check
 ```
 

@@ -8,14 +8,14 @@ nice -n 10 cargo build --locked --release
 bin="${HC_INSTALL_DIR:-$HOME/.local/bin}"
 mkdir -p "$bin"
 if [ "$(uname -s)" = Darwin ]; then
-  app="target/release/Herdr Core.app"
+  app="target/release/Orbix Core.app"
   rm -rf "$app"
-  sh scripts/mac-bundle target/release/herdr-core "$app"
+  sh scripts/mac-bundle target/release/orbix-core "$app"
   bash scripts/mac-sign "$app"
-  "$app/Contents/MacOS/herdr-core" --hc-install-bundle "$app/Contents/MacOS/herdr-core" "$bin/herdr-core"
+  "$app/Contents/MacOS/orbix-core" --hc-install-bundle "$app/Contents/MacOS/orbix-core" "$bin/orbix-core"
 else
-  install -m 755 target/release/herdr-core "$bin/herdr-core.new"
-  mv -f "$bin/herdr-core.new" "$bin/herdr-core"
+  install -m 755 target/release/orbix-core "$bin/orbix-core.new"
+  mv -f "$bin/orbix-core.new" "$bin/orbix-core"
 fi
-[ -e "$bin/hc" ] || [ -L "$bin/hc" ] || ln -s herdr-core "$bin/hc"
-sh scripts/restart-core.sh "$bin/herdr-core"
+[ -e "$bin/hc" ] || [ -L "$bin/hc" ] || ln -s orbix-core "$bin/hc"
+sh scripts/restart-core.sh "$bin/orbix-core"
