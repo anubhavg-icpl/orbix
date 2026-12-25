@@ -1,13 +1,13 @@
 //! The app's own updates. An installed app (Linux: `~/.local/share/orbix-app`,
-//! macOS: `Orbix.app`) checks `releases.orbix.dev/app/latest.json` a little
+//! macOS: `Orbix.app`) checks `<ORBIX_RELEASES_URL>/app/latest.json` a little
 //! after it opens and every hour, downloads a newer build for this
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
 //! The frame then shows "Restart"; the swap happens on restart or the next
 //! quit, or before opening the next window after a crash. The first start
 //! after a swap runs `oc update` for the core.
 //!
-//! A build from source never updates: only `scripts/package` (the release
-//! builds) sets `ORBIX_APP_RELEASE`. `scripts/install-macos` makes a
+//! No release server is built in: only `ORBIX_RELEASES_URL` names one, and
+//! without it nothing checks or downloads. `scripts/install-macos` makes a
 //! Orbix.app too, so the install's shape alone can't tell.
 //!
 //! The core is checked on the same clock (`core/latest.json`): a newer core
@@ -70,8 +70,9 @@ fn target() -> String {
     format!("{os}-{}", std::env::consts::ARCH)
 }
 
-fn releases() -> String {
-    std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into())
+/// The release server's base URL, when `ORBIX_RELEASES_URL` names one.
+pub(crate) fn releases() -> Option<String> {
+    std::env::var("ORBIX_RELEASES_URL").ok().filter(|u| !u.is_empty())
 }
 /// The core the app runs, from its `server.status`, and a newer release waiting.
 #[derive(Clone, Default, serde::Serialize)]
@@ -105,13 +106,9 @@ pub fn set_core(version: Option<String>, managed: Option<String>) {
     }
 }
 
+/// An installed app, once a release server is configured.
 fn checks_app() -> Option<PathBuf> {
-    root().filter(|_| option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("ORBIX_RELEASES_URL").is_some())
-}
-
-/// A release build checks the core; a source build only when pointed at a test release server.
-fn checks_core() -> bool {
-    option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("ORBIX_RELEASES_URL").is_some()
+    root().filter(|_| releases().is_some())
 }
 
 #[derive(Default)]
@@ -249,7 +246,7 @@ impl Updater {
         }
     }
 
-    fn check(&self, app: Option<&Path>, check_core_release: bool, releases: &str, manual: bool) -> Duration {
+    fn check(&self, app: Option<&Path>, releases: &str, manual: bool) -> Duration {
         let allowed = || manual || self.state.lock().unwrap().mode != UpdateMode::Off;
         let mut succeeded = true;
         if let Some(root) = app && allowed()
@@ -259,7 +256,7 @@ impl Updater {
             crate::telemetry::count("app_update_failed");
             succeeded = false;
         }
-        if check_core_release && allowed() && let Err(error) = check_core_from(releases) {
+        if allowed() && let Err(error) = check_core_from(releases) {
             tracing::warn!("core update check: {error}");
             succeeded = false;
         }
@@ -391,17 +388,16 @@ pub fn download() -> Result<(), &'static str> {
     UPDATER.download()
 }
 
-/// Release builds start the worker even in Off, where it waits for a manual check or a mode change.
+/// With a release server, the worker starts even in Off, where it waits for a manual check or a mode change.
 pub fn start() {
     if disabled_by_env() {
         return;
     }
-    let app = checks_app();
-    let core = checks_core();
-    if app.is_none() && !core {
-        tracing::info!("a build from source: no updates");
+    let Some(releases) = releases() else {
+        tracing::info!("ORBIX_RELEASES_URL is not set: no release server, no updates");
         return;
-    }
+    };
+    let app = checks_app();
     {
         let mut state = UPDATER.state.lock().unwrap();
         state.checks = true;
@@ -409,12 +405,11 @@ pub fn start() {
         state.ready = app.as_deref().and_then(verified_stage);
     }
     std::thread::spawn(move || {
-        let releases = releases();
         let mut deadline = Instant::now() + Duration::from_secs(10);
         loop {
             match UPDATER.next_action(deadline) {
                 Action::Check { manual } => {
-                    let wait = UPDATER.check(app.as_deref(), core, &releases, manual);
+                    let wait = UPDATER.check(app.as_deref(), &releases, manual);
                     deadline = Instant::now() + wait;
                 }
                 Action::Download(release) => {
@@ -898,7 +893,7 @@ pub fn after_update(connected: std::sync::Arc<crate::oc::Core>) {
             }
             core.updating = true;
         }
-        let latest = latest_core(&releases()).map_err(|e| tracing::warn!("core release check after app update: {e}")).ok();
+        let latest = releases().and_then(|releases| latest_core(&releases).map_err(|e| tracing::warn!("core release check after app update: {e}")).ok());
         if !automatic_updates() {
             CORE.lock().unwrap().updating = false;
             return;
@@ -1102,14 +1097,14 @@ mod tests {
         assert!(matches!(action, Action::Check { manual: true }));
         check.join().unwrap();
         let request_paths = || std::mem::take(&mut *requests.lock().unwrap());
-        assert_eq!(updater.check(Some(&root), true, &releases, true), EVERY);
+        assert_eq!(updater.check(Some(&root), &releases, true), EVERY);
         assert_eq!(request_paths(), ["/app/latest.json", "/core/latest.json"]);
         assert_eq!(core().ready.as_deref(), Some("99.0.0"));
         assert_eq!(updater.state.lock().unwrap().available(), Some("99.0.0"));
 
         updater.set_mode(UpdateMode::Notify);
         assert!(matches!(updater.next_action(Instant::now() + EVERY), Action::Check { manual: false }));
-        assert_eq!(updater.check(Some(&root), true, &releases, false), EVERY);
+        assert_eq!(updater.check(Some(&root), &releases, false), EVERY);
         assert_eq!(request_paths(), ["/app/latest.json", "/core/latest.json"]);
         assert!(!beside(&root, ".new").exists());
 
@@ -1129,7 +1124,7 @@ mod tests {
         let auto_root = work.join("auto-install");
         let auto = Updater::default();
         assert!(matches!(auto.next_action(Instant::now()), Action::Check { manual: false }));
-        assert_eq!(auto.check(Some(&auto_root), true, &releases, false), EVERY);
+        assert_eq!(auto.check(Some(&auto_root), &releases, false), EVERY);
         assert_eq!(request_paths(), ["/app/latest.json", "/app/99.0.0/changelog.md", "/app.tar.gz", "/core/latest.json"]);
         for root in [root, auto_root] {
             assert_eq!(staged_version(&root).as_deref(), Some("99.0.0"));
@@ -1169,7 +1164,7 @@ mod tests {
         for manager in ["nix", "homebrew", "mise", "system package manager"] {
             CORE.lock().unwrap().error = Some("an earlier update failed".into());
             set_core(Some("0.1.18".into()), Some(manager.into()));
-            check_core_from(&releases()).unwrap();
+            check_core_from(&releases().unwrap()).unwrap();
             assert_eq!(core().ready.as_deref(), Some("0.1.20"));
             update_core();
             let state = core();
@@ -1333,7 +1328,7 @@ mod tests {
     #[ignore = "downloads the current release; runs real codesign on isolated bundles"]
     fn macos_unpack_preserves_release_signature_and_prepares_dev_builds() {
         let version = env!("CARGO_PKG_VERSION");
-        let manifest: serde_json::Value = serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases())).unwrap()).unwrap();
+        let manifest: serde_json::Value = serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases().expect("ORBIX_RELEASES_URL")).unwrap()).unwrap()).unwrap();
         let work = std::env::temp_dir().join(format!("orbix-signature-test-{}", std::process::id()));
         let signed = work.join("signed");
         let reference = work.join("reference");

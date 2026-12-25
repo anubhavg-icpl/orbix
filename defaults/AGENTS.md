@@ -1003,8 +1003,7 @@ What's about the user, never a look:
   Check now or `app.check_updates`. In both modes, choose Download and then Restart
   to update. Core updates are manual. A nonempty `ORBIX_APP_NO_UPDATE` value
   other than `0` or `false` overrides the setting and disables in-app updates.
-  On macOS, Finder and Dock launches don’t inherit shell environment variables.
-  Set `"updates": "off"` in `settings.json` for GUI installs, including Homebrew casks.
+  Nothing is checked unless `ORBIX_RELEASES_URL` names a release server.
   Package-managed cores stay with their package manager; Settings shows available releases.
   A core update error can be dismissed with its × or `overlay.close {id:"core-update-error"}`
   until the error changes or the update recovers.
@@ -1012,7 +1011,7 @@ What's about the user, never a look:
   its What's new button opens the waiting update's release range, or this
   version's notes, in the What's new window. Reading never clears the waiting-update dot.
   Rare spotlight releases open What’s new after restart, once; otherwise a
-  quiet Updated pill lasts for that launch. A build from source never updates.
+  quiet Updated pill lasts for that launch.
   Curated notes come from the bundled root `CHANGELOG.md`; remote notes and
   media are optional. `update-notes.json` records the last successful app
   version and presented spotlights; `update-notes-cache.md` caches remote

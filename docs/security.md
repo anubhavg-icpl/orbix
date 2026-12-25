@@ -29,10 +29,10 @@ Remote connections use SSH through the core.
 
 ## Updates and signing
 
-Installed releases check the Orbix release service, download an update, and check its SHA-256 checksum against the release manifest before unpacking it.
+No update server is built in: the app checks for updates only when `ORBIX_RELEASES_URL` names a release service. Without it, nothing is checked or downloaded.
+With one, the app downloads an update from that service and checks its SHA-256 checksum against the release manifest before unpacking it.
 In Automatic mode, the app switches to the downloaded version on quit. Notify only fetches release metadata hourly and downloads on request. Off checks only on request. In Notify only and Off, a staged update applies when you choose Restart to update. Set `ORBIX_APP_NO_UPDATE=1` to disable in-app checks and updates.
-On macOS, Finder and Dock launches don’t inherit shell environment variables. Set `"updates": "off"` in `settings.json` to turn off automatic updates for GUI installs, including Homebrew casks.
-Source builds do not update themselves. Core updates run through the core's updater. The app only starts a core update automatically in Automatic mode, after an app update.
+Core updates run through the core's updater. The app only starts a core update automatically in Automatic mode, after an app update.
 
 A checksum from the same service detects a damaged download; it is not an independent signature on the manifest.
 The app does not verify a separate cryptographic signature on update manifests.
