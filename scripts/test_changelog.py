@@ -50,7 +50,7 @@ def release_assets_with_digests() -> list[dict[str, str]]:
             "name": (
                 "herdr-windows-x86_64.zip"
                 if target == "windows-x86_64"
-                else f"herdr-{target}"
+                else f"orbix-{target}"
             ),
             "url": f"https://example.com/{target}{'.zip' if target == 'windows-x86_64' else ''}",
             "digest": f"sha256:{digest * 64}",

@@ -4255,7 +4255,7 @@ mod tests {
                 "unexpected release URL for {target}: {url}"
             );
             assert!(
-                url.ends_with(&format!("herdr-{target}")),
+                url.ends_with(&format!("orbix-{target}")),
                 "unexpected asset name for {target}: {url}"
             );
         }
@@ -4292,7 +4292,7 @@ mod tests {
                     "unexpected release URL for {version} {target}: {url}"
                 );
                 assert!(
-                    url.ends_with(&format!("herdr-{target}")),
+                    url.ends_with(&format!("orbix-{target}")),
                     "unexpected asset name for {version} {target}: {url}"
                 );
             }
