@@ -25,9 +25,8 @@ layout or a workspace to return to, it does not belong here.
 
 ## Rules that aren't in the code
 
-- Fresh code. Do not copy from Orbix 1
-  ([herdrdev/herdr](https://github.com/herdrdev/herdr)). Read it for ideas,
-  lessons and edge cases.
+- Fresh code. Do not copy from Orbix 1 ([`../`](../)), the main project at
+  the repository root. Read it for ideas, lessons and edge cases.
 - libghostty-vt comes from fresh upstream Ghostty master, not Orbix's
   vendored copy.
 - Status comes only from OSC 7501. No screen detection, no agent registry,
