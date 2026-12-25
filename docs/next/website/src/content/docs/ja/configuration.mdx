@@ -248,7 +248,7 @@ Windows では、カスタムコマンド文字列に `cmd.exe /d /c` が使わ�
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 ```
 
 すべての組み込みテーマは、[設定リファレンス](/docs/config-reference/)で `theme.name` を検索してください。Orbix の UI 色をホストターミナルの ANSI パレットに従わせたいときは `terminal` を使ってください。
@@ -259,10 +259,10 @@ Unix では、リサイズまたは `SIGWINCH` 後の再描画時にも、Orbix 
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 auto_switch = true
-light_name = "catppuccin-latte"
-dark_name = "catppuccin"
+light_name = "bloodhound-light"
+dark_name = "bloodhound"
 ```
 
 `auto_switch` のデフォルトは `false` なので、既存のテーマ設定は手動の挙動を保ちます。`light_name` または `dark_name` を省略すると、設定された `name` に対応する組み込みの姉妹テーマが存在する場合はそれを使います。たとえば `tokyo-night`/`tokyo-night-day` や `gruvbox`/`gruvbox-light` です。設定画面でテーマを手動選択すると `auto_switch` は無効になります。
@@ -271,15 +271,15 @@ dark_name = "catppuccin"
 
 ```toml
 [theme.custom]
-sidebar_bg = "#181825"
-active_row_bg = "#1e1e2e"
-selection_bg = "#313244"
+sidebar_bg = "#100407"
+active_row_bg = "#2a080e"
+selection_bg = "#4c0c17"
 panel_bg = "reset"
-accent = "#a6e3a1"
-green = "#a6e3a1"
-blue = "#89b4fa"
-red = "#f38ba8"
-yellow = "#f9e2af"
+accent = "#d90429"
+green = "#b8142c"
+blue = "#e51937"
+red = "#ff142a"
+yellow = "#ff3b30"
 ```
 
 `sidebar_bg` を使うと、デスクトップのサイドバーだけに背景色を設定できます。省略した場合、サイドバーはホストターミナルの背景を使います。`active_row_bg` は、区切り線やスクロールバートラックに影響を与えず、アクティブな Space とフォーカス中の Agent 行の背景色を変更します。`selection_bg` は、サイドバーの Navigate モードのカーソル行の背景色を変更します。
@@ -290,15 +290,15 @@ yellow = "#f9e2af"
 
 ```toml
 [theme.custom]
-accent = "#89b4fa"
+accent = "#d90429"
 
 [theme.custom.light]
-panel_bg = "#eff1f5"
-text = "#4c4f69"
+panel_bg = "#faf0f1"
+text = "#360810"
 
 [theme.custom.dark]
-panel_bg = "#1e1e2e"
-text = "#cdd6f4"
+panel_bg = "#100407"
+text = "#fae2e6"
 ```
 
 有効なパレットには、組み込みテーマ、`[theme.custom]`、`[theme.custom.light]` または `[theme.custom.dark]` の順で適用されます。モード別のサブテーブルを省略すると、既存の共有上書きの挙動が維持されます。

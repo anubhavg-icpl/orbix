@@ -90,7 +90,59 @@ impl Palette {
         }
     }
 
-    /// Catppuccin Mocha — the default.
+    /// Bloodhound — the default full visceral blood-red theme.
+    pub fn bloodhound() -> Self {
+        Self {
+            accent_fg: None,
+            accent: Color::Rgb(217, 4, 41), // vivid arterial bloodhound red
+            panel_bg: Color::Rgb(16, 4, 7),
+            sidebar_bg: Color::Reset,
+            active_row_bg: Color::Rgb(42, 8, 14),
+            selection_bg: Color::Rgb(76, 12, 23),
+            surface0: Color::Rgb(36, 7, 12),
+            surface1: Color::Rgb(62, 11, 20),
+            surface_dim: Color::Rgb(28, 6, 10),
+            overlay0: Color::Rgb(158, 78, 89),
+            overlay1: Color::Rgb(189, 104, 115),
+            text: Color::Rgb(250, 226, 230),
+            subtext0: Color::Rgb(219, 167, 175),
+            mauve: Color::Rgb(201, 24, 58),  // deep venous carmine
+            green: Color::Rgb(184, 20, 44),  // coagulated crimson idle/ok
+            yellow: Color::Rgb(255, 59, 48), // arterial vermilion working
+            red: Color::Rgb(255, 20, 42),    // hot blood alert/blocked
+            blue: Color::Rgb(229, 25, 55),   // bloodhound crimson marker
+            teal: Color::Rgb(255, 82, 99),   // oxygenated scarlet done
+            peach: Color::Rgb(235, 64, 52),  // blood-ember warning
+        }
+    }
+
+    /// Bloodhound Light — deep crimson ink on pale blood-tinted bone parchment.
+    pub fn bloodhound_light() -> Self {
+        Self {
+            accent_fg: None,
+            accent: Color::Rgb(177, 6, 15),
+            panel_bg: Color::Rgb(250, 240, 241),
+            sidebar_bg: Color::Reset,
+            active_row_bg: Color::Rgb(236, 208, 213),
+            selection_bg: Color::Rgb(242, 186, 195),
+            surface0: Color::Rgb(235, 210, 214),
+            surface1: Color::Rgb(222, 186, 192),
+            surface_dim: Color::Rgb(236, 208, 213),
+            overlay0: Color::Rgb(150, 88, 97),
+            overlay1: Color::Rgb(125, 62, 72),
+            text: Color::Rgb(54, 8, 16),
+            subtext0: Color::Rgb(102, 34, 45),
+            mauve: Color::Rgb(163, 16, 48),
+            green: Color::Rgb(148, 14, 34),
+            yellow: Color::Rgb(199, 34, 22),
+            red: Color::Rgb(217, 4, 41),
+            blue: Color::Rgb(177, 6, 15),
+            teal: Color::Rgb(191, 29, 52),
+            peach: Color::Rgb(186, 45, 32),
+        }
+    }
+
+    /// Catppuccin Mocha — dark pastel theme.
     pub fn catppuccin() -> Self {
         Self {
             accent_fg: None,
@@ -630,6 +682,8 @@ impl Palette {
     /// Resolve a theme by name. Returns None for unknown names.
     pub fn from_name(name: &str) -> Option<Self> {
         match crate::config::canonical_theme_name(name)? {
+            "bloodhound" => Some(Self::bloodhound()),
+            "bloodhound-light" => Some(Self::bloodhound_light()),
             "catppuccin" => Some(Self::catppuccin()),
             "catppuccin-latte" => Some(Self::catppuccin_latte()),
             "terminal" => Some(Self::terminal()),
@@ -1203,12 +1257,12 @@ impl AppState {
             },
             toast_config: ToastConfig::default(),
             keybinds: Keybinds::default(),
-            palette: Palette::catppuccin(),
-            theme_name: "catppuccin".to_string(),
+            palette: Palette::bloodhound(),
+            theme_name: "bloodhound".to_string(),
             theme_runtime: ThemeRuntimeConfig {
-                manual_name: "catppuccin".to_string(),
-                dark_name: "catppuccin".to_string(),
-                light_name: "catppuccin-latte".to_string(),
+                manual_name: "bloodhound".to_string(),
+                dark_name: "bloodhound".to_string(),
+                light_name: "bloodhound-light".to_string(),
                 auto_switch: false,
                 custom: None,
                 legacy_accent: None,

@@ -43,7 +43,7 @@
         {
           "key": "theme.name",
           "type": "string",
-          "default": "\"catppuccin\"",
+          "default": "\"bloodhound\"",
           "description": "Built-in theme name."
         },
         {

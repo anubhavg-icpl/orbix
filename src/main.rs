@@ -72,27 +72,27 @@ const DEFAULT_CONFIG: &str = r##"# orbix configuration
 # onboarding = true
 
 [theme]
-# Built-in themes: catppuccin, terminal, tokyo-night, dracula, nord,
-#                  gruvbox, one-dark, solarized, kanagawa, rose-pine,
-#                  vesper
-# name = "catppuccin"
+# Built-in themes: bloodhound, bloodhound-light, catppuccin, terminal,
+#                  tokyo-night, dracula, nord, gruvbox, one-dark,
+#                  solarized, kanagawa, rose-pine, vesper
+# name = "bloodhound"
 
 # Follow host terminal light/dark appearance and switch Orbix UI themes.
 # Existing manual behavior is unchanged unless this is true.
 # auto_switch = false
-# dark_name = "catppuccin"
-# light_name = "catppuccin-latte"
+# dark_name = "bloodhound"
+# light_name = "bloodhound-light"
 
 # Override individual color tokens on top of the base theme.
 # Accepts: hex (#rrggbb), named colors, rgb(r,g,b), or panel_bg = "reset"
 # [theme.custom]
-# sidebar_bg = "#181825"
-# active_row_bg = "#1e1e2e"
-# selection_bg = "#313244"
+# sidebar_bg = "#100407"
+# active_row_bg = "#2a080e"
+# selection_bg = "#4c0c17"
 # panel_bg = "reset"
-# accent = "#f5c2e7"
-# red = "#ff6188"
-# green = "#a6e3a1"
+# accent = "#d90429"
+# red = "#ff142a"
+# green = "#b8142c"
 
 # Layer appearance-specific overrides on top when auto_switch is enabled.
 # [theme.custom.light]

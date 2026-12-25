@@ -239,6 +239,10 @@ fn normalize_theme_name(name: &str) -> String {
 
 fn sibling_theme_names(name: &str) -> (String, String) {
     match normalize_theme_name(name).as_str() {
+        "bloodhound" | "blood" | "blood-red" | "bloodhound-red" | "crimson"
+        | "bloodhound-light" | "blood-light" | "crimson-light" => {
+            ("bloodhound".to_string(), "bloodhound-light".to_string())
+        }
         "catppuccin" | "catppuccin-mocha" | "catppuccin-latte" | "latte" | "light" => {
             ("catppuccin".to_string(), "catppuccin-latte".to_string())
         }
@@ -272,7 +276,7 @@ fn theme_runtime_config(
         .theme
         .name
         .clone()
-        .unwrap_or_else(|| "catppuccin".to_string());
+        .unwrap_or_else(|| "bloodhound".to_string());
     let (default_dark, default_light) = sibling_theme_names(&manual_name);
     state::ThemeRuntimeConfig {
         manual_name,
@@ -305,7 +309,7 @@ fn resolve_palette_for_theme_name(
             fallback = fallback_name,
             "unknown theme, falling back"
         );
-        state::Palette::from_name(fallback_name).unwrap_or_else(state::Palette::catppuccin)
+        state::Palette::from_name(fallback_name).unwrap_or_else(state::Palette::bloodhound)
     });
 
     if crate::config::canonical_theme_name(name) == Some("terminal") {
@@ -336,7 +340,7 @@ fn resolve_effective_theme(
         match appearance.unwrap_or(crate::terminal_theme::HostAppearance::Dark) {
             crate::terminal_theme::HostAppearance::Dark => (
                 &runtime.dark_name,
-                "catppuccin",
+                "bloodhound",
                 runtime
                     .custom
                     .as_ref()
@@ -344,7 +348,7 @@ fn resolve_effective_theme(
             ),
             crate::terminal_theme::HostAppearance::Light => (
                 &runtime.light_name,
-                "catppuccin-latte",
+                "bloodhound-light",
                 runtime
                     .custom
                     .as_ref()
@@ -352,7 +356,7 @@ fn resolve_effective_theme(
             ),
         }
     } else {
-        (&runtime.manual_name, "catppuccin", None)
+        (&runtime.manual_name, "bloodhound", None)
     };
     (
         resolve_palette_for_theme_name(name, fallback, runtime, mode_custom, host),
@@ -369,7 +373,7 @@ pub(crate) fn client_palette_for_theme(
     name: &str,
     host: &crate::terminal_theme::TerminalTheme,
 ) -> state::Palette {
-    resolve_palette_for_theme_name(name, "catppuccin", runtime, None, Some(host))
+    resolve_palette_for_theme_name(name, "bloodhound", runtime, None, Some(host))
 }
 
 pub(crate) fn client_palette_from_config(config: &Config) -> state::Palette {
