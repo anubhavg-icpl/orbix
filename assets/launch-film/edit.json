@@ -1,0 +1,103 @@
+[
+  {
+    "frame": 0,
+    "kind": "effect",
+    "label": "Crimson blood droplet strikes dark obsidian field and forms the Orbix emblem",
+    "line": "Your agents live here.",
+    "role": "promise",
+    "motion": "drop-impact",
+    "carry": "the blood-dripping Orbix orbital ring",
+    "readable": 42,
+    "read_until": 126,
+    "sample": 72
+  },
+  {
+    "frame": 132,
+    "kind": "product",
+    "label": "Orbix emblem splits open onto the live Bloodhound Red multi-agent workspace",
+    "line": "Close the window. Every agent keeps running.",
+    "role": "claim",
+    "motion": "seam-split",
+    "carry": "the crimson prompt center opening into active panes",
+    "feature": "Persistent sessions",
+    "readable": 162,
+    "read_until": 374,
+    "sample": 184
+  },
+  {
+    "frame": 210,
+    "kind": "action",
+    "label": "SSH disconnects and client detaches while orbix-core keeps four agents alive",
+    "motion": "coarse-cut",
+    "carry": "the four active pane counters",
+    "feature": "Detach without stopping",
+    "readable": 228,
+    "sample": 236
+  },
+  {
+    "frame": 258,
+    "kind": "result",
+    "label": "Client reattaches with all four coding agents still running mid-task",
+    "motion": "coarse-cut",
+    "carry": "live output continuing across claude-code, codex, opencode, and cursor",
+    "readable": 282,
+    "sample": 324
+  },
+  {
+    "frame": 384,
+    "kind": "product",
+    "label": "Staggered bands unite local, gpu-rig, and prod-eu machines in one sidebar",
+    "line": "Several machines. One instant signal.",
+    "role": "proof",
+    "motion": "moving-bands",
+    "carry": "the Bloodhound Red sidebar rail",
+    "feature": "Multi-machine sidebar",
+    "readable": 416,
+    "read_until": 660,
+    "sample": 438
+  },
+  {
+    "frame": 510,
+    "kind": "result",
+    "label": "codex on gpu-rig flips to BLOCKED with an arterial crimson beacon and camera focus",
+    "motion": "focus-push",
+    "carry": "the blocked status badge on gpu-rig",
+    "feature": "Instant blocked detection",
+    "readable": 532,
+    "sample": 564
+  },
+  {
+    "frame": 672,
+    "kind": "action",
+    "label": "Parent agent executes orbix agent spawn to open a live helper pane via advancing blood matte",
+    "line": "Agents spawn panes and drive each other.",
+    "role": "proof",
+    "motion": "advancing-matte",
+    "carry": "the spawning terminal split edge",
+    "feature": "Agent-native CLI & socket API",
+    "readable": 696,
+    "read_until": 972,
+    "sample": 768
+  },
+  {
+    "frame": 910,
+    "kind": "result",
+    "label": "Helper pane passes 142/142 tests and flips DONE, unblocking the parent agent",
+    "motion": "state-flip",
+    "carry": "the crimson DONE indicator and parent unblock line",
+    "readable": 922,
+    "sample": 946
+  },
+  {
+    "frame": 984,
+    "kind": "brand",
+    "label": "Arterial ink droplets transfer from pane borders into the final dripping Orbix mark",
+    "line": "orbix — the runtime your coding agents live on.",
+    "role": "signature",
+    "motion": "ink-transfer",
+    "carry": "4,800 crimson droplets condensing into the Orbix orbital ring",
+    "readable": 1074,
+    "read_until": 1320,
+    "sample": 1248
+  }
+]

@@ -10,7 +10,8 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666666?labelColor=333333" alt="Apache 2.0 license" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b1060f?labelColor=1a0306" alt="Apache 2.0 license" /></a>
+  <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-d90429?labelColor=1a0306" alt="Watch the Orbix launch film" /></a>
 </p>
 
 ---
