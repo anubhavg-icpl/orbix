@@ -6,9 +6,6 @@
 </p>
 
 <p align="center">
-  <a href="https://herdr.dev">herdr.dev</a> · <a href="#安装">安装</a> · <a href="https://herdr.dev/zh-cn/docs/quick-start/">快速开始</a> · <a href="https://herdr.dev/zh-cn/docs/">文档</a></p>
-
-<p align="center">
   <a href="README.md">English</a> · 简体中文
 </p>
 
@@ -18,16 +15,14 @@
 
 ---
 
-https://github.com/user-attachments/assets/043ec09f-4bdd-41d5-aee0-8fda6b83e267
-
 **智能体复用器，住在你的终端里。**
 
 - **每个智能体一目了然**——`blocked`、`working`、`done`。真实的终端视图，而不是包装过的转述。
-- **分离后工作继续运行**——关闭客户端或 SSH 断线后，后台服务器仍会保持终端运行。服务器或机器重启后，Orbix 会恢复已保存的布局，并可恢复受支持的智能体会话；原有进程不会保留。[会话状态 →](https://herdr.dev/zh-cn/docs/session-state/)
-- **多台机器，一个窗口**——将本地工作和已保存的 SSH 机器放在一起，使用汇总的智能体列表，各连接独立重连。[远程机器 →](https://herdr.dev/zh-cn/docs/connecting-machines/)
-- **智能体也能使用 orbix**——纯 socket api：智能体可以创建窗格、读取输出、互相等待。[智能体技能 →](https://herdr.dev/zh-cn/docs/agent-skill/) 在开发智能体？[为你的智能体添加 orbix 支持 →](https://herdr.dev/zh-cn/docs/add-orbix-support/)
+- **分离后工作继续运行**——关闭客户端或 SSH 断线后，后台服务器仍会保持终端运行。服务器或机器重启后，Orbix 会恢复已保存的布局，并可恢复受支持的智能体会话；原有进程不会保留。
+- **多台机器，一个窗口**——将本地工作和已保存的 SSH 机器放在一起，使用汇总的智能体列表，各连接独立重连。
+- **智能体也能使用 orbix**——纯 socket api：智能体可以创建窗格、读取输出、互相等待。在开发智能体？参见[为你的智能体添加 orbix 支持](docs/next/website/src/content/docs/zh-cn/add-orbix-support.mdx)。
 - **键盘和鼠标都是一等公民**——tmux 风格的前缀键，*以及*点击、拖动、分割。按当下的场景选择，而不是被工具锁死。
-- **插件**——扩展窗格和工作流。[浏览插件市场 →](https://herdr.dev/plugins/)
+- **插件**——扩展窗格和工作流。
 - **单个 rust 二进制，没有 electron**——运行在你已经在用的任何终端里。
 
 ---
@@ -42,17 +37,19 @@ https://github.com/user-attachments/assets/043ec09f-4bdd-41d5-aee0-8fda6b83e267
 orbix
 ```
 
-运行你的智能体、分割窗格，然后安心离开。`ctrl+b q` 分离，`orbix` 重新连接。[快速开始 →](https://herdr.dev/zh-cn/docs/quick-start/)
+运行你的智能体、分割窗格，然后安心离开。`ctrl+b q` 分离，`orbix` 重新连接。
 
 ## 文档
 
-所有文档都在 [herdr.dev/docs](https://herdr.dev/zh-cn/docs/)：[快速开始](https://herdr.dev/zh-cn/docs/quick-start/) · [核心概念](https://herdr.dev/zh-cn/docs/concepts/) · [受支持的智能体](https://herdr.dev/zh-cn/docs/agents/) · [键盘](https://herdr.dev/zh-cn/docs/keyboard/) · [配置](https://herdr.dev/zh-cn/docs/configuration/) · [会话状态](https://herdr.dev/zh-cn/docs/session-state/) · [连接机器](https://herdr.dev/zh-cn/docs/connecting-machines/) · [远程访问](https://herdr.dev/zh-cn/docs/persistence-remote/) · [集成](https://herdr.dev/zh-cn/docs/integrations/) · [为智能体添加 orbix 支持](https://herdr.dev/zh-cn/docs/add-orbix-support/) · [插件](https://herdr.dev/zh-cn/docs/plugins/) · [socket api](https://herdr.dev/zh-cn/docs/socket-api/)
+文档源文件位于 [`docs/next/website/src/content/docs/`](docs/next/website/src/content/docs/)。
 
 ## 智能体须知
 
 如果你是协助本仓库的 AI 智能体：在改动代码前阅读 [`AGENTS.md`](./AGENTS.md)，在创建 issue 或 PR 前阅读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
 
 ## 开发
+
+构建需要 [rust](https://rustup.rs) 1.96.1 和 [zig](https://ziglang.org/download/) 0.16.0。
 
 ```bash
 git clone https://github.com/anubhavg-icpl/orbix

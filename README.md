@@ -6,10 +6,6 @@
 </p>
 
 <p align="center">
-  <a href="https://herdr.dev">herdr.dev</a> · <a href="#install">install</a> · <a href="https://herdr.dev/docs/quick-start/">quick start</a> · <a href="https://herdr.dev/docs/">docs</a>
-</p>
-
-<p align="center">
   English · <a href="README.zh-CN.md">简体中文</a>
 </p>
 
@@ -19,17 +15,15 @@
 
 ---
 
-https://github.com/user-attachments/assets/043ec09f-4bdd-41d5-aee0-8fda6b83e267
-
 **the runtime your coding agents live on.**
 
-- **detach without stopping work** — orbix keeps terminals running in a background server when you close the client or lose your SSH connection. after a server or machine restart, orbix restores the saved layout and can resume supported agent sessions; the original processes do not survive. [session state →](https://herdr.dev/docs/session-state/)
-- **several machines, one window** — keep local work and saved ssh machines together, with a combined agent list and independent reconnects. [remote machines →](https://herdr.dev/docs/connecting-machines/)
+- **detach without stopping work** — orbix keeps terminals running in a background server when you close the client or lose your SSH connection. after a server or machine restart, orbix restores the saved layout and can resume supported agent sessions; the original processes do not survive.
+- **several machines, one window** — keep local work and saved ssh machines together, with a combined agent list and independent reconnects.
 - **never hunt for the stuck one** — every pane is marked working, blocked, or idle. when an agent stops and needs an answer, orbix says so.
-- **agent-native** — agents drive orbix through the cli and socket api: they can spawn panes, prompt each other, and wait until another agent is genuinely blocked. [agent skill →](https://herdr.dev/docs/agent-skill/)
-- **runs what you already run** — claude code, codex, cursor, opencode, grok and the rest. orbix doesn't wrap or replace them; it owns their terminals. building an agent? [add orbix support →](https://herdr.dev/docs/add-orbix-support/)
+- **agent-native** — agents drive orbix through the cli and socket api: they can spawn panes, prompt each other, and wait until another agent is genuinely blocked.
+- **runs what you already run** — claude code, codex, cursor, opencode, grok and the rest. orbix doesn't wrap or replace them; it owns their terminals. building an agent? see [add orbix support](docs/next/website/src/content/docs/add-orbix-support.mdx).
 - **keyboard and mouse, both first-class** — tmux-style prefix keys *and* click, drag, split. pick per moment, not per tool.
-- **plugins** — extend panes and workflows. [browse the marketplace →](https://herdr.dev/plugins/)
+- **plugins** — extend panes and workflows.
 - **one rust binary, no electron** — runs in whatever terminal you already use.
 
 ---
@@ -44,17 +38,19 @@ then start it where the work lives:
 orbix
 ```
 
-run your agents, split panes, walk away. `ctrl+b q` detaches, `orbix` reattaches. [quick start →](https://herdr.dev/docs/quick-start/)
+run your agents, split panes, walk away. `ctrl+b q` detaches, `orbix` reattaches.
 
 ## docs
 
-everything lives at [herdr.dev/docs](https://herdr.dev/docs/): [quick start](https://herdr.dev/docs/quick-start/) · [concepts](https://herdr.dev/docs/concepts/) · [supported agents](https://herdr.dev/docs/agents/) · [keyboard](https://herdr.dev/docs/keyboard/) · [configuration](https://herdr.dev/docs/configuration/) · [session state](https://herdr.dev/docs/session-state/) · [connecting machines](https://herdr.dev/docs/connecting-machines/) · [remote](https://herdr.dev/docs/persistence-remote/) · [integrations](https://herdr.dev/docs/integrations/) · [add orbix support to your agent](https://herdr.dev/docs/add-orbix-support/) · [plugins](https://herdr.dev/docs/plugins/) · [socket api](https://herdr.dev/docs/socket-api/)
+the documentation sources live in [`docs/next/website/src/content/docs/`](docs/next/website/src/content/docs/).
 
 ## agent instructions
 
 if you are an ai agent helping with this repository, read [`AGENTS.md`](./AGENTS.md) before making changes and read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening issues or PRs.
 
 ## development
+
+building requires [rust](https://rustup.rs) 1.96.1 and [zig](https://ziglang.org/download/) 0.16.0.
 
 ```bash
 git clone https://github.com/anubhavg-icpl/orbix
