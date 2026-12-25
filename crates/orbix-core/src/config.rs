@@ -35,7 +35,8 @@ pub struct Config {
     /// timeout on top), and to send anything at all before its line is
     /// given up and dialed again (default 30).
     pub machine_timeout: Option<f64>,
-    /// Hosted Orbix Cloud control plane URL (default https://cloud.herdr.dev).
+    /// Hosted Orbix Cloud control plane URL. None by default: a hosted cloud is
+    /// whoever runs it for you, so it is named, never assumed.
     pub cloud_url: Option<String>,
 }
 
@@ -76,15 +77,22 @@ impl Config {
         (self.history_mb.unwrap_or(5.0).max(0.0) * 1024.0 * 1024.0) as usize
     }
 
-    pub fn cloud_url(&self) -> String {
-        self.cloud_url
-            .as_deref()
-            .map(str::trim)
-            .filter(|s| !s.is_empty())
-            .unwrap_or(crate::network::DEFAULT_CLOUD_URL)
-            .to_string()
+    /// The hosted cloud the config names, if any.
+    pub fn cloud_url(&self) -> Option<String> {
+        self.cloud_url.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(str::to_string)
     }
 }
+
+/// The hosted cloud a login signs in to: the one asked for, else the config's.
+/// Fails when neither names one: no cloud is built in.
+pub fn login_cloud_url(paths: &crate::paths::Paths, given: Option<String>) -> Result<String, RpcError> {
+    let configured = load(&paths.config)?;
+    given.or_else(|| configured.cloud_url()).ok_or_else(|| {
+        RpcError::new("config", "no cloud to sign in to: none is given and the config sets none", NO_CLOUD)
+    })
+}
+
+const NO_CLOUD: &str = "set cloud_url in ~/.config/orbix-core/config.toml, or pass --cloud <URL>";
 
 fn invalid(message: String) -> RpcError {
     RpcError::new("config", message, "fix ~/.config/orbix-core/config.toml")

@@ -625,11 +625,7 @@ impl Invite {
                     .ok_or_else(|| invalid_data("hosted invite missing bootstrap_secret"))?;
                 let bootstrap_secret = hex_decode_32(secret_hex)
                     .map_err(|_| invalid_data("hosted invite bootstrap_secret must be 64 hex characters"))?;
-                let custom_cloud = self
-                    .cloud_url
-                    .as_deref()
-                    .map(|u| u.trim_end_matches('/'))
-                    .filter(|u| !u.is_empty() && *u != super::DEFAULT_CLOUD_URL);
+                let custom_cloud = self.cloud_url.as_deref().map(|u| u.trim_end_matches('/')).filter(|u| !u.is_empty());
                 let flags = if custom_cloud.is_some() { INVITE_FLAG_CUSTOM_CLOUD } else { 0 };
                 out.push(flags);
                 out.extend_from_slice(&network_id);
@@ -724,11 +720,8 @@ impl Invite {
 
         let invite = if !self_hosted {
             let bootstrap_secret = take_array::<32>(&mut cursor)?;
-            let cloud_url = if flags & INVITE_FLAG_CUSTOM_CLOUD != 0 {
-                Some(take_invite_str(&mut cursor)?)
-            } else {
-                Some(super::DEFAULT_CLOUD_URL.to_string())
-            };
+            let cloud_url =
+                if flags & INVITE_FLAG_CUSTOM_CLOUD != 0 { Some(take_invite_str(&mut cursor)?) } else { None };
             Self {
                 v: 2,
                 network_id: hex_encode(&network_id),

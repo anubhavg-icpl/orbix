@@ -68,10 +68,7 @@ impl LoginFlow {
         core: &Core,
         params: NetworkLoginStartParams,
     ) -> Result<NetworkLoginStartResult, RpcError> {
-        let cloud_url = match params.cloud_url {
-            Some(url) => url,
-            None => crate::config::load(&core.paths.config)?.cloud_url(),
-        };
+        let cloud_url = crate::config::login_cloud_url(&core.paths, params.cloud_url)?;
         let (cancel, mut cancelled) = watch::channel(false);
         if let Some(previous) = self.lock().replace(Attempt { cancel: cancel.clone(), login: None }) {
             previous.cancel.send_replace(true);

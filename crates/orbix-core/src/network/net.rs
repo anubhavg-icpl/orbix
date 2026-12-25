@@ -31,7 +31,7 @@ pub(crate) fn pq_provider() -> Arc<CryptoProvider> {
     PQ_PROVIDER.clone()
 }
 
-/// Standard `aws_lc_rs` provider (`X25519MLKEM768` + TLS 1.3 fallback) for `cloud.herdr.dev`.
+/// Standard `aws_lc_rs` provider (`X25519MLKEM768` + TLS 1.3 fallback) for the hosted cloud.
 pub(crate) fn cloud_provider() -> Arc<CryptoProvider> {
     CLOUD_PROVIDER.clone()
 }

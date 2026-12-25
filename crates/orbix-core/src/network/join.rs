@@ -246,7 +246,14 @@ pub(crate) async fn join_network(
 
     let (join_relays, hosted_client) = match invite.mode {
         InviteMode::Hosted => {
-            let cloud_url = invite.cloud_url.clone().unwrap_or_else(|| super::DEFAULT_CLOUD_URL.to_string());
+            // The invite names its cloud; one that doesn't uses the configured cloud.
+            let cloud_url = invite
+                .cloud_url
+                .clone()
+                .or(crate::config::load(&paths.config).map_err(|e| bad_data(e.message))?.cloud_url())
+                .ok_or_else(|| {
+                    bad_data("the invite names no cloud and the config sets none: add cloud_url to the config")
+                })?;
             let secret =
                 invite.bootstrap_secret.as_deref().ok_or_else(|| bad_data("hosted invite missing bootstrap_secret"))?;
             let cloud = HttpClient::cloud(&cloud_url)?;

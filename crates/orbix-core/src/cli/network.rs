@@ -9,7 +9,7 @@ use std::io::Write;
 
 #[derive(clap::Args)]
 pub(super) struct LoginArgs {
-    /// Hosted Orbix Cloud URL (default: config `cloud_url`, else https://cloud.herdr.dev).
+    /// Hosted Orbix Cloud URL (default: the config's `cloud_url`; none is built in).
     #[arg(long, value_name = "URL")]
     pub cloud: Option<String>,
     /// Name for this device in the network.
@@ -179,10 +179,7 @@ fn ensure_core_loaded(paths: &Paths, expect_peer: bool) {
 }
 
 pub(super) fn login(paths: &Paths, args: LoginArgs) -> Result<Out, RpcError> {
-    let cloud_url = match args.cloud {
-        Some(url) => url,
-        None => crate::config::load(&paths.config)?.cloud_url(),
-    };
+    let cloud_url = crate::config::login_cloud_url(paths, args.cloud)?;
     let res = block_on(crate::network::login_hosted(paths, &cloud_url, args.name, |start| {
         let _ = writeln!(std::io::stderr(), "Open this URL in your browser to approve this device:");
         let _ = writeln!(std::io::stderr(), "  {}", start.url);

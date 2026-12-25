@@ -164,13 +164,13 @@ fn strict_equivocation_proof_and_revoked_union() {
 
 #[test]
 fn invite_roundtrip_and_invariants() {
-    // Compact v2 default hosted invite: 129 binary bytes -> 187 chars total.
+    // Compact v2 hosted invite that names no cloud: 129 binary bytes -> 187 chars total.
     let admin = SecretKey::generate();
     let hosted = Invite {
         v: 2,
         network_id: hex_encode(&[0x11; 32]),
         mode: InviteMode::Hosted,
-        cloud_url: Some("https://cloud.herdr.dev".into()),
+        cloud_url: None,
         relays: Vec::new(),
         admin_key: admin.public(),
         admin_hints: Vec::new(),
@@ -189,7 +189,7 @@ fn invite_roundtrip_and_invariants() {
         hosted
     );
 
-    // Compact v2 custom cloud URL roundtrip.
+    // Compact v2 hosted invite that names its cloud roundtrips too.
     let mut custom_cloud = hosted.clone();
     custom_cloud.cloud_url = Some("http://127.0.0.1:8787".into());
     assert_eq!(Invite::decode(&custom_cloud.encode().unwrap()).unwrap(), custom_cloud);
@@ -219,7 +219,7 @@ fn invite_roundtrip_and_invariants() {
 
     // Legacy v1 JSON invites remain decodable for compatibility (frozen wire JSON, not re-serialized).
     let legacy_json = format!(
-        r#"{{"v":1,"network_id":"{}","mode":"hosted","cloud_url":"https://cloud.herdr.dev","relays":[{{"url":"https://relay-eu1.herdr.dev","qad_port":7842}}],"admin_key":"{}","admin_hints":["10.0.0.5:41234"],"join_token":"{}","bootstrap_secret":"{}"}}"#,
+        r#"{{"v":1,"network_id":"{}","mode":"hosted","cloud_url":"http://127.0.0.1:8787","relays":[{{"url":"https://relay-eu1.herdr.dev","qad_port":7842}}],"admin_key":"{}","admin_hints":["10.0.0.5:41234"],"join_token":"{}","bootstrap_secret":"{}"}}"#,
         hosted.network_id,
         admin.public(),
         hosted.join_token,
@@ -228,6 +228,7 @@ fn invite_roundtrip_and_invariants() {
     let legacy_encoded = format!("orbix-invite/1:{}", URL_SAFE_NO_PAD.encode(legacy_json));
     let expected_v1 = Invite {
         v: 1,
+        cloud_url: Some("http://127.0.0.1:8787".into()),
         relays: vec![relay("https://relay-eu1.herdr.dev")],
         admin_hints: vec!["10.0.0.5:41234".parse().unwrap()],
         ..hosted.clone()

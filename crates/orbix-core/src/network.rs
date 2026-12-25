@@ -43,7 +43,6 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
 pub(crate) const TARGET: &str = "net:";
 pub(crate) const FEATURE: &str = "network";
-pub(crate) const DEFAULT_CLOUD_URL: &str = "https://cloud.herdr.dev";
 pub(crate) const DEFAULT_PUBLIC_RELAYS: &[&str] = &["https://relay-eu1.herdr.dev", "https://relay-us1.herdr.dev"];
 
 const REMOVED_MSG: &str = "network membership removed";
@@ -850,7 +849,7 @@ mod tests {
         let state = chain::NetworkState::from_genesis(&genesis).unwrap();
 
         let hosted = store::NetworkMode::Hosted {
-            cloud_url: DEFAULT_CLOUD_URL.into(),
+            cloud_url: "https://cloud.example.com".into(),
             relays: vec!["https://relay-eu1.herdr.dev".into()],
         };
         let hosted_eps = relay_endpoints_for(&hosted, &state);
@@ -859,7 +858,7 @@ mod tests {
         assert_eq!(hosted_qad_port("http://127.0.0.1:8080"), None);
         assert_eq!(hosted_qad_port("https://[::1]:8443"), Some(8443));
 
-        let hosted_empty = store::NetworkMode::Hosted { cloud_url: DEFAULT_CLOUD_URL.into(), relays: vec![] };
+        let hosted_empty = store::NetworkMode::Hosted { cloud_url: "https://cloud.example.com".into(), relays: vec![] };
         assert_eq!(relay_endpoints_for(&hosted_empty, &state).len(), DEFAULT_PUBLIC_RELAYS.len());
 
         let self_hosted = store::NetworkMode::SelfHosted {
