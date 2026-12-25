@@ -4,38 +4,17 @@ Orbix is a desktop app for terminals and coding agents. Keep work in spaces, see
 
 ## Install
 
-### Linux and macOS
+[Build from source](#build-from-source) and run `just install`: it builds the app and adds it to your desktop.
 
-```sh
-curl -fsSL https://releases.orbix.dev/app/install.sh | sh
-```
+Linux needs a desktop session and a working Vulkan driver (x86-64 and ARM64). The command is `orbix-app` in `~/.local/bin`; add that folder to your PATH if `just install` says so.
+On macOS the app lives in `~/Applications/Orbix.app` (Apple Silicon; Intel Mac users build from source).
+On Windows it appears in the Start menu, and `%LOCALAPPDATA%\Programs\orbix-app` is added to your user PATH; open a new terminal to pick it up.
 
-Linux needs a desktop session and a working Vulkan driver. macOS builds are available for Apple Silicon; Intel Mac users can [build from source](#build-from-source). Linux builds are x86-64 and ARM64.
+The app needs [orbix-core](../orbix-core/). When it finds none, or one it cannot use, its Setup screen says what to do.
 
-The installer adds Orbix to your apps and puts the command in `~/.local/bin`.
-Add that folder to your PATH if the installer asks.
-On macOS the app lives in `~/Applications/Orbix.app`.
-For drag-and-drop installation on Apple Silicon, download [Orbix.dmg](https://releases.orbix.dev/app/Orbix.dmg) and drag Orbix to Applications.
-
-On macOS (Apple Silicon), you can also install with [Homebrew](https://brew.sh/):
-
-```sh
-brew install --cask orbix-app
-```
-
-### Windows
-
-Run in PowerShell on x64 Windows with curl and tar installed (Windows 10 1803 or newer):
-
-```powershell
-irm https://releases.orbix.dev/app/install.ps1 | iex
-```
-
-Orbix appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\orbix-app` to your user PATH. Open a new terminal to pick it up.
-
-The shell and PowerShell installers download and run code. Read the [shell installer](distribution/install.sh) or [PowerShell installer](distribution/install.ps1) first if you prefer.
-They also install [orbix-core](https://github.com/herdrdev/orbix-core) if it is missing.
-The app can help install or update a core it cannot use.
+`distribution/install.sh` and `distribution/install.ps1` install a published release instead of a local build.
+They download and run code, so read them first, and they need `ORBIX_RELEASES_URL` set to the release server's base URL.
+They also install orbix-core if it is missing.
 
 On Windows, uninstall Orbix from **Settings → Apps → Installed apps**.
 Your settings, mods, and orbix-core are kept (to remove orbix-core too, close your terminals and delete `%LOCALAPPDATA%\Programs\orbix-core`).
