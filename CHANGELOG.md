@@ -7,7 +7,7 @@
 - `oc ls` can print a table: `oc ls --format table`. (#363, thanks @archit15singh)
 
 ### Fixed
-- **Terminals no longer inherit the environment of whatever started the core.** Before, a core started from a Claude Code session or another tool passed that program's variables (like `CLAUDE_CODE_*`) to every terminal. Now a stopped core always starts from your login environment. On Windows, terminals get the user and system environment. (#86, herdr-app#1329)
+- **Terminals no longer inherit the environment of whatever started the core.** Before, a core started from a Claude Code session or another tool passed that program's variables (like `CLAUDE_CODE_*`) to every terminal. Now a stopped core always starts from your login environment. On Windows, terminals get the user and system environment. (#86, orbix-app#1329)
 - **When terminals end unexpectedly, the core now says so in core.log**, with which holder went away and how many terminals it took. Before, nothing was logged.
 - Closing a terminal no longer leaves a full-screen program frozen in the background. (#387, thanks @L1meSn0w)
 - If the core crashes right after a restart, the terminal's screen from before the restart is no longer lost. (#329, thanks @lmlinux)
@@ -40,9 +40,9 @@
 
 ### Fixed
 - **On Windows, Orbix sees the program running in a PowerShell or cmd terminal,** so agents started from a shell show their name and status, and Ctrl+C on a plain program reports that it stopped. (#70, #72, thanks @yetone)
-- **On Windows, terminals start when PowerShell 7 is installed but its folder isn't on PATH.** Before, every new terminal failed. (herdr-app#967)
+- **On Windows, terminals start when PowerShell 7 is installed but its folder isn't on PATH.** Before, every new terminal failed. (app issue 967)
 - **A machine whose SSH login fails, like a passphrase key that isn't in an agent, no longer retries every few seconds.** It shows that it needs a login and retries after 2, 5, then every 10 minutes, so servers with fail2ban or CrowdSec don't ban you. A locked ssh-agent that unlocks later still reconnects by itself, and `oc machine login` reconnects at once.
-- Remote Linux cores started over SSH get your login profile's environment, so tools in `~/.local/bin` and the like are found in terminals there. (herdr-app#873)
+- Remote Linux cores started over SSH get your login profile's environment, so tools in `~/.local/bin` and the like are found in terminals there. (app issue 873)
 - Programs that ask whether the terminal can show images get the answer from the Orbix window showing them. (#241, thanks @factory-ain3sh)
 - After restarting Orbix while vim or less is open, the pane shows the right screen when the program exits.
 - `oc wait` on an agent that crashes or exits says `exit` with its code, as documented. (#221, thanks @connorburgess)
@@ -81,7 +81,7 @@
 
 ### Fixed
 - On older Linux like RHEL or Rocky 8 (systemd 239), the core starts and restarts as a service. (#135, thanks @FredKhayat)
-- On Windows, programs installed under a system PATH entry like `%ProgramFiles%\...` (PowerShell 7, Git, starship) are found in terminals, as in Windows Terminal. (herdr-app#631)
+- On Windows, programs installed under a system PATH entry like `%ProgramFiles%\...` (PowerShell 7, Git, starship) are found in terminals, as in Windows Terminal. (app issue 631)
 - `oc attach` no longer garbles a character that was half printed when you attached. (#144, thanks @sundarshahi)
 - A core that's slow to start, right after an update for example, gets 15 seconds before oc reports that it didn't start.
 
@@ -105,7 +105,7 @@
 ## [0.1.17] - 2026-11-02
 
 ### Fixed
-- On macOS, quitting Orbix no longer stops your agents, even when Orbix isn't allowed to run in the background. The core now runs apart from the app. Agents that were already running before the update pick this up the next time they start. (herdr-app#294)
+- On macOS, quitting Orbix no longer stops your agents, even when Orbix isn't allowed to run in the background. The core now runs apart from the app. Agents that were already running before the update pick this up the next time they start. (app issue 294)
 - The core no longer freezes every terminal while it saves to disk.
 - On Linux machines without polkit, terminals start right away instead of after 25 seconds. (#62)
 - Reading a full-screen agent that waits at a prompt answers at once instead of after 25 seconds, and never scrolls the prompt. (#60)
@@ -138,7 +138,7 @@
 ### Fixed
 - Kept terminals and their spaces come back after a reboot or shutdown.
 - On macOS, new terminals start as login shells, so Homebrew and the rest of your `.zprofile` load.
-- The core starts on RHEL, AlmaLinux and Rocky Linux 8. (herdrdev/herdr-app#126)
+- The core starts on RHEL, AlmaLinux and Rocky Linux 8. (app issue 126)
 - A core installed by a package manager, or in a folder you can't write, is no longer offered updates it can't apply, and `oc update` says how to update it. (#22)
 - Adding a Windows machine works when Git's `sh` is on its path, and offers to install a missing core. (#23)
 - Machines with long host names can be added. (#27)
