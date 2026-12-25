@@ -1,13 +1,13 @@
-# Installs orbix-core (oc) on Windows, or updates it:
+# Installs orbix-core (oc) on Windows, or updates it, from the release
+# service ORBIX_RELEASES_URL names (none is built in):
 #
-#   powershell -c "irm https://releases.herdr.dev/core/install.ps1 | iex"
+#   $env:ORBIX_RELEASES_URL = "https://<release service>"; irm "$env:ORBIX_RELEASES_URL/core/install.ps1" | iex
 #
 # Into %LOCALAPPDATA%\Programs\orbix-core (orbix-core.exe, Microsoft's
 # ConPTY beside it), added to your PATH, with oc.exe linked to it only if no
 # `oc` exists. An oc that is already there is swapped the planned way (oc
 # update --from): running terminals keep running. No admin needed.
-# OC_VERSION=0.2.0 picks a version; ORBIX_RELEASES_URL points elsewhere
-# (tests); OC_INSTALL_DIR installs elsewhere.
+# OC_VERSION=0.2.0 picks a version; OC_INSTALL_DIR installs elsewhere.
 #
 # `-File install.ps1 <release zip> [session]` installs from a zip already
 # here, checked by whoever put it here, and removes both files after
@@ -23,7 +23,7 @@ $ProgressPreference = "SilentlyContinue"
 # throw, not exit: under `irm | iex`, exit would close the person's window.
 function Fail($why) { throw "oc: $why" }
 
-$releases = if ($env:ORBIX_RELEASES_URL) { $env:ORBIX_RELEASES_URL.TrimEnd("/") } else { "https://releases.herdr.dev" }
+$releases = if ($env:ORBIX_RELEASES_URL) { $env:ORBIX_RELEASES_URL.TrimEnd("/") } else { "" }
 $dir = if ($env:OC_INSTALL_DIR) { $env:OC_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\orbix-core" }
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
@@ -40,6 +40,7 @@ try {
   if ($zip) {
     Copy-Item $zip "$tmp\oc.zip"
   } else {
+    if (-not $releases) { Fail "no release service: set ORBIX_RELEASES_URL to the service that publishes orbix-core releases" }
     $manifest = if ($env:OC_VERSION) { "$releases/core/$($env:OC_VERSION)/manifest.json" } else { "$releases/core/latest.json" }
     curl.exe -fsSL $manifest -o "$tmp\manifest.json"
     if ($LASTEXITCODE) { Fail "cannot reach $manifest" }

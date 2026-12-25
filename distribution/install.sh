@@ -1,20 +1,21 @@
 #!/bin/sh
-# Installs orbix-core (oc), or updates it:
+# Installs orbix-core (oc), or updates it, from the release service that
+# ORBIX_RELEASES_URL names (none is built in):
 #
-#   curl -fsSL https://releases.herdr.dev/core/install.sh | sh
+#   ORBIX_RELEASES_URL=https://<release service> sh install.sh
 #
 # Into ~/.local/bin/orbix-core, with `oc` beside it only if no `oc` exists
 # (some window managers ship one). An oc that is already there is swapped
 # the planned way (oc update --from): running terminals keep running. One
-# from a package manager is left to it. OC_VERSION=0.2.0 picks a version;
-# ORBIX_RELEASES_URL points elsewhere (tests).
+# from a package manager is left to it. OC_VERSION=0.2.0 picks a version.
 set -eu
 
-releases=${ORBIX_RELEASES_URL:-https://releases.herdr.dev}
+releases=${ORBIX_RELEASES_URL:-}
 bin=${OC_INSTALL_DIR:-$HOME/.local/bin}
 
 say() { printf '%s\n' "$*"; }
 fail() { say "oc: $*" >&2; exit 1; }
+[ -n "$releases" ] || fail "no release service: set ORBIX_RELEASES_URL to the service that publishes orbix-core releases"
 need() { command -v "$1" >/dev/null 2>&1 || fail "needs $1"; }
 need curl
 need tar
