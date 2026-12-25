@@ -1,0 +1,1444 @@
+namespace orbix_client
+
+// Bloodhound-Red truecolor ANSI palette
+const ANSI_HEADER_BG: str = "\x1b[48;2;16;4;7m"
+const ANSI_CRIMSON: str = "\x1b[38;2;217;4;41m"
+const ANSI_CRIMSON_BOLD: str = "\x1b[1;38;2;217;4;41m"
+const ANSI_ARTERIAL: str = "\x1b[38;2;255;26;45m"
+const ANSI_ARTERIAL_BOLD: str = "\x1b[1;38;2;255;26;45m"
+const ANSI_AMBER: str = "\x1b[38;2;255;179;71m"
+const ANSI_SAGE: str = "\x1b[38;2;120;214;156m"
+const ANSI_MUTED: str = "\x1b[38;2;158;122;130m"
+const ANSI_TEXT: str = "\x1b[38;2;247;232;235m"
+const ANSI_TEXT_BOLD: str = "\x1b[1;38;2;247;232;235m"
+const ANSI_RESET: str = "\x1b[0m"
+
+const DEFAULT_HUD_WIDTH: u64 = 96u64
+const MIN_HUD_WIDTH: u64 = 68u64
+const MAX_HUD_WIDTH: u64 = 160u64
+
+@derive(std.Eq, std.Show)
+pub struct CliError {
+    pub message: str,
+}
+
+// ============================================================================
+// Core Session Snapshot Data Models (@derive(std.Json))
+// ============================================================================
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct WorkspaceItem {
+    pub id: str = "",
+    pub name: str = "",
+    pub cwd: str = "",
+    pub tab_count: u64 = 0u64,
+    pub pane_count: u64 = 0u64,
+    pub active: bool = false,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct AgentItem {
+    pub pane_id: str = "",
+    pub workspace: str = "",
+    pub agent: str = "",
+    pub status: str = "",
+    pub summary: str = "",
+    pub blocked_children: u64 = 0u64,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct SessionSnapshot {
+    pub session: str = "orbix",
+    pub workspaces: Vec<WorkspaceItem> = Vec.new(),
+    pub agents: Vec<AgentItem> = Vec.new(),
+}
+
+@derive(Copy, std.Eq, std.Show, std.Json)
+pub struct StatusCounts {
+    pub total: u64,
+    pub blocked: u64,
+    pub elevated_blocked: u64,
+    pub working: u64,
+    pub done: u64,
+    pub idle: u64,
+    pub other: u64,
+}
+
+// ============================================================================
+// Envelope & Live Orbix CLI JSON Wire Models
+// ============================================================================
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct AgentListEnvelope {
+    pub agents: Vec<AgentItem> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct WorkspaceListEnvelope {
+    pub workspaces: Vec<WorkspaceItem> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliAgent {
+    pub pane_id: str = "",
+    pub workspace: str = "",
+    pub workspace_id: str = "",
+    pub agent: Option<str> = Option.None,
+    pub display_agent: Option<str> = Option.None,
+    pub name: Option<str> = Option.None,
+    pub status: str = "",
+    pub agent_status: str = "",
+    pub summary: str = "",
+    pub title: Option<str> = Option.None,
+    pub terminal_title_stripped: Option<str> = Option.None,
+    pub cwd: Option<str> = Option.None,
+    pub blocked_children: u64 = 0u64,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliAgentListResult {
+    pub agents: Vec<OrbixCliAgent> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliWorktree {
+    pub checkout_path: str = "",
+    pub repo_root: str = "",
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliWorkspace {
+    pub id: str = "",
+    pub workspace_id: str = "",
+    pub name: str = "",
+    pub label: str = "",
+    pub cwd: str = "",
+    pub tab_count: u64 = 0u64,
+    pub pane_count: u64 = 0u64,
+    pub active: bool = false,
+    pub focused: bool = false,
+    pub worktree: Option<OrbixCliWorktree> = Option.None,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliWorkspaceListResult {
+    pub workspaces: Vec<OrbixCliWorkspace> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliWorkspaceResponse {
+    pub result: OrbixCliWorkspaceListResult,
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliSnapshotInner {
+    pub session: str = "orbix",
+    pub workspaces: Vec<OrbixCliWorkspace> = Vec.new(),
+    pub agents: Vec<OrbixCliAgent> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliSnapshotResult {
+    pub snapshot: Option<OrbixCliSnapshotInner> = Option.None,
+    pub workspaces: Vec<OrbixCliWorkspace> = Vec.new(),
+    pub agents: Vec<OrbixCliAgent> = Vec.new(),
+}
+
+@derive(std.Eq, std.Show, std.Json)
+pub struct OrbixCliSnapshotResponse {
+    pub result: OrbixCliSnapshotResult,
+}
+
+// ============================================================================
+// String, ASCII & UTF-8 Display Helpers
+// ============================================================================
+
+priv fn ascii_lower_byte(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 {
+        b + 32u8
+    } else {
+        b
+    }
+}
+
+priv fn ascii_upper_byte(b: u8) -> u8 {
+    if b >= 97u8 && b <= 122u8 {
+        b - 32u8
+    } else {
+        b
+    }
+}
+
+pub fn normalize_status(status: str) -> str {
+    let trimmed = std.text.trim(status)
+    let raw: [u8] = trimmed
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        out.push_byte(ascii_lower_byte(raw[i]))
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => trimmed,
+    }
+}
+
+priv fn ascii_upper_str(s: str) -> str {
+    let raw: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        out.push_byte(ascii_upper_byte(raw[i]))
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => s.clone(),
+    }
+}
+
+priv fn first_non_empty(a: str, b: str) -> str {
+    let ta = std.text.trim(a)
+    if !ta.is_empty() {
+        ta
+    } else {
+        std.text.trim(b)
+    }
+}
+
+priv fn opt_non_empty(v: Option<str>) -> str {
+    match v {
+        .Some(s) => std.text.trim(s),
+        .None => "",
+    }
+}
+
+priv fn sanitize_inline(s: str) -> str {
+    let raw: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    for i in 0u64..raw.len() {
+        let b = raw[i]
+        if b == 10u8 || b == 13u8 || b == 9u8 {
+            out.push_byte(32u8)
+        } else if b >= 32u8 && b != 127u8 {
+            out.push_byte(b)
+        }
+    }
+    let clean = try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => s.clone(),
+    }
+    std.text.trim(clean)
+}
+
+priv fn char_len(s: str) -> u64 {
+    let n: u64 = 0u64
+    for _ in s.chars() {
+        n = n + 1u64
+    }
+    n
+}
+
+priv fn byte_offset_after_chars(s: str, max_chars: u64) -> u64 {
+    let total_bytes = s.len()
+    let chars_seen: u64 = 0u64
+    let i: u64 = 0u64
+    while i < total_bytes {
+        if chars_seen >= max_chars {
+            return i
+        }
+        i = i + 1u64
+        while i < total_bytes && !s.is_char_boundary(i) {
+            i = i + 1u64
+        }
+        chars_seen = chars_seen + 1u64
+    }
+    total_bytes
+}
+
+priv fn truncate_chars(s: str, max_chars: u64) -> str {
+    if max_chars == 0u64 {
+        return ""
+    }
+    let count = char_len(s)
+    if count <= max_chars {
+        return s.clone()
+    }
+    if max_chars <= 3u64 {
+        let cut = byte_offset_after_chars(s, max_chars)
+        let part: view str = s[0u64..cut]
+        return part.to_owned()
+    }
+    let cut = byte_offset_after_chars(s, max_chars - 3u64)
+    let out = std.text.with_capacity(cut + 3u64)
+    let prefix: view str = s[0u64..cut]
+    out.push(prefix)
+    out.push("...")
+    out
+}
+
+priv fn push_spaces(mut out: str, count: u64) {
+    for _ in 0u64..count {
+        std.text.push_byte(mut out, 32u8)
+    }
+}
+
+priv fn escape_md_cell(s: str) -> str {
+    let clean = sanitize_inline(s)
+    clean.replace("|", "\\|")
+}
+
+priv fn parent_dir(path: str) -> Option<str> {
+    let raw: [u8] = path
+    let last_slash: Option<u64> = Option.None
+    for i in 0u64..raw.len() {
+        if raw[i] == 47u8 {
+            last_slash = Option.Some(i)
+        }
+    }
+    match last_slash {
+        .None => Option.None,
+        .Some(idx) => {
+            if idx == 0u64 {
+                Option.None
+            } else {
+                let dir: view str = path[0u64..idx]
+                let owned = dir.to_owned()
+                if owned.is_empty() || owned == "." {
+                    Option.None
+                } else {
+                    Option.Some(owned)
+                }
+            }
+        },
+    }
+}
+
+// ============================================================================
+// Effective Status, Urgency Ranking & Blocker Selection
+// ============================================================================
+
+pub fn effective_status(agent: AgentItem) -> str {
+    if agent.blocked_children > 0u64 {
+        "blocked"
+    } else {
+        let norm = normalize_status(agent.status)
+        if norm.is_empty() {
+            "unknown"
+        } else {
+            norm
+        }
+    }
+}
+
+pub fn is_effectively_blocked(agent: AgentItem) -> bool {
+    agent.blocked_children > 0u64 || normalize_status(agent.status) == "blocked"
+}
+
+pub fn is_elevated_blocker(agent: AgentItem) -> bool {
+    agent.blocked_children > 0u64 && normalize_status(agent.status) != "blocked"
+}
+
+pub fn status_priority(status: str) -> u64 {
+    let norm = normalize_status(status)
+    if norm == "blocked" {
+        0u64
+    } else if norm == "working" {
+        1u64
+    } else if norm == "done" {
+        2u64
+    } else if norm == "idle" {
+        3u64
+    } else {
+        4u64
+    }
+}
+
+pub fn effective_priority(agent: AgentItem) -> u64 {
+    status_priority(effective_status(agent))
+}
+
+priv fn compare_agents(a: AgentItem, b: AgentItem) -> Ordering {
+    let pa = effective_priority(a)
+    let pb = effective_priority(b)
+    if pa < pb {
+        Ordering.Less
+    } else if pa > pb {
+        Ordering.Greater
+    } else {
+        std.text.cmp(a.pane_id, b.pane_id)
+    }
+}
+
+pub fn rank_agents(agents: Vec<AgentItem>) -> Vec<AgentItem> {
+    let sorted = Vec.with_capacity<AgentItem>(agents.len())
+    for a in agents {
+        sorted.push(AgentItem {
+            pane_id: a.pane_id.clone(),
+            workspace: a.workspace.clone(),
+            agent: a.agent.clone(),
+            status: normalize_status(a.status),
+            summary: a.summary.clone(),
+            blocked_children: a.blocked_children,
+        })
+    }
+    sorted.sort_by { (a: AgentItem, b: AgentItem) -> Ordering => compare_agents(a, b) }
+    sorted
+}
+
+pub fn summarize_agents(agents: Vec<AgentItem>) -> StatusCounts {
+    let blocked: u64 = 0u64
+    let elevated_blocked: u64 = 0u64
+    let working: u64 = 0u64
+    let done: u64 = 0u64
+    let idle: u64 = 0u64
+    let other: u64 = 0u64
+
+    for a in agents {
+        let p = effective_priority(a)
+        if p == 0u64 {
+            blocked = blocked + 1u64
+            if is_elevated_blocker(a) {
+                elevated_blocked = elevated_blocked + 1u64
+            }
+        } else if p == 1u64 {
+            working = working + 1u64
+        } else if p == 2u64 {
+            done = done + 1u64
+        } else if p == 3u64 {
+            idle = idle + 1u64
+        } else {
+            other = other + 1u64
+        }
+    }
+
+    StatusCounts {
+        total: agents.len(),
+        blocked,
+        elevated_blocked,
+        working,
+        done,
+        idle,
+        other,
+    }
+}
+
+pub fn select_next_blocked(agents: Vec<AgentItem>) -> Option<AgentItem> {
+    let ranked = rank_agents(agents)
+    for a in move ranked {
+        if is_effectively_blocked(a) && !a.pane_id.is_empty() {
+            return Option.Some(move a)
+        }
+    }
+    Option.None
+}
+
+// ============================================================================
+// JSON Decoding (Full Snapshots + Agent/Workspace Envelopes + Orbix CLI JSON)
+// ============================================================================
+
+priv fn convert_orbix_cli_agents(raw_agents: Vec<OrbixCliAgent>) -> Vec<AgentItem> {
+    let out = Vec.with_capacity<AgentItem>(raw_agents.len())
+    for item in raw_agents {
+        let agent_name = first_non_empty(
+            opt_non_empty(item.display_agent),
+            first_non_empty(opt_non_empty(item.agent), opt_non_empty(item.name)),
+        )
+        let status_val = first_non_empty(item.status, item.agent_status)
+        let ws_val = first_non_empty(item.workspace, item.workspace_id)
+        let summary_val = first_non_empty(
+            item.summary,
+            first_non_empty(
+                opt_non_empty(item.title),
+                first_non_empty(
+                    opt_non_empty(item.terminal_title_stripped),
+                    opt_non_empty(item.cwd),
+                ),
+            ),
+        )
+        out.push(AgentItem {
+            pane_id: item.pane_id.clone(),
+            workspace: ws_val,
+            agent: if agent_name.is_empty() { "agent" } else { agent_name },
+            status: status_val,
+            summary: summary_val,
+            blocked_children: item.blocked_children,
+        })
+    }
+    out
+}
+
+priv fn convert_orbix_cli_workspaces(raw_ws: Vec<OrbixCliWorkspace>) -> Vec<WorkspaceItem> {
+    let out = Vec.with_capacity<WorkspaceItem>(raw_ws.len())
+    for item in raw_ws {
+        let id_val = first_non_empty(item.id, item.workspace_id)
+        let name_val = first_non_empty(item.name, first_non_empty(item.label, id_val))
+        let wt_cwd = match item.worktree {
+            .Some(wt) => first_non_empty(wt.checkout_path, wt.repo_root),
+            .None => "",
+        }
+        let cwd_val = first_non_empty(item.cwd, wt_cwd)
+        out.push(WorkspaceItem {
+            id: id_val,
+            name: name_val,
+            cwd: cwd_val,
+            tab_count: item.tab_count,
+            pane_count: item.pane_count,
+            active: item.active || item.focused,
+        })
+    }
+    out
+}
+
+priv fn agents_need_cli_normalization(items: Vec<AgentItem>) -> bool {
+    for a in items {
+        if a.status.is_empty() || a.workspace.is_empty() || a.agent.is_empty() {
+            return true
+        }
+    }
+    false
+}
+
+priv fn workspaces_need_cli_normalization(items: Vec<WorkspaceItem>) -> bool {
+    for w in items {
+        if w.id.is_empty() || w.name.is_empty() {
+            return true
+        }
+    }
+    false
+}
+
+pub fn parse_agents_json(raw: str) -> Vec<AgentItem> fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(raw)
+    let kind = cursor.kind()?
+    match kind {
+        .Array => {
+            let direct = std.json.decode<Vec<AgentItem>>(raw)?
+            if !direct.is_empty() && agents_need_cli_normalization(direct) {
+                let alt = std.json.decode<Vec<OrbixCliAgent>>(raw)?
+                return convert_orbix_cli_agents(alt)
+            }
+            direct
+        },
+        .Object => {
+            let res_field = cursor.opt_field("result")?
+            if res_field is .Some(_) {
+                let resp = std.json.decode<OrbixCliSnapshotResponse>(raw)?
+                match resp.result.snapshot {
+                    .Some(snap) => return convert_orbix_cli_agents(snap.agents),
+                    .None => return convert_orbix_cli_agents(resp.result.agents),
+                }
+            }
+            let agents_field = cursor.opt_field("agents")?
+            if agents_field is .Some(_) {
+                let env = std.json.decode<AgentListEnvelope>(raw)?
+                if !env.agents.is_empty() && agents_need_cli_normalization(env.agents) {
+                    let alt = std.json.decode<OrbixCliAgentListResult>(raw)?
+                    return convert_orbix_cli_agents(alt.agents)
+                }
+                return env.agents
+            }
+            let _ = cursor.field("agents")?
+            Vec.new<AgentItem>()
+        },
+        _ => std.json.decode<Vec<AgentItem>>(raw)?,
+    }
+}
+
+pub fn parse_workspaces_json(raw: str) -> Vec<WorkspaceItem> fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(raw)
+    let kind = cursor.kind()?
+    match kind {
+        .Array => {
+            let direct = std.json.decode<Vec<WorkspaceItem>>(raw)?
+            if !direct.is_empty() && workspaces_need_cli_normalization(direct) {
+                let alt = std.json.decode<Vec<OrbixCliWorkspace>>(raw)?
+                return convert_orbix_cli_workspaces(alt)
+            }
+            direct
+        },
+        .Object => {
+            let res_field = cursor.opt_field("result")?
+            if res_field is .Some(_) {
+                let resp = std.json.decode<OrbixCliWorkspaceResponse>(raw)?
+                return convert_orbix_cli_workspaces(resp.result.workspaces)
+            }
+            let ws_field = cursor.opt_field("workspaces")?
+            if ws_field is .Some(_) {
+                let env = std.json.decode<WorkspaceListEnvelope>(raw)?
+                if !env.workspaces.is_empty() && workspaces_need_cli_normalization(env.workspaces) {
+                    let alt = std.json.decode<OrbixCliWorkspaceListResult>(raw)?
+                    return convert_orbix_cli_workspaces(alt.workspaces)
+                }
+                return env.workspaces
+            }
+            let _ = cursor.field("workspaces")?
+            Vec.new<WorkspaceItem>()
+        },
+        _ => std.json.decode<Vec<WorkspaceItem>>(raw)?,
+    }
+}
+
+pub fn parse_snapshot_json(raw: str) -> SessionSnapshot fails { std.json.Bad } {
+    let cursor = std.json.Cursor.new(raw)
+    let kind = cursor.kind()?
+    match kind {
+        .Array => {
+            let agents = parse_agents_json(raw)?
+            SessionSnapshot {
+                session: "orbix",
+                workspaces: Vec.new<WorkspaceItem>(),
+                agents,
+            }
+        },
+        .Object => {
+            let res_field = cursor.opt_field("result")?
+            if res_field is .Some(res_cur) {
+                let has_snap = res_cur.opt_field("snapshot")? is .Some(_)
+                let has_agents = res_cur.opt_field("agents")? is .Some(_)
+                let has_ws = res_cur.opt_field("workspaces")? is .Some(_)
+                if !has_snap && !has_agents && !has_ws {
+                    let _ = res_cur.field("agents")?
+                }
+                let resp = std.json.decode<OrbixCliSnapshotResponse>(raw)?
+                match resp.result.snapshot {
+                    .Some(inner) => {
+                        let sess = first_non_empty(inner.session, "orbix")
+                        return SessionSnapshot {
+                            session: sess,
+                            workspaces: convert_orbix_cli_workspaces(inner.workspaces),
+                            agents: convert_orbix_cli_agents(inner.agents),
+                        }
+                    },
+                    .None => {
+                        return SessionSnapshot {
+                            session: "orbix",
+                            workspaces: convert_orbix_cli_workspaces(resp.result.workspaces),
+                            agents: convert_orbix_cli_agents(resp.result.agents),
+                        }
+                    },
+                }
+            }
+
+            let has_session = cursor.opt_field("session")? is .Some(_)
+            let has_workspaces = cursor.opt_field("workspaces")? is .Some(_)
+            let has_agents = cursor.opt_field("agents")? is .Some(_)
+
+            if has_session || has_workspaces {
+                let snap = std.json.decode<SessionSnapshot>(raw)?
+                let need_a = !snap.agents.is_empty() && agents_need_cli_normalization(snap.agents)
+                let need_w = !snap.workspaces.is_empty() && workspaces_need_cli_normalization(snap.workspaces)
+                if need_a || need_w {
+                    let inner = std.json.decode<OrbixCliSnapshotInner>(raw)?
+                    return SessionSnapshot {
+                        session: first_non_empty(inner.session, "orbix"),
+                        workspaces: convert_orbix_cli_workspaces(inner.workspaces),
+                        agents: convert_orbix_cli_agents(inner.agents),
+                    }
+                }
+                return SessionSnapshot {
+                    session: first_non_empty(snap.session, "orbix"),
+                    workspaces: snap.workspaces,
+                    agents: snap.agents,
+                }
+            }
+
+            if has_agents {
+                let agents = parse_agents_json(raw)?
+                return SessionSnapshot {
+                    session: "orbix",
+                    workspaces: Vec.new<WorkspaceItem>(),
+                    agents,
+                }
+            }
+
+            let _ = cursor.field("agents")?
+            SessionSnapshot {
+                session: "orbix",
+                workspaces: Vec.new<WorkspaceItem>(),
+                agents: Vec.new<AgentItem>(),
+            }
+        },
+        _ => std.json.decode<SessionSnapshot>(raw)?,
+    }
+}
+
+// ============================================================================
+// Bloodhound-Red Truecolor ANSI Dashboard HUD
+// ============================================================================
+
+priv struct BoxLine {
+    buf: str,
+    visible_cols: u64,
+    content_width: u64,
+    bg_ansi: str,
+}
+
+priv fn box_line_start(inner_width: u64, bg_ansi: str) -> BoxLine {
+    let content_width = if inner_width >= 2u64 { inner_width - 2u64 } else { 0u64 }
+    let buf = std.text.with_capacity(inner_width + 96u64)
+    if !bg_ansi.is_empty() {
+        buf.push(bg_ansi)
+    }
+    buf.push(ANSI_CRIMSON)
+    buf.push("┃")
+    buf.push(ANSI_RESET)
+    if !bg_ansi.is_empty() {
+        buf.push(bg_ansi)
+    }
+    buf.push(" ")
+    BoxLine {
+        buf,
+        visible_cols: 0u64,
+        content_width,
+        bg_ansi: bg_ansi.clone(),
+    }
+}
+
+priv fn box_line_push(mut line: BoxLine, fg_ansi: str, text: str) {
+    if line.visible_cols >= line.content_width {
+        return
+    }
+    let remaining = line.content_width - line.visible_cols
+    let clamped = truncate_chars(text, remaining)
+    let len = char_len(clamped)
+    if len == 0u64 {
+        return
+    }
+    if !fg_ansi.is_empty() {
+        line.buf.push(fg_ansi)
+    }
+    line.buf.push(clamped)
+    line.buf.push(ANSI_RESET)
+    if !line.bg_ansi.is_empty() {
+        line.buf.push(line.bg_ansi)
+    }
+    line.visible_cols = line.visible_cols + len
+}
+
+priv fn box_line_push_fixed(mut line: BoxLine, fg_ansi: str, text: str, col_width: u64) {
+    if line.visible_cols >= line.content_width || col_width == 0u64 {
+        return
+    }
+    let remaining = line.content_width - line.visible_cols
+    let target = if col_width <= remaining { col_width } else { remaining }
+    let clamped = truncate_chars(text, target)
+    let len = char_len(clamped)
+    if len > 0u64 {
+        if !fg_ansi.is_empty() {
+            line.buf.push(fg_ansi)
+        }
+        line.buf.push(clamped)
+        line.buf.push(ANSI_RESET)
+        if !line.bg_ansi.is_empty() {
+            line.buf.push(line.bg_ansi)
+        }
+    }
+    if len < target {
+        push_spaces(mut line.buf, target - len)
+    }
+    line.visible_cols = line.visible_cols + target
+}
+
+priv fn box_line_pad_to(mut line: BoxLine, target_col: u64) {
+    let clamped_target = if target_col <= line.content_width {
+        target_col
+    } else {
+        line.content_width
+    }
+    if line.visible_cols < clamped_target {
+        let gap = clamped_target - line.visible_cols
+        push_spaces(mut line.buf, gap)
+        line.visible_cols = clamped_target
+    }
+}
+
+priv fn box_line_finish(move line: BoxLine, mut out: str) {
+    if line.visible_cols < line.content_width {
+        push_spaces(mut line.buf, line.content_width - line.visible_cols)
+    }
+    line.buf.push(" ")
+    line.buf.push(ANSI_CRIMSON)
+    line.buf.push("┃")
+    line.buf.push(ANSI_RESET)
+    line.buf.push("\n")
+    out.push(line.buf)
+}
+
+priv fn push_box_border(
+    mut out: str,
+    left: str,
+    fill: str,
+    right: str,
+    inner_width: u64,
+    bg_ansi: str,
+) {
+    if !bg_ansi.is_empty() {
+        out.push(bg_ansi)
+    }
+    out.push(ANSI_CRIMSON)
+    out.push(left)
+    for _ in 0u64..inner_width {
+        out.push(fill)
+    }
+    out.push(right)
+    out.push(ANSI_RESET)
+    out.push("\n")
+}
+
+priv fn status_ansi_color(eff_status: str) -> str {
+    let p = status_priority(eff_status)
+    if p == 0u64 {
+        ANSI_ARTERIAL
+    } else if p == 1u64 {
+        ANSI_AMBER
+    } else if p == 2u64 {
+        ANSI_SAGE
+    } else {
+        ANSI_MUTED
+    }
+}
+
+priv fn status_badge_text(eff_status: str) -> str {
+    let norm = normalize_status(eff_status)
+    if norm.is_empty() {
+        "UNKNOWN"
+    } else {
+        ascii_upper_str(norm)
+    }
+}
+
+priv fn workspace_blocked_count(ws: WorkspaceItem, agents: Vec<AgentItem>) -> u64 {
+    let count: u64 = 0u64
+    for a in agents {
+        let matches = (!ws.id.is_empty() && a.workspace == ws.id)
+            || (!ws.name.is_empty() && a.workspace == ws.name)
+        if matches && is_effectively_blocked(a) {
+            count = count + 1u64
+        }
+    }
+    count
+}
+
+priv fn format_agent_summary(agent: AgentItem) -> str {
+    let clean = sanitize_inline(agent.summary)
+    if is_elevated_blocker(agent) {
+        let raw_stat = normalize_status(agent.status)
+        let raw_label = if raw_stat.is_empty() { "agent" } else { raw_stat }
+        if clean.is_empty() {
+            "[${raw_label} +${agent.blocked_children} sub-blocked]"
+        } else {
+            "[${raw_label} +${agent.blocked_children} sub] ${clean}"
+        }
+    } else if agent.blocked_children > 0u64 {
+        if clean.is_empty() {
+            "[+${agent.blocked_children} sub-blocked]"
+        } else {
+            "[+${agent.blocked_children} sub] ${clean}"
+        }
+    } else if clean.is_empty() {
+        "-"
+    } else {
+        clean
+    }
+}
+
+pub fn clamp_hud_width(width: u64) -> u64 {
+    std.num.clamp(width, MIN_HUD_WIDTH, MAX_HUD_WIDTH)
+}
+
+pub fn render_dashboard(snapshot: SessionSnapshot, width: u64) -> str {
+    let hud_width = clamp_hud_width(width)
+    let inner_width = hud_width - 2u64
+    let content_width = inner_width - 2u64
+    let ranked = rank_agents(snapshot.agents)
+    let counts = summarize_agents(ranked)
+    let session_name = sanitize_inline(first_non_empty(snapshot.session, "orbix"))
+
+    let out = std.text.with_capacity(2048u64)
+
+    // Dark #100407 header framing
+    push_box_border(mut out, "┏", "━", "┓", inner_width, ANSI_HEADER_BG)
+
+    let hdr = box_line_start(inner_width, ANSI_HEADER_BG)
+    box_line_push(mut hdr, ANSI_CRIMSON_BOLD, "ORBIX BLOODHOUND HUD")
+    box_line_push(mut hdr, ANSI_MUTED, "  //  SESSION: ")
+    box_line_push(mut hdr, ANSI_TEXT_BOLD, session_name)
+
+    let right_meta = "WS ${snapshot.workspaces.len()}  |  AGENTS ${counts.total}"
+    let meta_cols = char_len(right_meta)
+    if content_width > meta_cols + 2u64 && hdr.visible_cols + meta_cols + 2u64 <= content_width {
+        box_line_pad_to(mut hdr, content_width - meta_cols)
+        box_line_push(mut hdr, ANSI_TEXT, right_meta)
+    }
+    box_line_finish(move hdr, mut out)
+
+    push_box_border(mut out, "┣", "━", "┫", inner_width, ANSI_HEADER_BG)
+
+    // Status counters row
+    let pulse = box_line_start(inner_width, "")
+    let blocked_badge = "BLOCKED ${counts.blocked}"
+    let blocked_color = if counts.blocked > 0u64 { ANSI_ARTERIAL } else { ANSI_MUTED }
+    box_line_push(mut pulse, blocked_color, blocked_badge)
+    box_line_push(mut pulse, ANSI_MUTED, "   ")
+    box_line_push(mut pulse, ANSI_AMBER, "WORKING ${counts.working}")
+    box_line_push(mut pulse, ANSI_MUTED, "   ")
+    box_line_push(mut pulse, ANSI_SAGE, "DONE ${counts.done}")
+    box_line_push(mut pulse, ANSI_MUTED, "   ")
+    box_line_push(mut pulse, ANSI_MUTED, "IDLE ${counts.idle}")
+    if counts.other > 0u64 {
+        box_line_push(mut pulse, ANSI_MUTED, "   OTHER ${counts.other}")
+    }
+    if counts.elevated_blocked > 0u64 {
+        box_line_push(mut pulse, ANSI_ARTERIAL, "   (+${counts.elevated_blocked} elevated)")
+    }
+    box_line_finish(move pulse, mut out)
+
+    // Workspaces hierarchy section
+    push_box_border(mut out, "┣", "━", "┫", inner_width, "")
+
+    let ws_hdr = box_line_start(inner_width, "")
+    box_line_push(mut ws_hdr, ANSI_CRIMSON, "WORKSPACES")
+    box_line_push(mut ws_hdr, ANSI_MUTED, "  (${snapshot.workspaces.len()})")
+    box_line_finish(move ws_hdr, mut out)
+
+    if snapshot.workspaces.is_empty() {
+        let empty_ws = box_line_start(inner_width, "")
+        box_line_push(mut empty_ws, ANSI_MUTED, "  (no workspaces in snapshot)")
+        box_line_finish(move empty_ws, mut out)
+    } else {
+        for ws in snapshot.workspaces {
+            let row = box_line_start(inner_width, "")
+            let marker = if ws.active { "  * " } else { "  - " }
+            let marker_color = if ws.active { ANSI_ARTERIAL } else { ANSI_MUTED }
+            let name_color = if ws.active { ANSI_TEXT } else { ANSI_MUTED }
+            let ws_name = sanitize_inline(first_non_empty(ws.name, ws.id))
+            let ws_id = sanitize_inline(ws.id)
+            let dims = "${ws.tab_count}t/${ws.pane_count}p"
+            let ws_blocked = workspace_blocked_count(ws, ranked)
+            let state_text = if ws_blocked > 0u64 {
+                "${ws_blocked} blocked"
+            } else {
+                "clear"
+            }
+            let state_color = if ws_blocked > 0u64 { ANSI_ARTERIAL } else { ANSI_SAGE }
+
+            box_line_push(mut row, marker_color, marker)
+            box_line_push_fixed(mut row, name_color, ws_name, 14u64)
+            box_line_push(mut row, ANSI_MUTED, " ")
+            if !ws_id.is_empty() {
+                box_line_push_fixed(mut row, ANSI_MUTED, "[${ws_id}]", 12u64)
+                box_line_push(mut row, ANSI_MUTED, " ")
+            }
+            box_line_push_fixed(mut row, ANSI_TEXT, dims, 8u64)
+            box_line_push(mut row, ANSI_MUTED, " ")
+            box_line_push_fixed(mut row, state_color, state_text, 10u64)
+            box_line_push(mut row, ANSI_MUTED, " ")
+            let ws_cwd = sanitize_inline(ws.cwd)
+            if !ws_cwd.is_empty() {
+                box_line_push(mut row, ANSI_MUTED, ws_cwd)
+            }
+            box_line_finish(move row, mut out)
+        }
+    }
+
+    // Urgency-ranked agent queue section
+    push_box_border(mut out, "┣", "━", "┫", inner_width, "")
+
+    let q_hdr = box_line_start(inner_width, "")
+    box_line_push(mut q_hdr, ANSI_CRIMSON, "AGENT URGENCY QUEUE")
+    box_line_push(mut q_hdr, ANSI_MUTED, "  (blocked_children > 0 elevates to BLOCKED)")
+    box_line_finish(move q_hdr, mut out)
+
+    if ranked.is_empty() {
+        let empty_q = box_line_start(inner_width, "")
+        box_line_push(mut empty_q, ANSI_MUTED, "  (no active agents reported)")
+        box_line_finish(move empty_q, mut out)
+    } else {
+        let col_hdr = box_line_start(inner_width, "")
+        box_line_push_fixed(mut col_hdr, ANSI_CRIMSON, "RANK", 5u64)
+        box_line_push(mut col_hdr, "", " ")
+        box_line_push_fixed(mut col_hdr, ANSI_CRIMSON, "STATUS", 9u64)
+        box_line_push(mut col_hdr, "", " ")
+        box_line_push_fixed(mut col_hdr, ANSI_CRIMSON, "PANE", 11u64)
+        box_line_push(mut col_hdr, "", " ")
+        box_line_push_fixed(mut col_hdr, ANSI_CRIMSON, "AGENT", 10u64)
+        box_line_push(mut col_hdr, "", " ")
+        box_line_push_fixed(mut col_hdr, ANSI_CRIMSON, "WORKSPACE", 11u64)
+        box_line_push(mut col_hdr, "", " ")
+        box_line_push(mut col_hdr, ANSI_CRIMSON, "SUMMARY")
+        box_line_finish(move col_hdr, mut out)
+
+        for i in 0u64..ranked.len() {
+            let a = ranked[i]
+            let eff = effective_status(a)
+            let badge = status_badge_text(eff)
+            let badge_color = status_ansi_color(eff)
+            let pane_color = if is_effectively_blocked(a) { ANSI_ARTERIAL } else { ANSI_TEXT }
+            let rank_label = "#${i + 1u64}"
+            let summary_text = format_agent_summary(a)
+
+            let row = box_line_start(inner_width, "")
+            box_line_push_fixed(mut row, ANSI_MUTED, rank_label, 5u64)
+            box_line_push(mut row, "", " ")
+            box_line_push_fixed(mut row, badge_color, badge, 9u64)
+            box_line_push(mut row, "", " ")
+            box_line_push_fixed(mut row, pane_color, sanitize_inline(a.pane_id), 11u64)
+            box_line_push(mut row, "", " ")
+            box_line_push_fixed(mut row, ANSI_TEXT, sanitize_inline(a.agent), 10u64)
+            box_line_push(mut row, "", " ")
+            box_line_push_fixed(mut row, ANSI_MUTED, sanitize_inline(a.workspace), 11u64)
+            box_line_push(mut row, "", " ")
+            box_line_push(mut row, ANSI_TEXT, summary_text)
+            box_line_finish(move row, mut out)
+        }
+    }
+
+    push_box_border(mut out, "┗", "━", "┛", inner_width, "")
+    out
+}
+
+// ============================================================================
+// Structured Markdown Session & Blocker Handoff Report
+// ============================================================================
+
+pub fn render_markdown_report(snapshot: SessionSnapshot) -> str {
+    let ranked = rank_agents(snapshot.agents)
+    let counts = summarize_agents(ranked)
+    let session_name = escape_md_cell(first_non_empty(snapshot.session, "orbix"))
+
+    let out = std.text.with_capacity(1024u64)
+    out.push("# Orbix Session Pulse\n\n")
+    out.push("- **Session:** `${session_name}`\n")
+    out.push("- **Workspaces:** ${snapshot.workspaces.len()}\n")
+    out.push("- **Agents:** ${counts.total}\n\n")
+
+    out.push("## Summary Metrics\n\n")
+    out.push("| Metric | Count |\n")
+    out.push("| --- | ---: |\n")
+    out.push("| Blocked (Effective) | ${counts.blocked} |\n")
+    out.push("| Elevated via Blocked Children | ${counts.elevated_blocked} |\n")
+    out.push("| Working | ${counts.working} |\n")
+    out.push("| Done | ${counts.done} |\n")
+    out.push("| Idle | ${counts.idle} |\n")
+    if counts.other > 0u64 {
+        out.push("| Other | ${counts.other} |\n")
+    }
+    out.push("| Total Agents | ${counts.total} |\n\n")
+
+    out.push("## Workspaces\n\n")
+    if snapshot.workspaces.is_empty() {
+        out.push("_No workspaces reported._\n\n")
+    } else {
+        out.push("| Active | ID | Name | Tabs | Panes | CWD |\n")
+        out.push("| --- | --- | --- | ---: | ---: | --- |\n")
+        for ws in snapshot.workspaces {
+            let active_str = if ws.active { "yes" } else { "no" }
+            let id_cell = escape_md_cell(ws.id)
+            let name_cell = escape_md_cell(first_non_empty(ws.name, ws.id))
+            let cwd_cell = escape_md_cell(ws.cwd)
+            out.push("| ${active_str} | `${id_cell}` | ${name_cell} | ${ws.tab_count} | ${ws.pane_count} | `${cwd_cell}` |\n")
+        }
+        out.push("\n")
+    }
+
+    out.push("## Prioritized Blocker Action List\n\n")
+    let blocker_idx: u64 = 0u64
+    for a in ranked {
+        if is_effectively_blocked(a) {
+            blocker_idx = blocker_idx + 1u64
+            let pane = escape_md_cell(a.pane_id)
+            let agent_name = escape_md_cell(a.agent)
+            let ws_name = escape_md_cell(a.workspace)
+            let summary = escape_md_cell(a.summary)
+            out.push("${blocker_idx}. **`${pane}`** (`${agent_name}` in `${ws_name}`) — **BLOCKED**")
+            if is_elevated_blocker(a) {
+                let raw_stat = normalize_status(a.status)
+                out.push(" _(elevated from `${raw_stat}`: ${a.blocked_children} blocked children)_")
+            } else if a.blocked_children > 0u64 {
+                out.push(" _(${a.blocked_children} blocked children)_")
+            }
+            if !summary.is_empty() {
+                out.push(" — ${summary}")
+            }
+            if !pane.is_empty() {
+                out.push(" (`orbix pane focus ${pane}`)")
+            }
+            out.push("\n")
+        }
+    }
+    if blocker_idx == 0u64 {
+        out.push("_No blocked agents — session is clear._\n")
+    }
+
+    out.push("\n## Agent Queue\n\n")
+    if ranked.is_empty() {
+        out.push("_No agents reported._\n")
+    } else {
+        out.push("| Rank | Effective Status | Raw Status | Blocked Children | Pane | Agent | Workspace | Summary |\n")
+        out.push("| ---: | --- | --- | ---: | --- | --- | --- | --- |\n")
+        for i in 0u64..ranked.len() {
+            let a = ranked[i]
+            let eff = status_badge_text(effective_status(a))
+            let raw_stat = escape_md_cell(a.status)
+            let pane = escape_md_cell(a.pane_id)
+            let agent_name = escape_md_cell(a.agent)
+            let ws_name = escape_md_cell(a.workspace)
+            let summary = escape_md_cell(a.summary)
+            out.push("| ${i + 1u64} | **${eff}** | ${raw_stat} | ${a.blocked_children} | `${pane}` | ${agent_name} | ${ws_name} | ${summary} |\n")
+        }
+    }
+    out
+}
+
+pub fn write_report_file(
+    path: str,
+    snapshot: SessionSnapshot,
+) -> str needs { std.sys.Fs } fails { std.sys.IoError } {
+    let md = render_markdown_report(snapshot)
+    if parent_dir(path) is .Some(dir) {
+        std.sys.Fs.make_dir_all(dir)?
+    }
+    std.sys.write_text(path, md)?
+    md
+}
+
+// ============================================================================
+// Next-Blocked Formatting & Usage Help
+// ============================================================================
+
+pub fn format_next_blocked_line(picked: Option<AgentItem>, focused: bool) -> str {
+    match picked {
+        .None => "${ANSI_SAGE}No blocked panes found.${ANSI_RESET}\n",
+        .Some(agent) => {
+            let detail = format_agent_summary(agent)
+            if focused {
+                "${ANSI_CRIMSON}Focused blocked pane:${ANSI_RESET} ${ANSI_ARTERIAL_BOLD}${agent.pane_id}${ANSI_RESET}  ${ANSI_TEXT}${agent.agent}${ANSI_RESET}  ${ANSI_MUTED}[${agent.workspace}]${ANSI_RESET}  ${ANSI_TEXT}${detail}${ANSI_RESET}\n"
+            } else {
+                "${ANSI_ARTERIAL_BOLD}${agent.pane_id}${ANSI_RESET}  ${ANSI_TEXT}${agent.agent}${ANSI_RESET}  ${ANSI_MUTED}[${agent.workspace}]${ANSI_RESET}  ${ANSI_TEXT}${detail}${ANSI_RESET}\n"
+            }
+        },
+    }
+}
+
+pub fn render_help() -> str {
+    let inner: u64 = 74u64
+    let out = std.text.with_capacity(1024u64)
+    push_box_border(mut out, "┏", "━", "┓", inner, ANSI_HEADER_BG)
+
+    let hdr = box_line_start(inner, ANSI_HEADER_BG)
+    box_line_push(mut hdr, ANSI_CRIMSON_BOLD, "orbix-client")
+    box_line_push(mut hdr, ANSI_MUTED, "  //  Standalone Blood Terminal Companion Client")
+    box_line_finish(move hdr, mut out)
+
+    push_box_border(mut out, "┣", "━", "┫", inner, ANSI_HEADER_BG)
+
+    let u0 = box_line_start(inner, "")
+    box_line_push(mut u0, ANSI_CRIMSON, "USAGE")
+    box_line_finish(move u0, mut out)
+
+    let u1 = box_line_start(inner, "")
+    box_line_push(mut u1, ANSI_TEXT, "  orbix-client dashboard [--snapshot FILE] [--width COLS]")
+    box_line_finish(move u1, mut out)
+
+    let u2 = box_line_start(inner, "")
+    box_line_push(mut u2, ANSI_TEXT, "  orbix-client report [--snapshot FILE] [--out FILE]")
+    box_line_finish(move u2, mut out)
+
+    let u3 = box_line_start(inner, "")
+    box_line_push(mut u3, ANSI_TEXT, "  orbix-client next-blocked [--snapshot FILE] [--focus]")
+    box_line_finish(move u3, mut out)
+
+    let u4 = box_line_start(inner, "")
+    box_line_push(mut u4, ANSI_TEXT, "  orbix-client help | --help")
+    box_line_finish(move u4, mut out)
+
+    push_box_border(mut out, "┣", "━", "┫", inner, "")
+
+    let e0 = box_line_start(inner, "")
+    box_line_push(mut e0, ANSI_CRIMSON, "SOURCES")
+    box_line_finish(move e0, mut out)
+
+    let e1 = box_line_start(inner, "")
+    box_line_push(mut e1, ANSI_MUTED, "  Live:    $$ORBIX_BIN_PATH (default: orbix) agent/workspace list --json")
+    box_line_finish(move e1, mut out)
+
+    let e2 = box_line_start(inner, "")
+    box_line_push(mut e2, ANSI_MUTED, "  Offline: --snapshot FILE (SessionSnapshot or agent list JSON)")
+    box_line_finish(move e2, mut out)
+
+    push_box_border(mut out, "┗", "━", "┛", inner, "")
+    out
+}
+
+// ============================================================================
+// Live / Offline Snapshot Loading & Subcommand Dispatch
+// ============================================================================
+
+priv fn resolve_orbix_bin() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("ORBIX_BIN_PATH") {
+        .Some(v) => {
+            let trimmed = std.text.trim(v)
+            if trimmed.is_empty() { "orbix" } else { trimmed }
+        },
+        .None => "orbix",
+    }
+}
+
+priv fn resolve_session_name() -> str needs { std.sys.Env } {
+    match std.sys.Env.var("ORBIX_SESSION") {
+        .Some(v) => {
+            let trimmed = std.text.trim(v)
+            if trimmed.is_empty() { "orbix" } else { trimmed }
+        },
+        .None => "orbix",
+    }
+}
+
+priv fn fetch_live_workspaces(
+    bin: str,
+) -> Vec<WorkspaceItem> needs { std.sys.Process, std.sys.Stdio } fails { std.sys.IoError } {
+    let cmd = std.sys.command(bin)
+    std.sys.arg(mut cmd, "workspace")
+    std.sys.arg(mut cmd, "list")
+    std.sys.arg(mut cmd, "--json")
+    try {
+        let output = std.sys.Process.run(cmd)?
+        parse_workspaces_json(output.stdout)?
+    } catch {
+        std.sys.Nonzero { output } => {
+            std.sys.Stdio.eprintln("orbix-client: warning: workspace list exited ${output.status}; continuing with agent list")
+            Vec.new<WorkspaceItem>()
+        },
+        std.json.Bad { at, .. } => {
+            std.sys.Stdio.eprintln("orbix-client: warning: workspace list JSON unreadable at byte ${at}; continuing")
+            Vec.new<WorkspaceItem>()
+        },
+        _ => ?,
+    }
+}
+
+pub fn load_snapshot_from_file(
+    path: str,
+) -> SessionSnapshot needs { std.sys.Fs } fails { std.sys.IoError, std.json.Bad, std.Malformed } {
+    let raw = std.sys.Fs.read_text(path)?
+    parse_snapshot_json(raw)?
+}
+
+priv fn load_snapshot(
+    snapshot_path: Option<str>,
+) -> SessionSnapshot needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    match snapshot_path {
+        .Some(path) => load_snapshot_from_file(path)?,
+        .None => {
+            let bin = resolve_orbix_bin()
+            let cmd = std.sys.command(bin)
+            std.sys.arg(mut cmd, "agent")
+            std.sys.arg(mut cmd, "list")
+            std.sys.arg(mut cmd, "--json")
+            let output = std.sys.Process.run(cmd)?
+            let agents = parse_agents_json(output.stdout)?
+            let workspaces = fetch_live_workspaces(bin)?
+            SessionSnapshot {
+                session: resolve_session_name(),
+                workspaces,
+                agents,
+            }
+        },
+    }
+}
+
+priv fn write_stdout(text: str) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out(text)?
+}
+
+priv fn parse_width_arg(raw: str) -> u64 fails { CliError } {
+    let parsed = try {
+        std.num.parse_u64(raw)?
+    } catch {
+        std.Malformed { .. } => fail CliError { message: "dashboard: --width expects a positive integer, got '${raw}'" },
+        std.Overflow { .. } => fail CliError { message: "dashboard: --width value '${raw}' is out of range" },
+    }
+    if parsed == 0u64 {
+        fail CliError { message: "dashboard: --width must be greater than zero" }
+    }
+    clamp_hud_width(parsed)
+}
+
+priv fn cmd_dashboard(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let snapshot_path: Option<str> = Option.None
+    let width: u64 = DEFAULT_HUD_WIDTH
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--snapshot" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "dashboard: --snapshot requires a file path" }
+            }
+            snapshot_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else if a == "--width" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "dashboard: --width requires a column count" }
+            }
+            width = parse_width_arg(args[i + 1u64])?
+            i = i + 2u64
+        } else {
+            fail CliError { message: "dashboard: unknown argument '${a}'" }
+        }
+    }
+    let snapshot = load_snapshot(snapshot_path)?
+    write_stdout(render_dashboard(snapshot, width))?
+}
+
+priv fn cmd_report(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let snapshot_path: Option<str> = Option.None
+    let out_path: Option<str> = Option.None
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--snapshot" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "report: --snapshot requires a file path" }
+            }
+            snapshot_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else if a == "--out" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "report: --out requires an output file path" }
+            }
+            out_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else {
+            fail CliError { message: "report: unknown argument '${a}'" }
+        }
+    }
+    let snapshot = load_snapshot(snapshot_path)?
+    match out_path {
+        .Some(path) => {
+            let _ = write_report_file(path, snapshot)?
+            write_stdout("${ANSI_CRIMSON}Wrote Markdown report:${ANSI_RESET} ${ANSI_TEXT}${path}${ANSI_RESET}\n")?
+        },
+        .None => {
+            write_stdout(render_markdown_report(snapshot))?
+        },
+    }
+}
+
+priv fn cmd_next_blocked(
+    args: Vec<str>,
+) needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } fails { CliError, std.sys.IoError, std.sys.Nonzero, std.json.Bad, std.Malformed } {
+    let snapshot_path: Option<str> = Option.None
+    let do_focus = false
+    let i: u64 = 1u64
+    while i < args.len() {
+        let a = args[i]
+        if a == "--snapshot" {
+            if i + 1u64 >= args.len() {
+                fail CliError { message: "next-blocked: --snapshot requires a file path" }
+            }
+            snapshot_path = Option.Some(args[i + 1u64].clone())
+            i = i + 2u64
+        } else if a == "--focus" {
+            do_focus = true
+            i = i + 1u64
+        } else {
+            fail CliError { message: "next-blocked: unknown argument '${a}'" }
+        }
+    }
+    let snapshot = load_snapshot(snapshot_path)?
+    let chosen = select_next_blocked(snapshot.agents)
+    match chosen {
+        .None => {
+            write_stdout(format_next_blocked_line(Option.None, false))?
+        },
+        .Some(agent) => {
+            if do_focus {
+                let bin = resolve_orbix_bin()
+                let cmd = std.sys.command(bin)
+                std.sys.arg(mut cmd, "pane")
+                std.sys.arg(mut cmd, "focus")
+                std.sys.arg(mut cmd, agent.pane_id)
+                let _ = std.sys.Process.run(cmd)?
+                write_stdout(format_next_blocked_line(Option.Some(agent), true))?
+            } else {
+                write_stdout(format_next_blocked_line(Option.Some(agent), false))?
+            }
+        },
+    }
+}
+
+priv fn run_cli() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio } {
+    let args = std.os.args()
+    if args.is_empty() {
+        return try {
+            write_stdout(render_help())?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("orbix-client: io error on '${path}': ${kind.message()}")
+                1u8
+            },
+        }
+    }
+    let sub = args[0u64]
+    if sub == "help" || sub == "--help" || sub == "-h" {
+        return try {
+            write_stdout(render_help())?
+            0u8
+        } catch {
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("orbix-client: io error on '${path}': ${kind.message()}")
+                1u8
+            },
+        }
+    }
+    try {
+        if sub == "dashboard" {
+            cmd_dashboard(args)?
+        } else if sub == "report" {
+            cmd_report(args)?
+        } else if sub == "next-blocked" {
+            cmd_next_blocked(args)?
+        } else {
+            fail CliError { message: "unknown command '${sub}' (run 'orbix-client help')" }
+        }
+        0u8
+    } catch {
+        CliError { message } => {
+            std.sys.Stdio.eprintln("orbix-client: ${message}")
+            2u8
+        },
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("orbix-client: io error on '${path}': ${kind.message()}")
+            1u8
+        },
+        std.sys.Nonzero { output } => {
+            let detail = std.text.trim(output.stderr)
+            if detail.is_empty() {
+                std.sys.Stdio.eprintln("orbix-client: command exited nonzero (${output.status})")
+            } else {
+                std.sys.Stdio.eprintln("orbix-client: command failed: ${detail}")
+            }
+            1u8
+        },
+        std.json.Bad { at, expected, .. } => {
+            std.sys.Stdio.eprintln("orbix-client: invalid JSON at byte ${at} (expected ${expected})")
+            1u8
+        },
+        std.Malformed { at } => {
+            std.sys.Stdio.eprintln("orbix-client: malformed UTF-8 at byte ${at}")
+            1u8
+        },
+    }
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run_cli()
+    }
+}

@@ -1,37 +1,49 @@
 # Blood (`anomalyco/blood`) Integration for Orbix
 
-This directory houses Orbix's [Blood](https://github.com/anomalyco/blood) (`v0.0.23`) companion packages and documents every concrete use case for pairing Blood with Orbix's Rust terminal runtime and desktop app.
+This directory houses Orbix's [Blood](https://github.com/anomalyco/blood) (`v0.0.23`) companion packages and documents every use case for pairing Blood with Orbix's Rust terminal runtime and desktop app.
 
 ## Use-Case Matrix
 
-### Tier 1 — Active, Production-Safe Use Cases (Implemented Today)
+### Active & Shipped Use Cases (#1–#7)
 
-| # | Use Case | Location | Why Blood Fits |
+| # | Use Case | Location | What It Ships |
 |---|---|---|---|
-| 1 | **Formal State-Machine Verification & Shrinking Property Tests** | `blood/orbix-verify/` | Exhaustively explores Orbix's Agent State Authority (hook vs. screen detection precedence, sub-agent blocker retention, detach/reattach preservation) and Workspace/Tab/Pane/Popup focus invariants, plus fail-first mutation gates and randomized palette contrast/OSC parsing tests — compiled cleanly with `blood test`, `blood check`, and `blood lint`. |
-| 2 | **Native Zero-GC Orbix Workflow Plugin** | `plugins/orbix-blood/` | Orbix plugins are language-agnostic executables driven via `orbix-plugin.toml` and `$ORBIX_BIN_PATH`. `orbix.blood` compiles to a native binary with `@derive(std.Json)` agent triage, Bloodhound-Red ANSI popup dashboard (`pulse`), blocked-agent focus jump, fast byte log scanning, and deterministic `provide { std.sys.MemFs }` tests. |
-| 3 | **First-Class Blood Language & Tooling UX in `orbix-app`** | `orbix-app/defaults/icons/blood.svg`, `orbix-app/defaults/programs.json`, `orbix-app/defaults/mods/files/main.js` | Native crimson droplet icon and tile recognition for `blood`, `blood-dev`, `blood-lsp`, `bgrep`, `bfd`, and `bjq`, plus `.blood` source syntax highlighting in the Files preview panel. |
-| 4 | **High-Speed Companion CLI Tools (`bgrep`, `bfd`, `bjq`)** | `plugins/orbix-blood/` & dev workflows | Leverages Blood's fast log regex search (`bgrep`, 2.37x faster than ripgrep on 50 MB logs) and structured JSON processing (`bjq`) when installed, with native Blood fallback. |
+| 1 | **Formal State-Machine Verification & Shrinking Property Tests** | `blood/orbix-verify/` | Exhaustive BFS state-space proofs for Orbix's Agent State Authority (72 states, 546 transitions) and Workspace/Tab/Pane/Popup focus invariants (714 states, 4,998 transitions), fail-first mutation gates, and shrinking `std.Tape` property tests for Bloodhound palette contrast and OSC/scanner parity. |
+| 2 | **Native Zero-GC Orbix Workflow Plugin (`orbix.blood`)** | `plugins/orbix-blood/` | Manifest-driven Orbix plugin (`orbix-plugin.toml`) with `@derive(std.Json)` agent triage, Bloodhound-Red ANSI popup dashboard (`pulse`), blocked-agent focus jump (`focus-blocked`), fast log scanner (`scan-logs`), `worktree.created` event journaling, and `provide { std.sys.MemFs }` tests. |
+| 3 | **First-Class Blood Language & Tooling UX in `orbix-app`** | `orbix-app/defaults/icons/blood.svg`, `orbix-app/defaults/programs.json`, `orbix-app/defaults/mods/files/main.js` | Native Bloodhound crimson droplet icon and tile recognition for `blood`, `blood-dev`, `blood-lsp`, `bgrep`, `bfd`, and `bjq`, plus `.blood` source syntax highlighting in the Files preview panel. |
+| 4 | **High-Speed SIMD Companion CLI Suite (`orbix-tools`)** | `blood/orbix-tools/` | Standalone zero-GC Blood CLI providing SIMD-accelerated `grep` (`std.simd.u8x32`), Orbix JSON query/projection (`jq`), and deterministic workspace file finder (`find`) with Bloodhound-Red truecolor ANSI and JSON outputs plus `blood bench` benchmarks. |
+| 5 | **C-ABI Hot-Path Kernels (`@export` / `--emit cdylib` / `--emit staticlib`)** | `blood/orbix-kernels/` | Zero-allocation C-ABI leaf kernels (`orbix_vt_prescan` SIMD VT escape pre-scanner, `orbix_fuzzy_score` palette matcher, `orbix_snapshot_changed_lines` diff counter, `orbix_wcag_contrast_milli`), auto-generated C11 header (`build/orbix_kernels.h`), `blood bench`, `@budget(max_heap_allocs: 0)` proofs, and live Python `ctypes` FFI verification (`verify_ffi.py`). |
+| 6 | **Ultra-Compact WebAssembly Module (`--target wasm32-unknown-unknown`)** | `blood/orbix-wasm/` | Compact Blood-compiled WebAssembly module (`dist/orbix_bloodhound.wasm`) exporting Bloodhound meniscus drip shaders, packed ABGR orbital ring rendering, Agent State Authority evaluation, and WCAG contrast checking — complete with interactive HTML5 Canvas playground (`demo.html`) and Bun `WebAssembly.instantiate` test suite (`wasm.test.ts`). |
+| 7 | **Standalone Blood Terminal Companion Client (`orbix-client`)** | `blood/orbix-client/` | Standalone native Blood terminal client speaking Orbix's CLI JSON contract (`$ORBIX_BIN_PATH` or `--snapshot FILE`) with a Bloodhound-Red ANSI session HUD (`dashboard`), Markdown incident/handoff reports (`report`), and direct blocker focusing (`next-blocked`). |
 
-### Tier 2 — Experimental / Future Use Cases (Gated on Blood 1.0 & Audited Crypto)
+### Explicit Safety Boundary (#8)
 
-| # | Use Case | Target Surface | Precondition Before Adoption |
-|---|---|---|---|
-| 5 | **C-ABI Leaf Hot-Path Kernels (`@repr(C)` FFI)** | `std.simd.u8x32` VT pre-scanner, `pkg/fuzzy` palette ranking, `pkg/diff` | Stable Blood cross-compilation across all 5 Orbix release targets (`linux-x86_64`, `linux-aarch64`, `macos-x86_64`, `macos-aarch64`, `windows-x86_64`). |
-| 6 | **Compact WebAssembly Docs & Previews (`--target wasm32`)** | Interactive terminal replay & Bloodhound shader demos on Orbix docs | Stable `wasm32` toolchain & docs site build integration (25-27% smaller gzipped WASM than Rust). |
-| 7 | **Standalone Blood GPU / TUI Companion Clients** | `pkg/ui`, `pkg/tui`, `pkg/vt`, `pkg/motion` over Orbix JSON socket API | Post-1.0 Blood UI API stability. |
-| 8 | **Explicit Non-Use-Case Today (Safety Boundary)** | `orbix-core` SSH/TLS transport, auth, and daemon persistence | Blood's own pre-alpha notice states crypto/TLS are unaudited and pre-1.0 has breaking changes and ownership-checker gaps. Keep security-critical daemon & release paths in Rust. |
+| # | Surface | Policy |
+|---|---|---|
+| 8 | **`orbix-core` SSH/TLS Transport, Auth, & Core Daemon Persistence** | Kept in Rust. Blood's pre-alpha notice explicitly states its cryptography and TLS implementations are unaudited and pre-1.0 has breaking changes. |
 
-## Running Verification & Lints
+## Running Verification, Lints, Benchmarks, FFI, & WASM Tests
 
 Install Blood `v0.0.23` (`https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh`), then run:
 
 ```bash
-export PATH="$HOME/.blood/bin:$PATH"
+export PATH="$HOME/.blood/bin:$HOME/.bun/bin:$PATH"
 
-# Formal state-machine verification & property tests
-(cd blood/orbix-verify && blood test && blood check && blood lint)
+# 1. Formal state-machine verification & property tests
+(cd blood/orbix-verify && blood test && blood check && blood lint && blood run)
 
-# Native Blood Orbix plugin
-(cd plugins/orbix-blood && blood test && blood check && blood lint && blood build)
+# 2. Native Blood Orbix workflow plugin
+(cd plugins/orbix-blood && blood test && blood check && blood lint && sh run.sh --build-only)
+
+# 4. High-speed SIMD companion CLI suite (grep, jq, find)
+(cd blood/orbix-tools && blood test && blood check && blood lint && blood bench && mkdir -p build && blood build --release -o build/orbix-tools)
+
+# 5. C-ABI hot-path kernels + live Python ctypes FFI check
+(cd blood/orbix-kernels && blood test && blood check && blood lint && blood bench && sh build.sh && python3 verify_ffi.py)
+
+# 6. Compact WebAssembly module + Bun WebAssembly test suite
+(cd blood/orbix-wasm && blood test && blood check && blood lint && sh build.sh && bun test wasm.test.ts)
+
+# 7. Standalone Blood terminal companion client
+(cd blood/orbix-client && blood test && blood check && blood lint && mkdir -p build && blood build --release -o build/orbix-client)
 ```

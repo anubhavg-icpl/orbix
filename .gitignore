@@ -29,6 +29,10 @@ __pycache__/
 .blood/
 blood/*/build/
 blood/orbix-verify/orbix_verify
+blood/orbix-tools/orbix_tools
+blood/orbix-kernels/orbix_kernels
+blood/orbix-wasm/orbix_wasm
+blood/orbix-client/orbix_client
 plugins/orbix-blood/bin/
 plugins/orbix-blood/build/
 plugins/orbix-blood/orbix_blood

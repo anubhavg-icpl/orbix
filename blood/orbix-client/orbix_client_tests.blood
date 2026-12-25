@@ -1,0 +1,417 @@
+namespace orbix_client
+
+test "json decode full SessionSnapshot and roundtrip via @derive(std.Json)" {
+    let raw = r#"{"session":"release-train","workspaces":[{"id":"ws-core","name":"core","cwd":"/repo/orbix","tab_count":3,"pane_count":7,"active":true},{"id":"ws-docs","name":"docs","cwd":"/repo/orbix/docs","tab_count":1,"pane_count":2,"active":false}],"agents":[{"pane_id":"pane-3","workspace":"ws-docs","agent":"gemini","status":"idle","summary":"ready for edits","blocked_children":0},{"pane_id":"pane-1","workspace":"ws-core","agent":"claude","status":"blocked","summary":"awaiting tool confirmation","blocked_children":0},{"pane_id":"pane-2","workspace":"ws-core","agent":"codex","status":"working","summary":"building release","blocked_children":2}]}"#
+    let snap = parse_snapshot_json(raw)?
+    assert snap.session == "release-train"
+    assert snap.workspaces.len() == 2u64
+    assert snap.workspaces[0u64].id == "ws-core"
+    assert snap.workspaces[0u64].name == "core"
+    assert snap.workspaces[0u64].cwd == "/repo/orbix"
+    assert snap.workspaces[0u64].tab_count == 3u64
+    assert snap.workspaces[0u64].pane_count == 7u64
+    assert snap.workspaces[0u64].active
+    assert !snap.workspaces[1u64].active
+
+    assert snap.agents.len() == 3u64
+    assert snap.agents[2u64].pane_id == "pane-2"
+    assert snap.agents[2u64].blocked_children == 2u64
+
+    // Direct @derive(std.Json) encode -> decode roundtrip
+    let encoded = std.json.encode<SessionSnapshot>(snap)
+    let roundtrip = std.json.decode<SessionSnapshot>(encoded)?
+    assert roundtrip == snap
+}
+
+test "json decode raw agent list and Orbix CLI result envelopes" {
+    let raw_agents_env = r#"{"agents":[{"pane_id":"p-2","workspace":"core","agent":"codex","status":"done","summary":"tests passed","blocked_children":0},{"pane_id":"p-1","workspace":"core","agent":"claude","status":"working","summary":"running check","blocked_children":1}]}"#
+    let snap_env = parse_snapshot_json(raw_agents_env)?
+    assert snap_env.session == "orbix"
+    assert snap_env.workspaces.is_empty()
+    assert snap_env.agents.len() == 2u64
+    assert snap_env.agents[1u64].pane_id == "p-1"
+    assert snap_env.agents[1u64].blocked_children == 1u64
+
+    let raw_cli_agents = r#"{"id":"cli:agent:list","result":{"type":"agent_list","agents":[{"pane_id":"pane-42","agent":"claude","display_agent":"Claude Code","agent_status":"blocked","workspace_id":"ws-main","title":"needs permission"},{"pane_id":"pane-10","agent":"codex","agent_status":"working","workspace_id":"ws-main","cwd":"/repo/orbix"}]}}"#
+    let cli_snap = parse_snapshot_json(raw_cli_agents)?
+    assert cli_snap.agents.len() == 2u64
+    assert cli_snap.agents[0u64].pane_id == "pane-42"
+    assert cli_snap.agents[0u64].agent == "Claude Code"
+    assert cli_snap.agents[0u64].status == "blocked"
+    assert cli_snap.agents[0u64].workspace == "ws-main"
+    assert cli_snap.agents[0u64].summary == "needs permission"
+    assert cli_snap.agents[1u64].pane_id == "pane-10"
+    assert cli_snap.agents[1u64].status == "working"
+    assert cli_snap.agents[1u64].summary == "/repo/orbix"
+
+    let raw_cli_ws = r#"{"id":"cli:workspace:list","result":{"type":"workspace_list","workspaces":[{"workspace_id":"ws-main","label":"main","focused":true,"tab_count":2,"pane_count":4,"worktree":{"checkout_path":"/repo/orbix","repo_root":"/repo/orbix"}}]}}"#
+    let parsed_ws = parse_workspaces_json(raw_cli_ws)?
+    assert parsed_ws.len() == 1u64
+    assert parsed_ws[0u64].id == "ws-main"
+    assert parsed_ws[0u64].name == "main"
+    assert parsed_ws[0u64].cwd == "/repo/orbix"
+    assert parsed_ws[0u64].tab_count == 2u64
+    assert parsed_ws[0u64].pane_count == 4u64
+    assert parsed_ws[0u64].active
+}
+
+test "blocked_children > 0 elevates working and idle agents to effective blocked status" {
+    let working_elevated = AgentItem {
+        pane_id: "pane-05",
+        workspace: "core",
+        agent: "codex",
+        status: "working",
+        summary: "orchestrating sub-agents",
+        blocked_children: 2u64,
+    }
+    let idle_elevated = AgentItem {
+        pane_id: "pane-02",
+        workspace: "core",
+        agent: "claude",
+        status: "idle",
+        summary: "waiting on child",
+        blocked_children: 1u64,
+    }
+    let direct_blocked = AgentItem {
+        pane_id: "pane-08",
+        workspace: "core",
+        agent: "gemini",
+        status: "blocked",
+        summary: "direct prompt",
+        blocked_children: 0u64,
+    }
+    let normal_working = AgentItem {
+        pane_id: "pane-01",
+        workspace: "core",
+        agent: "codex",
+        status: "working",
+        summary: "compiling",
+        blocked_children: 0u64,
+    }
+    let normal_done = AgentItem {
+        pane_id: "pane-03",
+        workspace: "docs",
+        agent: "claude",
+        status: "done",
+        summary: "ready",
+        blocked_children: 0u64,
+    }
+    let normal_idle = AgentItem {
+        pane_id: "pane-04",
+        workspace: "docs",
+        agent: "gemini",
+        status: "idle",
+        summary: "standby",
+        blocked_children: 0u64,
+    }
+
+    assert effective_status(working_elevated) == "blocked"
+    assert effective_status(idle_elevated) == "blocked"
+    assert effective_status(direct_blocked) == "blocked"
+    assert effective_status(normal_working) == "working"
+    assert is_effectively_blocked(working_elevated)
+    assert is_effectively_blocked(idle_elevated)
+    assert is_elevated_blocker(working_elevated)
+    assert is_elevated_blocker(idle_elevated)
+    assert !is_elevated_blocker(direct_blocked)
+    assert !is_effectively_blocked(normal_working)
+
+    let all: Vec<AgentItem> = [
+        normal_idle,
+        normal_done,
+        normal_working,
+        direct_blocked,
+        working_elevated,
+        idle_elevated,
+    ]
+    let ranked = rank_agents(all)
+    // All 3 effectively-blocked panes sort first, tie-broken by pane_id ascending:
+    // pane-02 (idle + 1 child), pane-05 (working + 2 children), pane-08 (direct blocked)
+    assert ranked[0u64].pane_id == "pane-02"
+    assert ranked[1u64].pane_id == "pane-05"
+    assert ranked[2u64].pane_id == "pane-08"
+    // Then working -> done -> idle
+    assert ranked[3u64].pane_id == "pane-01"
+    assert ranked[4u64].pane_id == "pane-03"
+    assert ranked[5u64].pane_id == "pane-04"
+
+    let counts = summarize_agents(ranked)
+    assert counts.total == 6u64
+    assert counts.blocked == 3u64
+    assert counts.elevated_blocked == 2u64
+    assert counts.working == 1u64
+    assert counts.done == 1u64
+    assert counts.idle == 1u64
+}
+
+test "bloodhound ansi dashboard emits truecolor framing, badges, and urgency order" {
+    let snap = SessionSnapshot {
+        session: "blood-hud-demo",
+        workspaces: [
+            WorkspaceItem {
+                id: "ws-core",
+                name: "core",
+                cwd: "/repo/orbix",
+                tab_count: 2u64,
+                pane_count: 5u64,
+                active: true,
+            },
+            WorkspaceItem {
+                id: "ws-docs",
+                name: "docs",
+                cwd: "/repo/orbix/docs",
+                tab_count: 1u64,
+                pane_count: 2u64,
+                active: false,
+            },
+        ],
+        agents: [
+            AgentItem {
+                pane_id: "pane-idle",
+                workspace: "ws-docs",
+                agent: "gemini",
+                status: "idle",
+                summary: "standby",
+                blocked_children: 0u64,
+            },
+            AgentItem {
+                pane_id: "pane-elev",
+                workspace: "ws-core",
+                agent: "codex",
+                status: "working",
+                summary: "sub-agent waiting",
+                blocked_children: 2u64,
+            },
+            AgentItem {
+                pane_id: "pane-work",
+                workspace: "ws-core",
+                agent: "claude",
+                status: "working",
+                summary: "running tests",
+                blocked_children: 0u64,
+            },
+            AgentItem {
+                pane_id: "pane-blk",
+                workspace: "ws-core",
+                agent: "claude",
+                status: "blocked",
+                summary: "confirm migration",
+                blocked_children: 0u64,
+            },
+        ],
+    }
+
+    let hud = render_dashboard(snap, 96u64)
+
+    // Truecolor Bloodhound-Red escapes
+    assert hud.contains("\x1b[48;2;16;4;7m")
+    assert hud.contains("\x1b[38;2;217;4;41m")
+    assert hud.contains("\x1b[38;2;255;26;45m")
+    assert hud.contains("\x1b[38;2;247;232;235m")
+    assert hud.contains("\x1b[0m")
+
+    // Box framing & header metadata
+    assert hud.contains("┏")
+    assert hud.contains("┃")
+    assert hud.contains("┗")
+    assert hud.contains("blood-hud-demo")
+    assert hud.contains("BLOCKED 2")
+    assert hud.contains("WORKING 1")
+    assert hud.contains("IDLE 1")
+    assert hud.contains("WORKSPACES")
+    assert hud.contains("/repo/orbix")
+    assert hud.contains("2 blocked")
+
+    // Priority ordering in rendered agent queue: pane-blk < pane-elev < pane-work < pane-idle
+    let pos_blk = hud.find("pane-blk")?
+    let pos_elev = hud.find("pane-elev")?
+    let pos_work = hud.find("pane-work")?
+    let pos_idle = hud.find("pane-idle")?
+    assert pos_blk < pos_elev
+    assert pos_elev < pos_work
+    assert pos_work < pos_idle
+    assert hud.contains("[working +2 sub]")
+
+    let help_text = render_help()
+    assert help_text.contains("\x1b[48;2;16;4;7m")
+    assert help_text.contains("\x1b[38;2;217;4;41m")
+    assert help_text.contains("dashboard")
+    assert help_text.contains("report")
+    assert help_text.contains("next-blocked")
+}
+
+test "markdown report generation and persistence under MemFs" {
+    provide { std.sys.MemFs } {
+        let snap_json = r#"{"session":"handoff-42","workspaces":[{"id":"ws-1","name":"runtime","cwd":"/work/orbix","tab_count":3,"pane_count":6,"active":true}],"agents":[{"pane_id":"pane-b","workspace":"ws-1","agent":"codex","status":"working","summary":"waiting on child gate","blocked_children":1},{"pane_id":"pane-a","workspace":"ws-1","agent":"claude","status":"blocked","summary":"needs approval","blocked_children":0},{"pane_id":"pane-c","workspace":"ws-1","agent":"gemini","status":"done","summary":"docs built","blocked_children":0}]}"#
+        std.sys.Fs.make_dir_all("/snapshots")?
+        std.sys.write_text("/snapshots/session.json", snap_json)?
+
+        let loaded = load_snapshot_from_file("/snapshots/session.json")?
+        let out_path = "/reports/handoff/pulse.md"
+        let written = write_report_file(out_path, loaded)?
+
+        let on_disk = std.sys.Fs.read_text(out_path)?
+        assert on_disk == written
+
+        // Pure Markdown (no ANSI escape sequences)
+        assert !on_disk.contains("\x1b[")
+        assert on_disk.contains("# Orbix Session Pulse")
+        assert on_disk.contains("`handoff-42`")
+        assert on_disk.contains("| Blocked (Effective) | 2 |")
+        assert on_disk.contains("| Elevated via Blocked Children | 1 |")
+        assert on_disk.contains("| Done | 1 |")
+        assert on_disk.contains("| yes | `ws-1` | runtime | 3 | 6 | `/work/orbix` |")
+        assert on_disk.contains("## Prioritized Blocker Action List")
+        assert on_disk.contains("1. **`pane-a`** (`claude` in `ws-1`) — **BLOCKED** — needs approval (`orbix pane focus pane-a`)")
+        assert on_disk.contains("2. **`pane-b`** (`codex` in `ws-1`) — **BLOCKED** _(elevated from `working`: 1 blocked children)_ — waiting on child gate (`orbix pane focus pane-b`)")
+
+        // Clear-session report when no agents are blocked
+        let clear_snap = SessionSnapshot {
+            session: "clear-run",
+            workspaces: Vec.new<WorkspaceItem>(),
+            agents: [
+                AgentItem {
+                    pane_id: "pane-ok",
+                    workspace: "ws-1",
+                    agent: "codex",
+                    status: "done",
+                    summary: "all checks green",
+                    blocked_children: 0u64,
+                },
+            ],
+        }
+        let clear_md = render_markdown_report(clear_snap)
+        assert clear_md.contains("_No blocked agents — session is clear._")
+    }
+}
+
+test "next-blocked selects highest-priority effectively-blocked pane or None" {
+    let mixed: Vec<AgentItem> = [
+        AgentItem {
+            pane_id: "pane-9",
+            workspace: "core",
+            agent: "claude",
+            status: "blocked",
+            summary: "direct block",
+            blocked_children: 0u64,
+        },
+        AgentItem {
+            pane_id: "pane-3",
+            workspace: "core",
+            agent: "codex",
+            status: "working",
+            summary: "child waiting",
+            blocked_children: 1u64,
+        },
+        AgentItem {
+            pane_id: "pane-1",
+            workspace: "core",
+            agent: "gemini",
+            status: "working",
+            summary: "healthy",
+            blocked_children: 0u64,
+        },
+    ]
+    let picked = select_next_blocked(mixed)
+    let picked_id = match picked {
+        .Some(a) => a.pane_id.clone(),
+        .None => "",
+    }
+    assert picked_id == "pane-3"
+    let line = format_next_blocked_line(picked, false)
+    assert line.contains("pane-3")
+    assert line.contains("[working +1 sub]")
+
+    let no_blockers: Vec<AgentItem> = [
+        AgentItem {
+            pane_id: "pane-1",
+            workspace: "core",
+            agent: "codex",
+            status: "working",
+            summary: "running",
+            blocked_children: 0u64,
+        },
+        AgentItem {
+            pane_id: "pane-2",
+            workspace: "docs",
+            agent: "claude",
+            status: "done",
+            summary: "finished",
+            blocked_children: 0u64,
+        },
+        AgentItem {
+            pane_id: "pane-3",
+            workspace: "docs",
+            agent: "gemini",
+            status: "idle",
+            summary: "ready",
+            blocked_children: 0u64,
+        },
+    ]
+    assert select_next_blocked(no_blockers) is .None
+    let none_line = format_next_blocked_line(Option.None, false)
+    assert none_line.contains("No blocked panes found.")
+}
+
+priv fn strip_ansi_csi(s: str) -> str {
+    let raw: [u8] = s
+    let out = std.bytes.Bytes.with_capacity(raw.len())
+    let i: u64 = 0u64
+    while i < raw.len() {
+        if raw[i] == 27u8 && i + 1u64 < raw.len() && raw[i + 1u64] == 91u8 {
+            i = i + 2u64
+            while i < raw.len() && raw[i] != 109u8 {
+                i = i + 1u64
+            }
+            if i < raw.len() {
+                i = i + 1u64
+            }
+        } else {
+            out.push_byte(raw[i])
+            i = i + 1u64
+        }
+    }
+    try {
+        out.to_str()?
+    } catch {
+        std.Malformed { .. } => s.clone(),
+    }
+}
+
+test "dashboard box framing aligns every line to exact requested width" {
+    let snap = SessionSnapshot {
+        session: "width-check",
+        workspaces: [
+            WorkspaceItem {
+                id: "ws-1",
+                name: "core",
+                cwd: "/very/long/path/that/should/truncate/cleanly/inside/box/border",
+                tab_count: 4u64,
+                pane_count: 9u64,
+                active: true,
+            },
+        ],
+        agents: [
+            AgentItem {
+                pane_id: "pane-alpha-001",
+                workspace: "ws-1",
+                agent: "claude-code",
+                status: "idle",
+                summary: "elevated summary that should also truncate cleanly at the right frame edge",
+                blocked_children: 3u64,
+            },
+        ],
+    }
+    let width = 80u64
+    let hud = render_dashboard(snap, width)
+    let lines = hud.lines()
+    assert lines.len() >= 10u64
+    for line in lines {
+        let plain = strip_ansi_csi(line)
+        let cols: u64 = 0u64
+        for _ in plain.chars() {
+            cols = cols + 1u64
+        }
+        assert cols == width
+    }
+}
