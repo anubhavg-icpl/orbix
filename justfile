@@ -1,4 +1,4 @@
-# herdr task runner
+# orbix task runner
 set windows-shell := ["cmd.exe", "/d", "/s", "/c"]
 
 python := if os() == "windows" { "python" } else { "python3" }
@@ -116,7 +116,7 @@ bench-api-fairness:
 # ~3-5 minute CPU comparison; downloads stable unless ORBIX_PERF_BASELINE_BIN is set
 bench-release-smoke:
     cargo build --release --locked
-    scripts/release_perf_smoke.sh "${CARGO_TARGET_DIR:-target}/release/herdr"
+    scripts/release_perf_smoke.sh "${CARGO_TARGET_DIR:-target}/release/orbix"
 
 # Test public documentation snapshot and release lifecycle tooling
 docs-contract-test:
@@ -244,8 +244,8 @@ release-publish $version $preview:
         exit 1; \
     fi
     just release-docs-check
-    python3 scripts/changelog.py extract --version "$version" --output /tmp/herdr-release-notes-check.md
-    rm -f /tmp/herdr-release-notes-check.md
+    python3 scripts/changelog.py extract --version "$version" --output /tmp/orbix-release-notes-check.md
+    rm -f /tmp/orbix-release-notes-check.md
     @previous="$(git show origin/master:distribution/latest.json | python3 -c 'import json,sys; print("v" + json.load(sys.stdin)["version"])')"; \
     python3 scripts/release.py check --preview "$preview" --version "$version" --previous "$previous" && \
     git tag -a "v$version" -m "v$version" -m "Preview: $preview" -m "Previous-Stable: $previous"
