@@ -1,0 +1,21 @@
+#!/bin/sh
+# Builds a release binary into ~/.local/bin (replacing any older one), then
+# restarts the core the planned way so running terminals pick up the new build
+# (never handing this shell's environment to a core it has to start).
+set -eu
+cd "$(dirname "$0")/.."
+nice -n 10 cargo build --locked --release
+bin="${OC_INSTALL_DIR:-$HOME/.local/bin}"
+mkdir -p "$bin"
+if [ "$(uname -s)" = Darwin ]; then
+  app="target/release/Orbix Core.app"
+  rm -rf "$app"
+  sh scripts/mac-bundle target/release/orbix-core "$app"
+  bash scripts/mac-sign "$app"
+  "$app/Contents/MacOS/orbix-core" --oc-install-bundle "$app/Contents/MacOS/orbix-core" "$bin/orbix-core"
+else
+  install -m 755 target/release/orbix-core "$bin/orbix-core.new"
+  mv -f "$bin/orbix-core.new" "$bin/orbix-core"
+fi
+[ -e "$bin/oc" ] || [ -L "$bin/oc" ] || ln -s orbix-core "$bin/oc"
+sh scripts/restart-core.sh "$bin/orbix-core"

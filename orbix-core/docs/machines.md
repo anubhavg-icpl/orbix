@@ -1,0 +1,169 @@
+# Machines
+
+Run a program on another machine and come back to it from here.
+The program lives there. On Linux with systemd, oc tries to enable lingering
+so it survives your last login ending. If the server refuses and logind has a finite stop delay,
+adding still succeeds with a warning and `oc machine ls` shows `! stops at logout`.
+Run the suggested `sudo loginctl enable-linger -- <user>` on that machine once.
+The warning clears automatically when an administrator enables it.
+
+The API reports `keeps_running_after_logout` and `logout_linger_user` in
+`hello`, `server.status` and machine results. False means lingering is off
+and logind has a finite user stop delay. An infinite or unreadable delay
+returns null, as do older cores and other OSes. Checks run in the background
+at startup, after the core's own enable attempt, and about every minute.
+Until the first check finishes, the result is null.
+This reports logout protection, not survival across a reboot.
+
+[Back to the README](../README.md) · [Command reference](commands.md#oc-machine)
+
+## Add a machine over SSH
+
+Use the same target you would give SSH, including a Host from your SSH config:
+
+```sh
+oc machine add user@host --name box
+oc machine ls
+oc run --on box --cwd /srv/app cargo test
+```
+
+The target can be any of these:
+
+| You write | ssh connects to |
+| --- | --- |
+| `vps` | the Host `vps` from `~/.ssh/config` (its user, port and key) |
+| `user@10.0.0.7` | `10.0.0.7` as `user`, on port 22 |
+| `user@10.0.0.7:2222` | `10.0.0.7` as `user`, on port 2222 |
+| `ssh://user@10.0.0.7:2222` | the same, in ssh's own URL form |
+
+A port goes after a colon, as in `user@host:2222`; oc passes it to ssh as `ssh://user@host:2222`.
+For a machine you use often, a Host entry keeps the details in one place:
+
+```text
+Host box
+  HostName 10.0.0.7
+  Port 2222
+  User user
+```
+
+Then `oc machine add box` is enough. The same targets work in Orbix's add-machine dialog, which also lists the Hosts from your SSH config.
+
+Without `--name`, the first host label becomes its name (IPs stay whole), shortened to 32 characters.
+Names that are taken or look like terminal ids get a numbered suffix: `t14` becomes `t14-2`.
+
+The other machine needs oc. In an interactive terminal, add asks before copying oc there if it is missing or too old to talk to.
+For a script, `oc machine add user@host --name box --install` allows that copy without asking.
+When the OS and CPU match, it copies your current build. Otherwise it downloads this version's released build for that target from the release service `ORBIX_RELEASES_URL` names.
+
+SSH passwords, codes, and host-key prompts need a person at a terminal.
+On Windows, use SSH keys or an SSH agent; oc does not share interactive password logins there.
+
+To reach a separate core session on the same host:
+
+```sh
+oc machine add user@host --name sandbox --session scratch
+```
+
+Sessions separate terminals and state, not permissions. See [security](security.md).
+
+## Use another way in
+
+A custom connection command receives a shell line as its last argument.
+It must carry stdin and stdout unchanged and ask no questions:
+
+```sh
+oc machine add --name box --via 'ssh -i /home/me/.ssh/key -o ProxyJump=bastion user@host'
+oc machine add --name sandbox --hidden --via 'fly ssh console -a my-app --pty=false -C'
+```
+
+The command runs on your local machine. The shell line runs on the destination and connects to oc there.
+Log in with that tool first if it needs credentials.
+The temporary marker only helps clients show short-lived machines apart; it does not delete anything for you.
+
+On Windows, `--via` is a program and its arguments (CommandLineToArgvW split,
+no shell), with the remote line appended as one argument, no console window.
+Double quotes keep an executable path or argument with spaces together.
+Unix stays an sh line.
+Name the `.exe` explicitly, or use the full path to a `.cmd` shim; bare names
+do not search Windows' other executable extensions (PATHEXT).
+Type a quoted `--via` command from PowerShell 7 (`pwsh`): Windows PowerShell 5.1
+and cmd mangle embedded quotes.
+
+For a WSL distro, without an SSH server:
+
+```powershell
+oc machine add --via 'wsl.exe -d Ubuntu -e sh -c' --name wsl
+```
+
+### Vercel Sandbox
+
+The `sandbox` CLI does not carry stdin as a plain pipe, so it needs a small helper:
+[`via/vercel-sandbox.py`](via/vercel-sandbox.py) (Python 3, macOS or Linux).
+Log in with `sandbox login` first, and give the sandbox a timeout long enough for the work:
+when it stops, its terminals stop with it.
+
+```sh
+sandbox create --name my-box --timeout 1h
+oc machine add --name my-box --hidden --install --via '/path/to/vercel-sandbox.py my-box'
+oc run --bg --on my-box --cwd /vercel/app npm run build
+```
+
+## What runs where
+
+Your local core keeps the machine connection and combines terminal lists and events.
+The remote core owns its programs, terminal history, and files.
+A local name such as `box` is your name for that connection, not a remote hostname requirement.
+
+```sh
+oc run --bg --on box --cwd /srv/app --name build cargo build
+oc ls
+oc read box/build --lines 100
+oc attach box/build
+```
+
+A returned address such as `box/t3` points to a terminal on box.
+Use the full address when sending, reading, waiting, or attaching from here.
+Ctrl+\ leaves an attached terminal without ending its program.
+
+Remote paths start at the remote user's home unless you set a working directory.
+Local paths start at your current folder. Prefer explicit remote paths.
+
+## Commands and files without a terminal
+
+Use exec for a short command whose exact output you need:
+
+```sh
+oc exec --on box --cwd /srv/app git diff
+printf 'hello\n' | oc exec -i --on box cat
+```
+
+Use file for remote reads and exact edits:
+
+```sh
+oc file read --on box /srv/app/src/main.rs --offset 1 --limit 100
+oc file edit --on box /srv/app/config.txt --old 'port=3000' --new 'port=4000'
+oc file write --on box /srv/app/note.txt < note.txt
+```
+
+Write replaces the whole file and creates parent folders.
+Edit requires the old text exactly once. Add context if it is missing or repeated.
+Repeat old/new pairs for several edits; all succeed or none do.
+`oc put box/build ./report.txt` sends a local file beside that terminal and prints where it landed.
+It travels in small pieces, so typing and other calls to that machine keep going on a slow link,
+and it takes as long as the link needs. A machine with an oc older than this one gets the file in one piece,
+which holds up everything else on its connection and gives up after `machine_timeout`.
+
+## When something goes wrong
+
+- Check `oc machine ls` first. It shows the connection state and the last observed oc version.
+- If SSH needs a password or code again, run `oc machine login box` in a terminal. On Windows, fix the keys first and use login to reconnect.
+- If oc is missing or incompatible, use `oc machine update box` to copy this oc there and restart that core. Its terminals keep running.
+- If the connection closes at once, check that the remote login prints no extra text to stdout. The connection carries a byte protocol, not a terminal session.
+- With a custom connection, check that it passes bytes unchanged and does not prompt. Do not request a remote PTY.
+- If a socket path is too long, use a shorter session name or socket path. See [state and endpoints](security.md#state-and-endpoints).
+
+Once a machine is added, core retries a lost connection. If SSH authentication fails,
+it shows `needs_login` and retries after 2 minutes, then 5 minutes, then every 10 minutes.
+Run `oc machine login box` in a terminal to log in and reconnect immediately.
+A successful connection resets these delays. Reattach after it returns.
+To forget the connection here, use `oc machine rm box`. That does not stop its remote terminals.

@@ -1,0 +1,32 @@
+#!/usr/bin/env python3
+"""The release manifest for the archives (.tar.gz, Windows .zip) in a folder (CI's publish step, and
+tests building a fake release):
+
+    scripts/manifest dist > dist/manifest.json
+
+{version, generation, notes, targets: {"<os>-<arch>": {url, sha256}}}.
+Version from crates/orbix-core/Cargo.toml, generation from api.rs; the
+notes line from $NOTES, else "orbix-core <version>". URLs under
+$RELEASES_URL/core/<version>/: the release service that will serve them.
+There is none by default, so RELEASES_URL is required.
+"""
+import hashlib, json, os, pathlib, re, sys
+
+root = pathlib.Path(__file__).resolve().parent.parent
+cargo = (root / "crates/orbix-core/Cargo.toml").read_text()
+version = re.search(r'^version = "(.+)"', cargo, re.M).group(1)
+api = (root / "crates/orbix-core/src/api.rs").read_text()
+generation = int(re.search(r"pub const GENERATION: u32 = (\d+);", api).group(1))
+base = (os.environ.get("RELEASES_URL") or "").rstrip("/")
+if not base:
+    sys.exit("manifest: RELEASES_URL is unset: name the release service that will serve these files")
+
+targets = {}
+for f in sorted([*pathlib.Path(sys.argv[1]).glob("orbix-core-*.tar.gz"), *pathlib.Path(sys.argv[1]).glob("orbix-core-*.zip")]):
+    name = f.name.removeprefix("orbix-core-").removesuffix(".tar.gz").removesuffix(".zip")
+    targets[name] = {"url": f"{base}/core/{version}/{f.name}", "sha256": hashlib.sha256(f.read_bytes()).hexdigest()}
+if not targets:
+    sys.exit(f"manifest: no orbix-core-*.tar.gz or .zip in {sys.argv[1]}")
+
+doc = {"version": version, "generation": generation, "notes": os.environ.get("NOTES") or f"orbix-core {version}", "targets": targets}
+print(json.dumps(doc, indent=2))
