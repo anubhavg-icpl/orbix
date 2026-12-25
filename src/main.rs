@@ -207,7 +207,7 @@ fn main() {
         // Mods run programs already; the user's own links (dotfiles, Nix) may point out.
         .with_assets(orbix_shell::AppAssets::new(mods::app_dir()).following_links())
         .run(move |cx| {
-            cx.set_app_identity("dev.herdr.app", "Orbix");
+            cx.set_app_identity("dev.orbix.app", "Orbix");
             let fonts = settings::BUNDLED_FONTS.iter().map(|f| std::borrow::Cow::Borrowed(*f)).collect();
             if let Err(e) = cx.text_system().add_fonts(fonts) {
                 tracing::warn!("bundled fonts not loaded: {e:#}");

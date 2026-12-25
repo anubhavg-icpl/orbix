@@ -8430,7 +8430,7 @@ export default class extends View {
 }
 "#;
         cx.update(|cx| {
-            cx.set_app_identity("dev.herdr.test", "Orbix");
+            cx.set_app_identity("dev.orbix.test", "Orbix");
             super::follow_notification_clicks(cx);
         });
         // Clicked in Notification Center while Orbix wasn't running.
