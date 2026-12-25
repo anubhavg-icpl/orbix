@@ -124,9 +124,9 @@ docs-contract-test:
 
 # Test bundled agent integration assets
 integration-assets-test:
-    bun test src/integration/assets/herdr-agent-state.test.ts
-    bun test src/integration/assets/opencode/herdr-agent-state.test.ts
-    bun test src/integration/assets/opencode/herdr-tui-session.test.ts
+    bun test src/integration/assets/orbix-agent-state.test.ts
+    bun test src/integration/assets/opencode/orbix-agent-state.test.ts
+    bun test src/integration/assets/opencode/orbix-tui-session.test.ts
 
 # Regenerate the C API bindings with bindgen-cli 0.72.1
 libghostty-bindings *clang_args:

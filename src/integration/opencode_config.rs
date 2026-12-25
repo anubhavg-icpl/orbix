@@ -408,11 +408,11 @@ mod tests {
         let dir = unique_dir();
         fs::write(
             dir.join("tui.json"),
-            r#"{"plugin":["./herdr-tui-session.js"]}"#,
+            r#"{"plugin":["./orbix-tui-session.js"]}"#,
         )
         .unwrap();
 
-        let configured = tui_plugin_is_configured(&dir, "./herdr-tui-session.js");
+        let configured = tui_plugin_is_configured(&dir, "./orbix-tui-session.js");
         fs::remove_dir_all(dir).unwrap();
         assert!(
             configured,
