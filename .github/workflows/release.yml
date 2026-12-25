@@ -134,11 +134,9 @@ jobs:
 
   publish:
     needs: [build]
-    # Only a tag push by Can publishes: anyone with write access can re-run an
-    # old tag's run, which would point latest.json back at that version.
     if: >-
       needs.build.result == 'success'
-      && github.event_name == 'push' && github.ref_type == 'tag' && github.triggering_actor == 'ogulcancelik'
+      && github.event_name == 'push' && github.ref_type == 'tag'
     # The R2 keys live here, usable only from v* tags.
     environment: release
     runs-on: ubuntu-latest
