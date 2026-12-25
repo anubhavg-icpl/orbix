@@ -27,6 +27,5 @@ Override the base with `ORBIX_NOTES_MEDIA_DIR`. Host the clips wherever a
 CHANGELOG entry links them; the app downloads and caches the images.
 
 `just notes-check <version>` checks every image in that CHANGELOG entry
-for HTTP 200 and an image content type. The release publish job runs it
-before any release files or manifest are uploaded. An entry without media
+for HTTP 200 and an image content type. An entry without media
 is valid; a missing entry isn't.

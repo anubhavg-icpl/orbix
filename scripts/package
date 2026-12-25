@@ -6,7 +6,7 @@
 #
 # Linux: a folder holding orbix-app and the icon.
 # macOS: Orbix.app, signed with APPLE_CERTIFICATE_P12 when available,
-# otherwise ad hoc. The notarized DMG is a separate, non-blocking CI job.
+# otherwise ad hoc.
 # Windows (Git Bash): a folder holding orbix-app.exe and the icon.
 # Windows has curl and tar too, so the app can update the same way.
 # No core inside: the installer and the app install the core's own release

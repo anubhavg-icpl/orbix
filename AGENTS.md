@@ -108,8 +108,8 @@ or a space-separated list such as `<!-- spotlight macos linux -->` to open it
 only on those platforms: `macos`, `linux`, `windows`. Other platforms keep the
 normal corner update note and can still read the full notes manually. Without
 platforms, a spotlight applies everywhere. Keep the marker in CHANGELOG.md:
-the release uploads the file unchanged to `releases.orbix.dev/app/<v>/changelog.md`,
-and `scripts/notes-media.ts check <v>` checks images without rewriting notes.
+the app reads the bundled file as its notes, and
+`scripts/notes-media.ts check <v>` checks images without rewriting notes.
 
 Put `<!-- only windows -->` on the line immediately after an item to show
 that item and its media only on Windows. Put media below the marker. The
