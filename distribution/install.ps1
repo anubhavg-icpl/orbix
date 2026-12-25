@@ -1,12 +1,13 @@
-# Installs the Orbix app on Windows, and orbix-core if there's none yet:
+# Installs the Orbix app on Windows, and orbix-core if there's none yet, from
+# the release server that ORBIX_RELEASES_URL names:
 #
-#   powershell -c "irm https://releases.orbix.dev/app/install.ps1 | iex"
+#   $env:ORBIX_RELEASES_URL = "https://<release server>"; irm "$env:ORBIX_RELEASES_URL/app/install.ps1" | iex
 #
 # The app into %LOCALAPPDATA%\Programs\orbix-app (added to your PATH for
 # `orbix-app`), Orbix in the Start menu. The core, with its own installer,
 # only if none is there yet; the app keeps it current after that. Running it
 # again updates the app (an open one keeps running until it quits). No admin
-# needed. ORBIX_RELEASES_URL points elsewhere (tests).
+# needed. No release server is built in: without ORBIX_RELEASES_URL this fails.
 
 # Its own scope: under `irm | iex` it would otherwise set the caller's variables.
 & {
@@ -16,7 +17,8 @@ $ProgressPreference = "SilentlyContinue"
 # throw, not exit: under `irm | iex`, exit would close the person's window.
 function Fail($why) { throw "orbix: $why" }
 
-$releases = if ($env:ORBIX_RELEASES_URL) { $env:ORBIX_RELEASES_URL.TrimEnd("/") } else { "https://releases.orbix.dev" }
+if (-not $env:ORBIX_RELEASES_URL) { Fail "ORBIX_RELEASES_URL is not set: give the release server's base URL, like `$env:ORBIX_RELEASES_URL = 'https://downloads.example.com'" }
+$releases = $env:ORBIX_RELEASES_URL.TrimEnd("/")
 $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }

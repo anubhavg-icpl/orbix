@@ -1,7 +1,8 @@
 #!/bin/sh
-# Installs the Orbix app, and orbix-core if there's none yet:
+# Installs the Orbix app, and orbix-core if there's none yet, from the release
+# server that ORBIX_RELEASES_URL names:
 #
-#   curl -fsSL https://releases.orbix.dev/app/install.sh | sh
+#   ORBIX_RELEASES_URL=https://<release server> sh install.sh
 #
 # Linux: the app into ~/.local/share/orbix-app, `orbix-app` in ~/.local/bin,
 # a launcher entry and icon. macOS: Orbix.app into ~/Applications, keeping
@@ -11,7 +12,6 @@
 # keeps it current after that. Running it again updates the app.
 set -eu
 
-releases=${ORBIX_RELEASES_URL:-https://releases.orbix.dev}
 bin="$HOME/.local/bin"
 
 say() { printf '%s\n' "$*"; }
@@ -19,6 +19,9 @@ fail() { say "orbix: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "needs $1"; }
 need curl
 need tar
+# No release server is built in: its base URL has to come from the environment.
+[ -n "${ORBIX_RELEASES_URL:-}" ] || fail "ORBIX_RELEASES_URL is not set: give the release server's base URL, like ORBIX_RELEASES_URL=https://downloads.example.com"
+releases=$ORBIX_RELEASES_URL
 
 case "$(uname -s)" in
   Linux) os=linux ;;
