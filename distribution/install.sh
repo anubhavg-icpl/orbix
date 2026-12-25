@@ -7,10 +7,8 @@ INSTALL_DIR="${ORBIX_INSTALL_DIR:-$HOME/.local/bin}"
 
 main() {
     echo ""
-    echo "      ,ww"
-    echo "     wWWWWWWW_)  orbix installer"
-    echo "     \`WWWWWW'    github.com/anubhavg-icpl/orbix"
-    echo "      II  II"
+    printf '  \033[38;2;217;4;41m[>_]\033[0m  orbix installer\n'
+    echo "        github.com/anubhavg-icpl/orbix"
     echo ""
 
     # detect platform
@@ -43,7 +41,7 @@ main() {
     TARGET="${os}-${arch}"
     log "fetching latest release manifest..."
     MANIFEST="$(curl -fsSL --retry 3 --connect-timeout 10 --max-time 20 "$MANIFEST_URL")" \
-        || err "can't reach ${MANIFEST_URL}. Please try again later; GitHub might be unreachable. Who let the sheeps out? baaa."
+        || err "can't reach ${MANIFEST_URL}. Please try again later; GitHub might be unreachable."
     URL="$(printf '%s\n' "$MANIFEST" | awk -v target="\"${TARGET}\"" '
         /^[[:space:]]*"assets"[[:space:]]*:/ { in_assets = 1; next }
         in_assets && /^[[:space:]]*}/ { exit }
@@ -137,7 +135,7 @@ main() {
     echo ""
 }
 
-log()  { printf '  \033[32m>\033[0m %s\n' "$1"; }
+log()  { printf '  \033[38;2;217;4;41m>\033[0m %s\n' "$1"; }
 warn() { printf '  \033[33m!\033[0m %s\n' "$1"; }
 err()  { printf '  \033[31m✗\033[0m %s\n' "$1" >&2; exit 1; }
 

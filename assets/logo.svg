@@ -1,6 +1,193 @@
 <svg role="img" aria-label="Orbix logo" xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" preserveAspectRatio="xMidYMid meet">
-  <rect width="512" height="512" fill="#d9dad8"/>
-  <g fill="#303438" transform="translate(0 512) scale(.1 -.1)" stroke="none">
-    <path d="M2794 3710 c-129 -33 -299 -135 -359 -214 -21 -28 -26 -42 -21 -63 9 -38 154 -178 199 -192 32 -11 41 -9 104 23 171 86 354 70 475 -43 150 -138 150 -379 0 -511 -107 -95 -278 -94 -386 2 l-46 40 -11 -29 c-16 -40 -14 -122 4 -164 60 -144 264 -222 452 -174 360 92 559 494 430 868 -36 103 -81 173 -175 267 -71 72 -100 93 -180 132 -52 26 -127 54 -167 62 -96 21 -230 20 -319 -4z M2183 3695 c-116 -32 -221 -108 -273 -199 -17 -28 -30 -54 -30 -58 0 -4 20 1 45 12 66 28 220 68 294 76 64 7 65 7 137 83 40 41 71 77 69 79 -2 2 -21 8 -42 13 -55 12 -140 10 -200 -6z M2212 3388 c-159 -22 -390 -122 -559 -241 -299 -210 -585 -600 -609 -828 -12 -118 40 -251 125 -318 96 -76 178 -98 426 -116 110 -8 224 -21 254 -29 125 -34 230 -115 272 -211 11 -24 24 -81 30 -127 20 -170 65 -271 166 -374 34 -35 63 -65 63 -67 0 -1 -10 -27 -22 -57 -29 -76 -37 -259 -14 -350 42 -170 158 -318 311 -397 44 -23 98 -46 120 -52 22 -6 45 -14 51 -18 5 -5 15 -48 22 -96 6 -48 14 -92 17 -97 4 -6 415 -10 1131 -10 l1124 0 0 1584 0 1585 -55 -19 c-84 -29 -143 -68 -232 -154 l-83 -78 -54 49 c-111 102 -233 151 -391 160 -113 6 -199 -10 -298 -54 l-60 -27 -26 34 c-37 51 -120 134 -127 128 -3 -4 0 -34 7 -67 17 -89 7 -268 -21 -356 -103 -328 -377 -545 -688 -545 -161 0 -273 41 -373 137 -37 35 -66 75 -85 116 -79 173 -8 407 124 407 44 0 68 -14 117 -66 74 -78 167 -82 238 -9 60 62 72 147 33 231 -42 90 -120 130 -238 122 -50 -4 -85 -14 -131 -37 -89 -45 -122 -52 -176 -40 -92 20 -262 163 -302 253 -11 25 -21 45 -22 45 -1 -1 -30 -6 -65 -11z m-256 -505 c115 -88 129 -102 132 -131 2 -18 -2 -40 -9 -49 -7 -8 -69 -55 -138 -105 -103 -73 -130 -88 -151 -83 -35 8 -51 34 -48 74 3 31 12 42 83 92 44 31 80 61 82 66 1 4 -30 31 -69 58 -39 28 -77 56 -85 63 -18 19 -16 72 4 94 32 35 63 23 199 -79z m528 -88 c23 -24 28 -52 14 -82 l-13 -28 -141 -3 c-130 -2 -142 -1 -158 17 -23 26 -24 66 -1 91 16 18 32 20 151 20 105 0 136 -3 148 -15z"/>
+  <defs>
+    <radialGradient id="bg-grad" cx="50%" cy="43%" r="68%">
+      <stop offset="0%" stop-color="#28040a"/>
+      <stop offset="50%" stop-color="#120205"/>
+      <stop offset="100%" stop-color="#070102"/>
+    </radialGradient>
+    <radialGradient id="aura" cx="50%" cy="44%" r="44%">
+      <stop offset="0%" stop-color="#d90429" stop-opacity="0.30"/>
+      <stop offset="55%" stop-color="#8b0000" stop-opacity="0.11"/>
+      <stop offset="100%" stop-color="#070102" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Unified liquid-blood gradient across the entire ring + hanging drips -->
+    <linearGradient id="blood-body" x1="22%" y1="4%" x2="78%" y2="98%" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#ff263b"/>
+      <stop offset="28%" stop-color="#d90429"/>
+      <stop offset="58%" stop-color="#9c0212"/>
+      <stop offset="82%" stop-color="#c90319"/>
+      <stop offset="100%" stop-color="#ff1a2d"/>
+    </linearGradient>
+    <!-- Deep venous pooling shadow inside the lower ring belly -->
+    <radialGradient id="ring-depth" cx="50%" cy="58%" r="50%">
+      <stop offset="0%" stop-color="#420007" stop-opacity="0"/>
+      <stop offset="72%" stop-color="#3a0006" stop-opacity="0.48"/>
+      <stop offset="100%" stop-color="#240004" stop-opacity="0.72"/>
+    </radialGradient>
+    <linearGradient id="blood-prompt" x1="15%" y1="0%" x2="85%" y2="100%">
+      <stop offset="0%" stop-color="#ff4757"/>
+      <stop offset="45%" stop-color="#e50926"/>
+      <stop offset="100%" stop-color="#8f0210"/>
+    </linearGradient>
+    <linearGradient id="wet-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ffe4e8" stop-opacity="0.90"/>
+      <stop offset="48%" stop-color="#ff6b7a" stop-opacity="0.45"/>
+      <stop offset="100%" stop-color="#ff1e34" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="rim-sheen" x1="0%" y1="100%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#ff3b4e" stop-opacity="0"/>
+      <stop offset="50%" stop-color="#ff6b7a" stop-opacity="0.52"/>
+      <stop offset="100%" stop-color="#ffdce0" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="drop-bulb" cx="35%" cy="32%" r="65%">
+      <stop offset="0%" stop-color="#ff3347"/>
+      <stop offset="45%" stop-color="#c90319"/>
+      <stop offset="85%" stop-color="#6e000c"/>
+      <stop offset="100%" stop-color="#3d0006"/>
+    </radialGradient>
+    <filter id="blood-shadow" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#180003" flood-opacity="0.90"/>
+    </filter>
+    <filter id="prompt-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#ff0a24" flood-opacity="0.38"/>
+    </filter>
+  </defs>
+
+  <!-- Deep blood-obsidian canvas -->
+  <rect width="512" height="512" fill="url(#bg-grad)"/>
+  <circle cx="256" cy="220" r="226" fill="url(#aura)"/>
+  <rect x="10" y="10" width="492" height="492" rx="18" fill="none" stroke="#42060f" stroke-opacity="0.60" stroke-width="2"/>
+
+  <!-- Main Unified Blood-Dripping Orbix Orbital Emblem -->
+  <g filter="url(#blood-shadow)">
+    <!-- Single seamless silhouette: drips originate well inside the ring body and use the same userSpaceOnUse blood gradient -->
+    <g fill="url(#blood-body)">
+      <!-- Drip 1: Far-left bead (x=140, anchored inside ring at y=280) -->
+      <path d="M 122 276
+               C 130 296 135 312 134 330
+               C 133 345 127 355 132 366
+               C 136 374 148 375 153 367
+               C 158 358 152 346 151 331
+               C 150 315 157 302 168 292 Z"/>
+
+      <!-- Drip 2: Left-mid long heavy tendril (x=185, anchored inside ring at y=312) -->
+      <path d="M 157 310
+               C 170 330 176 348 176 374
+               C 176 394 170 407 170 420
+               C 170 434 177 443 186 443
+               C 195 443 202 434 202 420
+               C 202 406 195 393 195 374
+               C 195 352 203 336 216 325 Z"/>
+
+      <!-- Drip 3: Center-left medium drip (x=230, anchored inside ring at y=332) -->
+      <path d="M 206 330
+               C 218 346 223 362 222 382
+               C 221 394 217 403 220 413
+               C 223 421 234 422 239 414
+               C 244 406 239 395 238 381
+               C 237 363 243 348 255 335 Z"/>
+
+      <!-- Drip 4: Center-right hero visceral drip (x=282, anchored inside ring at y=332) -->
+      <path d="M 254 334
+               C 267 350 273 368 272 396
+               C 271 416 264 430 265 444
+               C 266 458 275 467 284 467
+               C 293 467 302 458 302 444
+               C 302 430 294 416 293 395
+               C 292 368 299 350 314 331 Z"/>
+
+      <!-- Drip 5: Right-side medium drip (x=340, anchored inside ring at y=306) -->
+      <path d="M 314 316
+               C 327 332 332 346 332 367
+               C 332 380 327 390 331 399
+               C 335 407 347 408 352 400
+               C 357 391 351 380 351 364
+               C 351 345 357 327 371 305 Z"/>
+
+      <!-- Fractured Orbital Ring ("O"): center (256, 218), outer R=144, inner r=98, clean gap from -50 deg to -5 deg -->
+      <path d="M 399.5 205.5
+               A 144 144 0 1 1 348.6 107.7
+               L 319.0 142.9
+               A 98 98 0 1 0 353.6 209.5
+               Z"/>
+    </g>
+
+    <!-- Subtle dark venous depth shading across lower ring body (preserves unified liquid flow) -->
+    <path d="M 399.5 205.5
+             A 144 144 0 1 1 348.6 107.7
+             L 319.0 142.9
+             A 98 98 0 1 0 353.6 209.5
+             Z"
+          fill="url(#ring-depth)"/>
+
+    <!-- Precision-aligned floating orbital blood arc shard (-40 deg to -15 deg, clean 10-deg radial gaps) -->
+    <path d="M 366.3 125.4
+             A 144 144 0 0 1 395.1 180.7
+             L 350.7 192.6
+             A 98 98 0 0 0 331.1 155.0
+             Z"
+          fill="url(#blood-prompt)"/>
+
+    <!-- Detached falling blood droplets -->
+    <path d="M 186 456 C 186 456 177 470 177 477 C 177 483 181 488 186 488 C 191 488 195 483 195 477 C 195 470 186 456 186 456 Z" fill="url(#drop-bulb)"/>
+    <path d="M 284 477 C 284 477 276 488 276 494 C 276 499 279.6 503 284 503 C 288.4 503 292 499 292 494 C 292 488 284 477 284 477 Z" fill="url(#drop-bulb)"/>
+    <path d="M 341 418 C 341 418 334.5 428 334.5 433 C 334.5 437 337.4 440.5 341 440.5 C 344.6 440.5 347.5 437 347.5 433 C 347.5 428 341 418 341 418 Z" fill="url(#drop-bulb)"/>
+  </g>
+
+  <!-- Wet Liquid Blood Specular Highlights on Ring, Shard & Drips -->
+  <g fill="none" stroke-linecap="round">
+    <path d="M 134 186 A 126 126 0 0 1 280 94" stroke="url(#wet-gloss)" stroke-width="11"/>
+    <path d="M 148 164 A 118 118 0 0 1 244 102" stroke="#ffeef0" stroke-opacity="0.56" stroke-width="3.5"/>
+    <path d="M 342 288 A 112 112 0 0 1 246 330" stroke="url(#rim-sheen)" stroke-width="6"/>
+    <!-- Orbital shard glossy streak -->
+    <path d="M 358 140 A 124 124 0 0 1 376 172" stroke="#ffdce0" stroke-opacity="0.68" stroke-width="4.5"/>
+  </g>
+
+  <!-- Wet specular droplets on every hanging & falling blood teardrop -->
+  <g fill="#ffe4e8">
+    <ellipse cx="139" cy="358" rx="3.2" ry="6.2" transform="rotate(-12 139 358)" fill-opacity="0.74"/>
+    <ellipse cx="180" cy="423" rx="4.0" ry="8.5" transform="rotate(-10 180 423)" fill-opacity="0.84"/>
+    <circle cx="182" cy="435" r="1.8" fill-opacity="0.56"/>
+    <ellipse cx="225" cy="405" rx="2.8" ry="5.8" transform="rotate(-8 225 405)" fill-opacity="0.72"/>
+    <ellipse cx="277" cy="447" rx="4.4" ry="9.4" transform="rotate(-10 277 447)" fill-opacity="0.88"/>
+    <circle cx="279" cy="460" r="2.0" fill-opacity="0.60"/>
+    <ellipse cx="336" cy="391" rx="3.0" ry="6.0" transform="rotate(-10 336 391)" fill-opacity="0.76"/>
+    <ellipse cx="182.5" cy="476" rx="2.4" ry="4.5" transform="rotate(-10 182.5 476)" fill-opacity="0.80"/>
+    <ellipse cx="281" cy="493" rx="2.1" ry="3.8" transform="rotate(-10 281 493)" fill-opacity="0.82"/>
+    <ellipse cx="338.5" cy="432" rx="1.8" ry="3.4" transform="rotate(-10 338.5 432)" fill-opacity="0.76"/>
+  </g>
+
+  <!-- Core Orbix Terminal Prompt (>_ ) forged in glossy arterial scarlet -->
+  <g filter="url(#prompt-glow)">
+    <g fill="url(#blood-prompt)">
+      <!-- Unified chevron '>' + hanging blood bead (starts inside chevron stroke for zero seam) -->
+      <path d="M 197 254
+               C 199 266 198 278 198 286
+               C 198 292.5 202.5 297 207 297
+               C 211.5 297 216 292.5 216 286
+               C 216 277 212 266 214 252 Z"/>
+      <path d="M 192 174
+               C 196.5 168.5 204.5 167.8 210 172.3
+               L 257 209.8
+               C 263.2 214.8 263.2 224.2 257 229.2
+               L 210 266.7
+               C 204.5 271.2 196.5 270.5 192 265
+               C 187.5 259.5 188.3 251.5 193.8 247
+               L 228.5 219.5
+               L 193.8 192
+               C 188.3 187.5 187.5 179.5 192 174 Z"/>
+      <!-- Unified underscore '_' + hanging blood bead -->
+      <path d="M 303 258
+               C 305 268 303 278 304 285
+               C 304.8 290.8 308.5 294.5 312.5 294.5
+               C 316.5 294.5 320.2 290.8 320.8 285
+               C 321.5 277 318 267 321 256 Z"/>
+      <rect x="264" y="244" width="60" height="22" rx="11"/>
+    </g>
+    <!-- Wet specular edges on prompt glyphs -->
+    <path d="M 202 178 L 248 215" stroke="#ffe6e9" stroke-opacity="0.74" stroke-width="3.5" stroke-linecap="round"/>
+    <path d="M 274 249 L 314 249" stroke="#ffe6e9" stroke-opacity="0.72" stroke-width="3.2" stroke-linecap="round"/>
+    <ellipse cx="204" cy="286" rx="2.2" ry="4.4" fill="#ffe4e8" fill-opacity="0.80"/>
+    <ellipse cx="310" cy="285" rx="2.0" ry="3.8" fill="#ffe4e8" fill-opacity="0.78"/>
   </g>
 </svg>
