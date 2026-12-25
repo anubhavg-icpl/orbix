@@ -12,6 +12,13 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b1060f?labelColor=1a0306" alt="Apache 2.0 license" /></a>
   <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-d90429?labelColor=1a0306" alt="Watch the Orbix launch film" /></a>
+  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-ff1a2d?labelColor=1a0306" alt="Watch the Orbix motion video" /></a>
+</p>
+
+<p align="center">
+  <a href="assets/orbix-motion.mp4">
+    <img src="assets/orbix-motion.gif" alt="Watch the Orbix v1.0.0 Bloodhound Red motion video" width="768" />
+  </a>
 </p>
 
 ---
@@ -28,6 +35,10 @@
 - **one rust binary, no electron** — runs in whatever terminal you already use.
 
 ---
+
+## motion film
+
+watch the full 1080p stereo-scored project motion video at [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) (rendered natively from JSON with [`nakkash`](https://github.com/lefinehq/nakkash) `v1.1.0`; editable scene and procedural soundtrack in [`assets/motion-film/`](assets/motion-film/README.md)), alongside the 1080p60 launch film at [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4).
 
 ## install
 
@@ -54,6 +65,8 @@ three independent projects share this repository. each builds from its own direc
 | repo root | **orbix**: the terminal workspace manager (cli and server) | `cargo build --release` |
 | [`orbix-core/`](orbix-core/README.md) | **orbix-core**: headless terminal runtime that keeps programs running | `cd orbix-core && cargo build --locked -p orbix-core` |
 | [`orbix-app/`](orbix-app/README.md) | **orbix-app**: desktop app for terminals and coding agents | `cd orbix-app && just build` |
+| [`blood/`](blood/README.md) | **blood**: formal BFS verifier, SIMD CLI tools, C-ABI kernels, HUD client, and WebAssembly module | `cd blood/<pkg> && blood test && blood check && blood lint` |
+| [`plugins/orbix-blood/`](plugins/orbix-blood/orbix-plugin.toml) | **orbix.blood**: native zero-GC Orbix workflow plugin | `cd plugins/orbix-blood && blood test && sh run.sh --build-only` |
 
 read the `AGENTS.md` of the directory you are changing; the root one describes the main project only.
 

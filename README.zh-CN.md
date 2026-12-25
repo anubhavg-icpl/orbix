@@ -12,6 +12,13 @@
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b1060f?labelColor=1a0306" alt="Apache 2.0 license" /></a>
   <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-d90429?labelColor=1a0306" alt="观看 Orbix 发布影片" /></a>
+  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-ff1a2d?labelColor=1a0306" alt="观看 Orbix 动态影片" /></a>
+</p>
+
+<p align="center">
+  <a href="assets/orbix-motion.mp4">
+    <img src="assets/orbix-motion.gif" alt="观看 Orbix v1.0.0 Bloodhound Red 动态影片" width="768" />
+  </a>
 </p>
 
 ---
@@ -27,6 +34,10 @@
 - **单个 rust 二进制，没有 electron**——运行在你已经在用的任何终端里。
 
 ---
+
+## 动态影片
+
+点击观看完整的 1080p 立体声配乐项目动态影片 [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4)（基于 [`nakkash`](https://github.com/lefinehq/nakkash) `v1.1.0` 由 JSON 场景原生渲染，可编辑场景与程序化配乐位于 [`assets/motion-film/`](assets/motion-film/README.md)），以及 1080p60 发布影片 [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4)。
 
 ## 安装
 
@@ -53,6 +64,8 @@ orbix
 | 仓库根目录 | **orbix**：终端工作区管理器（cli 与 server） | `cargo build --release` |
 | [`orbix-core/`](orbix-core/README.md) | **orbix-core**：让程序持续运行的无界面终端运行时 | `cd orbix-core && cargo build --locked -p orbix-core` |
 | [`orbix-app/`](orbix-app/README.md) | **orbix-app**：面向终端和编程智能体的桌面应用 | `cd orbix-app && just build` |
+| [`blood/`](blood/README.md) | **blood**：形式化 BFS 验证器、SIMD CLI 工具、C-ABI 内核、HUD 客户端与 WebAssembly 模块 | `cd blood/<pkg> && blood test && blood check && blood lint` |
+| [`plugins/orbix-blood/`](plugins/orbix-blood/orbix-plugin.toml) | **orbix.blood**：原生零 GC Orbix 工作流插件 | `cd plugins/orbix-blood && blood test && sh run.sh --build-only` |
 
 修改哪个目录，就先阅读该目录下的 `AGENTS.md`；根目录的这份只描述主项目。
 

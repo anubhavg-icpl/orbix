@@ -1,3 +1,5 @@
 * text=auto eol=lf
 packaging/windows/licenses/* binary
 assets/*.mp4 binary
+assets/*.gif binary
+assets/motion-film/*.ogg binary

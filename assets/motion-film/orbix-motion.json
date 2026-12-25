@@ -1,0 +1,3205 @@
+{
+  "nakkash": 1,
+  "size": "1920x1080",
+  "fps": 30,
+  "dur": "720f",
+  "bg": "#100407",
+  "shutter": "180 -90 8",
+  "labels": {
+    "b1_open": "0f",
+    "b2_tui": "90f",
+    "b3_app": "186f",
+    "b4_core": "282f",
+    "b5_verify": "372f",
+    "b6_blood": "474f",
+    "b7_release": "576f",
+    "b8_end": "648f"
+  },
+  "eases": {
+    "settle": "cubic(.16,1,.3,1)",
+    "cinematic": "cubic(.65,0,.35,1)"
+  },
+  "comps": {
+    "b1_open": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "90f",
+      "layers": [
+        {
+          "id": "b1-mark-pivot",
+          "at": "960 340",
+          "anim": {
+            "rotate": [
+              [
+                0,
+                -14,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                90,
+                8
+              ]
+            ]
+          },
+          "pivot": true
+        },
+        {
+          "id": "b1-ring",
+          "at": "0 0",
+          "parent": "b1-mark-pivot",
+          "fx": [
+            {
+              "glow": 24,
+              "threshold": 0.4,
+              "intensity": 0.6
+            }
+          ],
+          "shapes": [
+            {
+              "group": [
+                {
+                  "ellipse": [
+                    330,
+                    330
+                  ]
+                },
+                {
+                  "stroke": "#D90429",
+                  "width": 6,
+                  "cap": "round"
+                },
+                {
+                  "trim": 0,
+                  "start": 0,
+                  "anim": {
+                    "end": [
+                      [
+                        0,
+                        0.25,
+                        "cubic(.65,0,.35,1)"
+                      ],
+                      [
+                        28,
+                        1
+                      ]
+                    ],
+                    "offset": [
+                      [
+                        0,
+                        -90,
+                        "cubic(.16,1,.3,1)"
+                      ],
+                      [
+                        40,
+                        0
+                      ]
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "group": [
+                {
+                  "rect": [
+                    4,
+                    18
+                  ],
+                  "position": [
+                    0,
+                    -196
+                  ],
+                  "round": 2
+                },
+                {
+                  "fill": "#FF1A2D"
+                },
+                {
+                  "repeater": 0,
+                  "position": [
+                    0,
+                    0
+                  ],
+                  "anchor": [
+                    0,
+                    0
+                  ],
+                  "rotate": 15,
+                  "start-opacity": 0.95,
+                  "end-opacity": 0.25,
+                  "anim": {
+                    "copies": [
+                      [
+                        0,
+                        6,
+                        "cubic(.16,1,.3,1)"
+                      ],
+                      [
+                        26,
+                        24
+                      ]
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-logo",
+          "at": "960 340",
+          "anim": {
+            "scale": [
+              [
+                0,
+                [
+                  0.88,
+                  0.88
+                ],
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                16,
+                [
+                  1,
+                  1
+                ],
+                "in-out-sine"
+              ],
+              [
+                90,
+                [
+                  1.04,
+                  1.04
+                ]
+              ]
+            ]
+          },
+          "blend": "lighten",
+          "image": "../logo.png",
+          "box": [
+            176,
+            176
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "b1-drips",
+          "at": "960 474",
+          "anim": {
+            "y": [
+              [
+                0,
+                474,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                34,
+                502,
+                "in-out-sine"
+              ],
+              [
+                88,
+                518
+              ]
+            ],
+            "opacity": [
+              [
+                0,
+                0.2,
+                "out-cubic"
+              ],
+              [
+                10,
+                0.95,
+                "hold"
+              ],
+              [
+                78,
+                0.95,
+                "in-out-sine"
+              ],
+              [
+                90,
+                0
+              ]
+            ]
+          },
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b1-drip-shapes",
+          "at": "0 0",
+          "parent": "b1-drips",
+          "shapes": [
+            {
+              "group": [
+                {
+                  "rect": [
+                    10,
+                    36
+                  ],
+                  "round": 5,
+                  "position": [
+                    -54,
+                    0
+                  ]
+                },
+                {
+                  "ellipse": [
+                    14,
+                    18
+                  ],
+                  "position": [
+                    -54,
+                    20
+                  ]
+                },
+                {
+                  "fill": "#D90429"
+                }
+              ]
+            },
+            {
+              "group": [
+                {
+                  "rect": [
+                    12,
+                    48
+                  ],
+                  "round": 6,
+                  "position": [
+                    0,
+                    6
+                  ]
+                },
+                {
+                  "ellipse": [
+                    16,
+                    20
+                  ],
+                  "position": [
+                    0,
+                    32
+                  ]
+                },
+                {
+                  "fill": "#FF1A2D"
+                }
+              ]
+            },
+            {
+              "group": [
+                {
+                  "rect": [
+                    9,
+                    30
+                  ],
+                  "round": 5,
+                  "position": [
+                    56,
+                    -2
+                  ]
+                },
+                {
+                  "ellipse": [
+                    13,
+                    16
+                  ],
+                  "position": [
+                    56,
+                    14
+                  ]
+                },
+                {
+                  "fill": "#D90429"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-title",
+          "at": "960 622",
+          "in": "fade-up 24px 8f out-cubic",
+          "mblur": true,
+          "text": "ORBIX v1.0.0",
+          "font": "Inter Variable 118 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -24
+          }
+        },
+        {
+          "id": "b1-line",
+          "at": "960 704",
+          "anim": {
+            "scale-x": [
+              [
+                6,
+                0.2,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                30,
+                1
+              ]
+            ]
+          },
+          "shapes": [
+            {
+              "rect": [
+                680,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -340,
+                0
+              ],
+              "end": [
+                340,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b1-sub",
+          "at": "960 774",
+          "in": "fade-up 20px 10f out-cubic",
+          "span": "16f-90f",
+          "offset": "16f",
+          "text": "Terminal runtime for AI coding agents.",
+          "font": "Inter Variable 42 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b1-tag",
+          "at": "960 862",
+          "in": "fade 10f out-cubic",
+          "span": "24f-90f",
+          "offset": "24f",
+          "text": "RUST · GHOSTTY · GPUI · BLOOD",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        }
+      ]
+    },
+    "b2_tui": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "96f",
+      "layers": [
+        {
+          "id": "b2-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b2-kicker",
+          "at": "0 -44",
+          "parent": "b2-hdr",
+          "text": "01 · TERMINAL WORKSPACE RUNTIME",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b2-title",
+          "at": "0 26",
+          "parent": "b2-hdr",
+          "text": "Persistent panes. Instant blocker jump.",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b2-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b2-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b2-win",
+          "at": "960 608",
+          "anim": {
+            "rotate-y": [
+              [
+                6,
+                10,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                26,
+                0
+              ]
+            ],
+            "scale": [
+              [
+                6,
+                [
+                  0.94,
+                  0.94
+                ],
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                26,
+                [
+                  1,
+                  1
+                ]
+              ]
+            ],
+            "opacity": [
+              [
+                4,
+                0,
+                "out-cubic"
+              ],
+              [
+                16,
+                1
+              ]
+            ]
+          },
+          "mblur": true,
+          "3d": true,
+          "pivot": true
+        },
+        {
+          "id": "b2-frame",
+          "at": "0 0",
+          "parent": "b2-win",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                1480,
+                580
+              ],
+              "round": 24
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b2-bar",
+          "at": "0 -254",
+          "parent": "b2-win",
+          "shapes": [
+            {
+              "rect": [
+                1476,
+                68
+              ],
+              "round": 20
+            },
+            {
+              "fill": "#260911"
+            }
+          ]
+        },
+        {
+          "id": "b2-bar-l",
+          "at": "-450 -254",
+          "parent": "b2-win",
+          "text": "ORBIX SERVER · CORE-RELEASE · 3 AGENTS",
+          "font": "Inter Variable 22 700",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "left",
+            "tracking": 80
+          }
+        },
+        {
+          "id": "b2-bar-r",
+          "at": "596 -254",
+          "parent": "b2-win",
+          "text": "LIBGHOSTTY-VT",
+          "font": "Inter Variable 20 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "right",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b2-p1",
+          "at": "-472 24",
+          "parent": "b2-win",
+          "pivot": true
+        },
+        {
+          "id": "b2-p1-box",
+          "at": "0 0",
+          "parent": "b2-p1",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                452,
+                430
+              ],
+              "round": 16
+            },
+            {
+              "fill": "#140509"
+            },
+            {
+              "stroke": "#4A0B16",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b2-p1-name",
+          "at": "0 -148",
+          "parent": "b2-p1",
+          "text": "claude-code",
+          "font": "Inter Variable 30 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p1-badge",
+          "at": "0 -86",
+          "parent": "b2-p1",
+          "text": "WORKING",
+          "font": "Inter Variable 22 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center",
+            "tracking": 160
+          }
+        },
+        {
+          "id": "b2-p1-log1",
+          "at": "0 8",
+          "parent": "b2-p1",
+          "text": "cargo test --locked",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p1-log2",
+          "at": "0 74",
+          "parent": "b2-p1",
+          "text": "302 passed · 0 failed",
+          "font": "Inter Variable 24 600",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p2",
+          "at": "0 24",
+          "anim": {
+            "scale": [
+              [
+                24,
+                [
+                  1,
+                  1
+                ],
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                38,
+                [
+                  1.03,
+                  1.03
+                ],
+                "in-out-sine"
+              ],
+              [
+                88,
+                [
+                  1.01,
+                  1.01
+                ]
+              ]
+            ]
+          },
+          "parent": "b2-win",
+          "pivot": true
+        },
+        {
+          "id": "b2-p2-box",
+          "at": "0 0",
+          "parent": "b2-p2",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                464,
+                430
+              ],
+              "round": 16
+            },
+            {
+              "fill": "#24060D"
+            },
+            {
+              "stroke": "#FF1A2D",
+              "width": 4
+            }
+          ]
+        },
+        {
+          "id": "b2-p2-name",
+          "at": "0 -148",
+          "parent": "b2-p2",
+          "text": "codex",
+          "font": "Inter Variable 32 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p2-badge",
+          "at": "0 -86",
+          "parent": "b2-p2",
+          "text": "BLOCKED  (+2 SUB)",
+          "font": "Inter Variable 24 800",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b2-p2-log1",
+          "at": "0 8",
+          "parent": "b2-p2",
+          "text": "Needs approval on PR",
+          "font": "Inter Variable 26 600",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p2-log2",
+          "at": "0 74",
+          "parent": "b2-p2",
+          "text": "Ctrl-A B  ->  instant jump",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p3",
+          "at": "472 24",
+          "parent": "b2-win",
+          "pivot": true
+        },
+        {
+          "id": "b2-p3-box",
+          "at": "0 0",
+          "parent": "b2-p3",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                452,
+                430
+              ],
+              "round": 16
+            },
+            {
+              "fill": "#140509"
+            },
+            {
+              "stroke": "#4A0B16",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b2-p3-name",
+          "at": "0 -148",
+          "parent": "b2-p3",
+          "text": "opencode",
+          "font": "Inter Variable 30 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p3-badge",
+          "at": "0 -86",
+          "parent": "b2-p3",
+          "text": "IDLE · READY",
+          "font": "Inter Variable 22 700",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b2-p3-log1",
+          "at": "0 8",
+          "parent": "b2-p3",
+          "text": "JSON socket API live",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-p3-log2",
+          "at": "0 74",
+          "parent": "b2-p3",
+          "text": "Kitty graphics + hooks",
+          "font": "Inter Variable 24 600",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b2-foot",
+          "at": "960 954",
+          "in": "fade 10f out-cubic",
+          "span": "16f-96f",
+          "offset": "16f",
+          "text": "DETACH · HOOKS · MOUSE-FIRST TUI",
+          "font": "Inter Variable 23 700",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center",
+            "tracking": 160
+          }
+        }
+      ]
+    },
+    "b3_app": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "96f",
+      "layers": [
+        {
+          "id": "b3-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b3-kicker",
+          "at": "0 -44",
+          "parent": "b3-hdr",
+          "text": "02 · NATIVE LINUX GPUI DESKTOP",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b3-title",
+          "at": "0 26",
+          "parent": "b3-hdr",
+          "text": "orbix-app + orbix-shell mod runtime",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b3-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b3-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b3-left",
+          "at": "410 616",
+          "in": "fade-up 30px 14f out-cubic @6f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b3-l-box",
+          "at": "0 0",
+          "parent": "b3-left",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                420,
+                560
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b3-l-h",
+          "at": "0 -214",
+          "parent": "b3-left",
+          "text": "GPUI SIDEBAR",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b3-l-1",
+          "at": "0 -110",
+          "parent": "b3-left",
+          "text": "Worktrees & Git Diffs",
+          "font": "Inter Variable 28 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-l-2",
+          "at": "0 -24",
+          "parent": "b3-left",
+          "text": "Bloodhound Dark / Light",
+          "font": "Inter Variable 26 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-l-3",
+          "at": "0 60",
+          "parent": "b3-left",
+          "text": "Bloodhound Win98 Mod",
+          "font": "Inter Variable 26 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-l-4",
+          "at": "0 162",
+          "parent": "b3-left",
+          "text": "269 / 269 Mod Tests",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-mid",
+          "at": "960 616",
+          "in": "fade-up 34px 14f out-cubic @12f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b3-m-box",
+          "at": "0 0",
+          "parent": "b3-mid",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                600,
+                560
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1D070C"
+            },
+            {
+              "stroke": "#D90429",
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "b3-m-h",
+          "at": "0 -214",
+          "parent": "b3-mid",
+          "text": "QUICKJS JIT  ·  .BLOOD SYNTAX",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b3-m-code1",
+          "at": "0 -104",
+          "parent": "b3-mid",
+          "text": "@export(\"orbix_vt_prescan\")",
+          "font": "Inter Variable 26 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-m-code2",
+          "at": "0 -22",
+          "parent": "b3-mid",
+          "text": "pub fn vt_prescan(buf: [u8])",
+          "font": "Inter Variable 26 600",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-m-code3",
+          "at": "0 60",
+          "parent": "b3-mid",
+          "text": "std.simd.u8x32.load_slice",
+          "font": "Inter Variable 26 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-m-foot",
+          "at": "0 166",
+          "parent": "b3-mid",
+          "text": "First-class blood / bgrep / bfd tiles",
+          "font": "Inter Variable 24 700",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-right",
+          "at": "1510 616",
+          "in": "fade-up 30px 14f out-cubic @18f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b3-r-box",
+          "at": "0 0",
+          "parent": "b3-right",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                420,
+                560
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b3-r-h",
+          "at": "0 -214",
+          "parent": "b3-right",
+          "text": "LINUX x86_64",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b3-r-1",
+          "at": "0 -104",
+          "parent": "b3-right",
+          "text": "Zero Electron",
+          "font": "Inter Variable 34 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-r-2",
+          "at": "0 -20",
+          "parent": "b3-right",
+          "text": "Wayland + X11 + Vulkan",
+          "font": "Inter Variable 25 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-r-3",
+          "at": "0 66",
+          "parent": "b3-right",
+          "text": "37 MB .tar.gz Bundle",
+          "font": "Inter Variable 26 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b3-r-4",
+          "at": "0 162",
+          "parent": "b3-right",
+          "text": "orbix-app 1.0.0",
+          "font": "Inter Variable 24 600",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center"
+          }
+        }
+      ]
+    },
+    "b4_core": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "90f",
+      "layers": [
+        {
+          "id": "b4-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b4-kicker",
+          "at": "0 -44",
+          "parent": "b4-hdr",
+          "text": "03 · HEADLESS REMOTE MESH DAEMON",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b4-title",
+          "at": "0 26",
+          "parent": "b4-hdr",
+          "text": "Several machines. One combined agent list.",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b4-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b4-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4-links",
+          "at": "960 610",
+          "fx": [
+            {
+              "glow": 20,
+              "threshold": 0.45,
+              "intensity": 0.55
+            }
+          ],
+          "shapes": [
+            {
+              "group": [
+                {
+                  "path": "M-430,0 C-220,-130 -120,-130 0,0"
+                },
+                {
+                  "stroke": "#FF1A2D",
+                  "width": 5,
+                  "cap": "round"
+                },
+                {
+                  "trim": 0,
+                  "start": 0,
+                  "anim": {
+                    "end": [
+                      [
+                        8,
+                        0,
+                        "cubic(.65,0,.35,1)"
+                      ],
+                      [
+                        34,
+                        1
+                      ]
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "group": [
+                {
+                  "path": "M0,0 C120,-130 220,-130 430,0"
+                },
+                {
+                  "stroke": "#D90429",
+                  "width": 5,
+                  "cap": "round"
+                },
+                {
+                  "trim": 0,
+                  "start": 0,
+                  "anim": {
+                    "end": [
+                      [
+                        14,
+                        0,
+                        "cubic(.65,0,.35,1)"
+                      ],
+                      [
+                        40,
+                        1
+                      ]
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "group": [
+                {
+                  "path": "M-430,0 C-180,225 180,225 430,0"
+                },
+                {
+                  "stroke": "#7A0210",
+                  "width": 3,
+                  "cap": "round"
+                },
+                {
+                  "trim": 0,
+                  "start": 0,
+                  "anim": {
+                    "end": [
+                      [
+                        18,
+                        0,
+                        "cubic(.65,0,.35,1)"
+                      ],
+                      [
+                        46,
+                        1
+                      ]
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b4-n1",
+          "at": "420 610",
+          "in": "fade-up 26px 12f out-cubic @4f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b4-n1-b",
+          "at": "0 0",
+          "parent": "b4-n1",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                390,
+                290
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b4-n1-t",
+          "at": "0 -82",
+          "parent": "b4-n1",
+          "text": "LOCAL HOST",
+          "font": "Inter Variable 22 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b4-n1-m",
+          "at": "0 -10",
+          "parent": "b4-n1",
+          "text": "orbix + orbix-app",
+          "font": "Inter Variable 32 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n1-s",
+          "at": "0 64",
+          "parent": "b4-n1",
+          "text": "Endpoint Gen 1 Floor",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n2",
+          "at": "960 610",
+          "in": "fade-up 26px 12f out-cubic @10f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b4-n2-b",
+          "at": "0 0",
+          "parent": "b4-n2",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                420,
+                320
+              ],
+              "round": 24
+            },
+            {
+              "fill": "#23070E"
+            },
+            {
+              "stroke": "#FF1A2D",
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "b4-n2-t",
+          "at": "0 -96",
+          "parent": "b4-n2",
+          "text": "RUST TLS / SSH TRANSPORT",
+          "font": "Inter Variable 21 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b4-n2-m",
+          "at": "0 -18",
+          "parent": "b4-n2",
+          "text": "orbix-core (oc)",
+          "font": "Inter Variable 38 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n2-s",
+          "at": "0 56",
+          "parent": "b4-n2",
+          "text": "Iroh Relay + aws-lc-rs",
+          "font": "Inter Variable 24 600",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n2-k",
+          "at": "0 114",
+          "parent": "b4-n2",
+          "text": "Static Musl · 0 Runtime Deps",
+          "font": "Inter Variable 22 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n3",
+          "at": "1500 610",
+          "in": "fade-up 26px 12f out-cubic @16f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b4-n3-b",
+          "at": "0 0",
+          "parent": "b4-n3",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                390,
+                290
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b4-n3-t",
+          "at": "0 -82",
+          "parent": "b4-n3",
+          "text": "REMOTE FLEET",
+          "font": "Inter Variable 22 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b4-n3-m",
+          "at": "0 -10",
+          "parent": "b4-n3",
+          "text": "x86_64 + aarch64",
+          "font": "Inter Variable 32 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-n3-s",
+          "at": "0 64",
+          "parent": "b4-n3",
+          "text": "Independent Reconnects",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b4-foot",
+          "at": "960 944",
+          "in": "fade 10f out-cubic",
+          "span": "16f-90f",
+          "offset": "16f",
+          "text": "RUST CRYPTO · STATIC X86_64 & ARM64",
+          "font": "Inter Variable 23 700",
+          "fill": "#C99DA7",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        }
+      ]
+    },
+    "b5_verify": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "102f",
+      "layers": [
+        {
+          "id": "b5-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b5-kicker",
+          "at": "0 -44",
+          "parent": "b5-hdr",
+          "text": "04 · ANOMALYCO/BLOOD VERIFICATION & PLUGIN",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b5-title",
+          "at": "0 26",
+          "parent": "b5-hdr",
+          "text": "Exhaustive BFS proofs. Zero-GC workflow plugin.",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b5-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b5-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b5-left",
+          "at": "550 616",
+          "in": "fade-up 30px 14f out-cubic @6f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b5-l-box",
+          "at": "0 0",
+          "parent": "b5-left",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                710,
+                560
+              ],
+              "round": 24
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#D90429",
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "b5-l-k",
+          "at": "0 -214",
+          "parent": "b5-left",
+          "text": "BLOOD/ORBIX-VERIFY",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 160
+          }
+        },
+        {
+          "id": "b5-m1-n",
+          "at": "0 -124",
+          "parent": "b5-left",
+          "text": "72 states · 546 transitions",
+          "font": "Inter Variable 34 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-m1-s",
+          "at": "0 -68",
+          "parent": "b5-left",
+          "text": "Agent State Authority Model — PROVED",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-bar1",
+          "at": "0 -20",
+          "anim": {
+            "scale-x": [
+              [
+                12,
+                0.05,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                34,
+                1
+              ]
+            ]
+          },
+          "parent": "b5-left",
+          "shapes": [
+            {
+              "rect": [
+                560,
+                10
+              ],
+              "round": 5
+            },
+            {
+              "fill": "#FF1A2D"
+            }
+          ]
+        },
+        {
+          "id": "b5-m2-n",
+          "at": "0 54",
+          "parent": "b5-left",
+          "text": "714 states · 4,998 transitions",
+          "font": "Inter Variable 34 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-m2-s",
+          "at": "0 110",
+          "parent": "b5-left",
+          "text": "Workspace, Tab & Popup Focus — PROVED",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-bar2",
+          "at": "0 158",
+          "anim": {
+            "scale-x": [
+              [
+                18,
+                0.05,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                42,
+                1
+              ]
+            ]
+          },
+          "parent": "b5-left",
+          "shapes": [
+            {
+              "rect": [
+                560,
+                10
+              ],
+              "round": 5
+            },
+            {
+              "fill": "#D90429"
+            }
+          ]
+        },
+        {
+          "id": "b5-m3",
+          "at": "0 224",
+          "parent": "b5-left",
+          "text": "16.98 : 1 WCAG Contrast  ·  Shrinking Tape Tests",
+          "font": "Inter Variable 23 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-right",
+          "at": "1370 616",
+          "in": "fade-up 30px 14f out-cubic @14f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b5-r-box",
+          "at": "0 0",
+          "parent": "b5-right",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                710,
+                560
+              ],
+              "round": 24
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b5-r-k",
+          "at": "0 -214",
+          "parent": "b5-right",
+          "text": "PLUGINS/ORBIX-BLOOD",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 160
+          }
+        },
+        {
+          "id": "b5-r-h",
+          "at": "0 -124",
+          "parent": "b5-right",
+          "text": "orbix.blood Native Plugin",
+          "font": "Inter Variable 36 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-r-c1",
+          "at": "0 -28",
+          "parent": "b5-right",
+          "text": "triage  —  JSON blocker urgency ranker",
+          "font": "Inter Variable 26 600",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-r-c2",
+          "at": "0 44",
+          "parent": "b5-right",
+          "text": "pulse  —  Bloodhound ANSI popup HUD",
+          "font": "Inter Variable 26 600",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-r-c3",
+          "at": "0 116",
+          "parent": "b5-right",
+          "text": "focus-blocked  ·  scan-logs  ·  MemFs tests",
+          "font": "Inter Variable 25 600",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b5-r-foot",
+          "at": "0 214",
+          "parent": "b5-right",
+          "text": "687 KB Static Binary  ·  0 Lint Findings",
+          "font": "Inter Variable 23 700",
+          "fill": "#FF8A95",
+          "style": {
+            "align": "center"
+          }
+        }
+      ]
+    },
+    "b6_blood": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "102f",
+      "layers": [
+        {
+          "id": "b6-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b6-kicker",
+          "at": "0 -44",
+          "parent": "b6-hdr",
+          "text": "05 · HIGH-SPEED BLOOD COMPANION SUITE",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b6-title",
+          "at": "0 26",
+          "parent": "b6-hdr",
+          "text": "19.8 GB/s C-ABI SIMD. 9.6 KB WebAssembly.",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b6-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b6-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b6-c1",
+          "at": "560 462",
+          "in": "fade-up 24px 12f out-cubic @4f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b6-c1-box",
+          "at": "0 0",
+          "parent": "b6-c1",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                720,
+                264
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#22070D"
+            },
+            {
+              "stroke": "#FF1A2D",
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "b6-c1-k",
+          "at": "0 -78",
+          "parent": "b6-c1",
+          "text": "BLOOD/ORBIX-KERNELS  ·  C-ABI",
+          "font": "Inter Variable 21 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b6-c1-m",
+          "at": "0 4",
+          "parent": "b6-c1",
+          "text": "19.8 GB/s",
+          "font": "Inter Variable 64 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -16
+          }
+        },
+        {
+          "id": "b6-c1-d",
+          "at": "0 82",
+          "parent": "b6-c1",
+          "text": "u8x32 VT prescan · 0 heap allocs · .so/.a/.h",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b6-c2",
+          "at": "1360 462",
+          "in": "fade-up 24px 12f out-cubic @10f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b6-c2-box",
+          "at": "0 0",
+          "parent": "b6-c2",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                720,
+                264
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b6-c2-k",
+          "at": "0 -78",
+          "parent": "b6-c2",
+          "text": "BLOOD/ORBIX-TOOLS  ·  SIMD CLI",
+          "font": "Inter Variable 21 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b6-c2-m",
+          "at": "0 4",
+          "parent": "b6-c2",
+          "text": "655 MB/s",
+          "font": "Inter Variable 64 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -16
+          }
+        },
+        {
+          "id": "b6-c2-d",
+          "at": "0 82",
+          "parent": "b6-c2",
+          "text": "SIMD grep · Orbix JSON jq · recursive find",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b6-c3",
+          "at": "560 774",
+          "in": "fade-up 24px 12f out-cubic @16f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b6-c3-box",
+          "at": "0 0",
+          "parent": "b6-c3",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                720,
+                264
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b6-c3-k",
+          "at": "0 -78",
+          "parent": "b6-c3",
+          "text": "BLOOD/ORBIX-CLIENT  ·  TERMINAL HUD",
+          "font": "Inter Variable 21 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b6-c3-m",
+          "at": "0 4",
+          "parent": "b6-c3",
+          "text": "705 KB",
+          "font": "Inter Variable 64 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -16
+          }
+        },
+        {
+          "id": "b6-c3-d",
+          "at": "0 82",
+          "parent": "b6-c3",
+          "text": "Truecolor dashboard · report · next-blocked",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b6-c4",
+          "at": "1360 774",
+          "in": "fade-up 24px 12f out-cubic @22f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b6-c4-box",
+          "at": "0 0",
+          "parent": "b6-c4",
+          "fx": [
+            {
+              "drop-shadow": 28,
+              "color": "#000000",
+              "opacity": 0.65,
+              "direction": 180,
+              "softness": 48
+            },
+            {
+              "glow": 22,
+              "threshold": 0.55,
+              "intensity": 0.45
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                720,
+                264
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#22070D"
+            },
+            {
+              "stroke": "#FF1A2D",
+              "width": 3
+            }
+          ]
+        },
+        {
+          "id": "b6-c4-k",
+          "at": "0 -78",
+          "parent": "b6-c4",
+          "text": "BLOOD/ORBIX-WASM  ·  WASM32",
+          "font": "Inter Variable 21 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 120
+          }
+        },
+        {
+          "id": "b6-c4-m",
+          "at": "0 4",
+          "parent": "b6-c4",
+          "text": "9,676 B",
+          "font": "Inter Variable 64 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -16
+          }
+        },
+        {
+          "id": "b6-c4-d",
+          "at": "0 82",
+          "parent": "b6-c4",
+          "text": "5.2 KB gzip · 0 host imports · Canvas demo",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        }
+      ]
+    },
+    "b7_release": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "72f",
+      "layers": [
+        {
+          "id": "b7-hdr",
+          "at": "960 154",
+          "in": "fade-up 24px 12f out-cubic",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b7-kicker",
+          "at": "0 -44",
+          "parent": "b7-hdr",
+          "text": "06 · ORBIX v1.0.0 RELEASE MATRIX",
+          "font": "Inter Variable 24 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 220
+          }
+        },
+        {
+          "id": "b7-title",
+          "at": "0 26",
+          "parent": "b7-hdr",
+          "text": "15 Linux & WebAssembly builds verified.",
+          "font": "Inter Variable 60 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -15
+          }
+        },
+        {
+          "id": "b7-rule",
+          "at": "0 74",
+          "anim": {
+            "scale-x": [
+              [
+                2,
+                0.15,
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                20,
+                1
+              ]
+            ]
+          },
+          "parent": "b7-hdr",
+          "shapes": [
+            {
+              "rect": [
+                220,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -110,
+                0
+              ],
+              "end": [
+                110,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b7-x64",
+          "at": "420 608",
+          "in": "fade-up 24px 10f out-cubic @4f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b7-x64-box",
+          "at": "0 0",
+          "parent": "b7-x64",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                488,
+                490
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b7-x64-h",
+          "at": "0 -172",
+          "parent": "b7-x64",
+          "text": "LINUX x86_64",
+          "font": "Inter Variable 25 800",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b7-x64-l0",
+          "at": "0 -76",
+          "parent": "b7-x64",
+          "text": "orbix-linux-x86_64",
+          "font": "Inter Variable 24 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-x64-l1",
+          "at": "0 -2",
+          "parent": "b7-x64",
+          "text": "orbix-app-linux-x86_64.tar.gz",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-x64-l2",
+          "at": "0 72",
+          "parent": "b7-x64",
+          "text": "orbix-core-linux-x86_64.tar.gz",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-x64-l3",
+          "at": "0 146",
+          "parent": "b7-x64",
+          "text": "orbix-verify · orbix-blood",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-arm",
+          "at": "960 608",
+          "in": "fade-up 24px 10f out-cubic @10f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b7-arm-box",
+          "at": "0 0",
+          "parent": "b7-arm",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                488,
+                490
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b7-arm-h",
+          "at": "0 -172",
+          "parent": "b7-arm",
+          "text": "LINUX AARCH64",
+          "font": "Inter Variable 25 800",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b7-arm-l0",
+          "at": "0 -76",
+          "parent": "b7-arm",
+          "text": "orbix-linux-aarch64",
+          "font": "Inter Variable 24 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-arm-l1",
+          "at": "0 -2",
+          "parent": "b7-arm",
+          "text": "orbix-core-linux-aarch64",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-arm-l2",
+          "at": "0 72",
+          "parent": "b7-arm",
+          "text": "orbix-core-linux-aarch64.tar.gz",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-arm-l3",
+          "at": "0 146",
+          "parent": "b7-arm",
+          "text": "Static Musl via Zig 0.16.0",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-blood",
+          "at": "1500 608",
+          "in": "fade-up 24px 10f out-cubic @16f",
+          "mblur": true,
+          "pivot": true
+        },
+        {
+          "id": "b7-blood-box",
+          "at": "0 0",
+          "parent": "b7-blood",
+          "fx": [
+            {
+              "drop-shadow": 24,
+              "color": "#000000",
+              "opacity": 0.55,
+              "direction": 180,
+              "softness": 42
+            }
+          ],
+          "shapes": [
+            {
+              "rect": [
+                488,
+                490
+              ],
+              "round": 22
+            },
+            {
+              "fill": "#1A060B"
+            },
+            {
+              "stroke": "#7A0210",
+              "width": 2
+            }
+          ]
+        },
+        {
+          "id": "b7-blood-h",
+          "at": "0 -172",
+          "parent": "b7-blood",
+          "text": "BLOOD + WASM",
+          "font": "Inter Variable 25 800",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center",
+            "tracking": 140
+          }
+        },
+        {
+          "id": "b7-blood-l0",
+          "at": "0 -76",
+          "parent": "b7-blood",
+          "text": "orbix-tools-linux-x86_64",
+          "font": "Inter Variable 24 700",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-blood-l1",
+          "at": "0 -2",
+          "parent": "b7-blood",
+          "text": "orbix-kernels-linux-x86_64.tar.gz",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-blood-l2",
+          "at": "0 72",
+          "parent": "b7-blood",
+          "text": "orbix-client-linux-x86_64",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b7-blood-l3",
+          "at": "0 146",
+          "parent": "b7-blood",
+          "text": "orbix_bloodhound.wasm · SHA256SUMS",
+          "font": "Inter Variable 24 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        }
+      ]
+    },
+    "b8_end": {
+      "size": "1920x1080",
+      "fps": 30,
+      "dur": "72f",
+      "layers": [
+        {
+          "id": "b8-stack",
+          "at": "960 540",
+          "anim": {
+            "scale": [
+              [
+                0,
+                [
+                  0.95,
+                  0.95
+                ],
+                "cubic(.16,1,.3,1)"
+              ],
+              [
+                8,
+                [
+                  1,
+                  1
+                ],
+                "in-out-sine"
+              ],
+              [
+                72,
+                [
+                  1.02,
+                  1.02
+                ]
+              ]
+            ],
+            "opacity": [
+              [
+                0,
+                0,
+                "out-cubic"
+              ],
+              [
+                8,
+                1
+              ]
+            ]
+          },
+          "pivot": true
+        },
+        {
+          "id": "b8-ring",
+          "at": "0 -210",
+          "parent": "b8-stack",
+          "fx": [
+            {
+              "glow": 24,
+              "threshold": 0.4,
+              "intensity": 0.65
+            }
+          ],
+          "shapes": [
+            {
+              "ellipse": [
+                228,
+                228
+              ]
+            },
+            {
+              "stroke": "#D90429",
+              "width": 4
+            }
+          ]
+        },
+        {
+          "id": "b8-logo",
+          "at": "0 -210",
+          "parent": "b8-stack",
+          "blend": "lighten",
+          "image": "../logo.png",
+          "box": [
+            148,
+            148
+          ],
+          "fit": "contain"
+        },
+        {
+          "id": "b8-title",
+          "at": "0 -4",
+          "parent": "b8-stack",
+          "text": "ORBIX v1.0.0",
+          "font": "Inter Variable 106 800",
+          "fill": "#F7E8EB",
+          "style": {
+            "align": "center",
+            "tracking": -20
+          }
+        },
+        {
+          "id": "b8-line",
+          "at": "0 82",
+          "parent": "b8-stack",
+          "shapes": [
+            {
+              "rect": [
+                560,
+                4
+              ],
+              "round": 2
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#D90429",
+                  "opacity": 0
+                },
+                {
+                  "stop": "#FF1A2D",
+                  "offset": 0.5
+                },
+                {
+                  "stop": "#D90429",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "start": [
+                -280,
+                0
+              ],
+              "end": [
+                280,
+                0
+              ]
+            }
+          ]
+        },
+        {
+          "id": "b8-url",
+          "at": "0 162",
+          "parent": "b8-stack",
+          "text": "github.com/anubhavg-icpl/orbix",
+          "font": "Inter Variable 44 700",
+          "fill": "#FF5C6C",
+          "style": {
+            "align": "center"
+          }
+        },
+        {
+          "id": "b8-cta",
+          "at": "0 246",
+          "parent": "b8-stack",
+          "text": "sh install.sh  ·  by anubhavg-icpl",
+          "font": "Inter Variable 30 500",
+          "fill": "#E3C2C9",
+          "style": {
+            "align": "center"
+          }
+        }
+      ]
+    }
+  },
+  "layers": [
+    {
+      "id": "ground",
+      "at": "center center",
+      "span": "0f-720f",
+      "check": {
+        "offscreen": "intended",
+        "unsafe": "intended"
+      },
+      "rect": "1920x1080",
+      "fill": "#100407"
+    },
+    {
+      "id": "ambient-glow",
+      "at": "960 520",
+      "anim": {
+        "scale": [
+          [
+            0,
+            [
+              0.96,
+              0.96
+            ],
+            "in-out-sine"
+          ],
+          [
+            180,
+            [
+              1.06,
+              1.04
+            ],
+            "in-out-sine"
+          ],
+          [
+            360,
+            [
+              0.97,
+              0.97
+            ],
+            "in-out-sine"
+          ],
+          [
+            540,
+            [
+              1.05,
+              1.03
+            ],
+            "in-out-sine"
+          ],
+          [
+            720,
+            [
+              1,
+              1
+            ]
+          ]
+        ]
+      },
+      "span": "0f-720f",
+      "blend": "add",
+      "check": {
+        "offscreen": "intended",
+        "unsafe": "intended",
+        "easing": "intended"
+      },
+      "shapes": [
+        {
+          "group": [
+            {
+              "ellipse": [
+                1760,
+                1280
+              ]
+            },
+            {
+              "gradient-fill": [
+                {
+                  "stop": "#59020B",
+                  "opacity": 0.68
+                },
+                {
+                  "stop": "#2E040A",
+                  "opacity": 0.28,
+                  "offset": 0.52
+                },
+                {
+                  "stop": "#100407",
+                  "opacity": 0,
+                  "offset": 1
+                }
+              ],
+              "type": "radial",
+              "start": [
+                0,
+                0
+              ],
+              "end": [
+                880,
+                0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "audio": "score.ogg",
+      "span": "0f-720f",
+      "anim": {
+        "volume": [
+          [
+            0,
+            0.92,
+            "hold"
+          ],
+          [
+            670,
+            0.92,
+            "in-out-sine"
+          ],
+          [
+            720,
+            0
+          ]
+        ]
+      }
+    },
+    {
+      "id": "beat-b1_open",
+      "out": "fade 8f in-out-sine",
+      "span": "0f-90f",
+      "offset": "0f",
+      "comp": "b1_open"
+    },
+    {
+      "id": "beat-b2_tui",
+      "out": "fade 8f in-out-sine",
+      "span": "90f-186f",
+      "offset": "90f",
+      "comp": "b2_tui"
+    },
+    {
+      "id": "beat-b3_app",
+      "out": "fade 8f in-out-sine",
+      "span": "186f-282f",
+      "offset": "186f",
+      "comp": "b3_app"
+    },
+    {
+      "id": "beat-b4_core",
+      "out": "fade 8f in-out-sine",
+      "span": "282f-372f",
+      "offset": "282f",
+      "comp": "b4_core"
+    },
+    {
+      "id": "beat-b5_verify",
+      "out": "fade 8f in-out-sine",
+      "span": "372f-474f",
+      "offset": "372f",
+      "comp": "b5_verify"
+    },
+    {
+      "id": "beat-b6_blood",
+      "out": "fade 8f in-out-sine",
+      "span": "474f-576f",
+      "offset": "474f",
+      "comp": "b6_blood"
+    },
+    {
+      "id": "beat-b7_release",
+      "out": "fade 8f in-out-sine",
+      "span": "576f-648f",
+      "offset": "576f",
+      "comp": "b7_release"
+    },
+    {
+      "id": "beat-b8_end",
+      "span": "648f-720f",
+      "offset": "648f",
+      "comp": "b8_end"
+    },
+    {
+      "id": "film-grade",
+      "at": "center center",
+      "span": "0f-720f",
+      "fx": [
+        {
+          "grade": 0.02,
+          "contrast": 0.04,
+          "saturation": 1.04
+        },
+        {
+          "grain": 0.012,
+          "size": 1
+        }
+      ],
+      "check": {
+        "offscreen": "intended",
+        "unsafe": "intended"
+      },
+      "adjust": true
+    }
+  ]
+}
