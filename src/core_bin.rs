@@ -1,5 +1,6 @@
 //! Finding orbix-core (`oc`) on this machine. The app doesn't carry one: it
-//! uses the core people installed, or installs the core's own release.
+//! uses the core people installed, or installs the core's own release from
+//! the release server that `ORBIX_RELEASES_URL` names.
 //!
 //! Where it looks, in order: `core` in settings.json; this process's PATH;
 //! the person's login shell's PATH (an app opened from the Dock or a
@@ -232,10 +233,13 @@ fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
     (!path.is_empty() && path != "$PATH").then(|| path.into())
 }
 
-/// Installs the core's latest release with its own installer (into
-/// ~/.local/bin, or OC_INSTALL_DIR), then finds it. Err: what went wrong.
+/// Installs the core's latest release from the release server with its own
+/// installer (into ~/.local/bin, or OC_INSTALL_DIR), then finds it. Err: what
+/// went wrong, or that no release server is configured.
 pub fn install() -> Result<PathBuf, String> {
-    let releases = std::env::var("ORBIX_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
+    let releases = crate::update::releases().ok_or(
+        "No release server is configured: start Orbix with ORBIX_RELEASES_URL set to one's base URL, or choose an installed core with I have it somewhere…",
+    )?;
     if crate::wsl::active().is_some() {
         return crate::wsl::install_core(&releases);
     }

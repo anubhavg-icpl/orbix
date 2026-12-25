@@ -1,7 +1,7 @@
 //! The frame's core screens, shown instead of the main window until a core
 //! that can serve this app runs:
-//! - none found (core_bin.rs): install it for me (the core's own installer),
-//!   or point at one;
+//! - none found (core_bin.rs): install it for me (the core's own installer,
+//!   from the release server `ORBIX_RELEASES_URL` names), or point at one;
 //! - too old (or missing a method the app calls): update it (`oc update`,
 //!   terminals kept);
 //! - a newer generation than this app speaks: update the app.
@@ -16,16 +16,36 @@ use std::path::PathBuf;
 use std::sync::Arc;
 
 const ICON: &[u8] = include_bytes!("../assets/icons/orbix-ui-icon-clean.png");
-#[cfg(not(windows))]
-const APP_INSTALL: &str = "curl -fsSL https://releases.orbix.dev/app/install.sh | sh";
-#[cfg(windows)]
-const APP_INSTALL: &str = "powershell -c \"irm https://releases.orbix.dev/app/install.ps1 | iex\"";
-const LINUX_CORE_INSTALL: &str = "curl -fsSL https://releases.orbix.dev/core/install.sh | sh";
-#[cfg(not(windows))]
-const CORE_INSTALL: &str = LINUX_CORE_INSTALL;
-#[cfg(windows)]
-const CORE_INSTALL: &str = "powershell -c \"irm https://releases.orbix.dev/core/install.ps1 | iex\"";
 const CORE_PLACE: &str = if cfg!(windows) { r"%LOCALAPPDATA%\Programs\orbix-core" } else { "~/.local/bin" };
+
+/// The release server's `install.sh` for the app (`app`) or the core (`core`).
+fn sh_install(releases: &str, of: &str) -> String {
+    format!("curl -fsSL {releases}/{of}/install.sh | sh")
+}
+
+/// The release server's `install.ps1` for the app (`app`) or the core (`core`).
+#[cfg(windows)]
+fn ps_install(releases: &str, of: &str) -> String {
+    format!("powershell -c \"irm {releases}/{of}/install.ps1 | iex\"")
+}
+
+#[cfg(not(windows))]
+fn app_install(releases: &str) -> String {
+    sh_install(releases, "app")
+}
+#[cfg(windows)]
+fn app_install(releases: &str) -> String {
+    ps_install(releases, "app")
+}
+
+#[cfg(not(windows))]
+fn core_install(releases: &str) -> String {
+    sh_install(releases, "core")
+}
+#[cfg(windows)]
+fn core_install(releases: &str) -> String {
+    ps_install(releases, "core")
+}
 
 /// What's missing before the main window can open.
 pub enum Need {
@@ -178,7 +198,10 @@ impl Setup {
     /// Title, what's going on, and the line under the buttons.
     fn words(&self) -> (String, String, String) {
         let wsl = crate::wsl::active();
-        let (place, installer) = if wsl.is_some() { ("~/.local/bin", LINUX_CORE_INSTALL) } else { (CORE_PLACE, CORE_INSTALL) };
+        let releases = crate::update::releases();
+        // What "Install it for me" runs: the core's installer, from the release server when there is one.
+        let core_installer = releases.as_deref().map(|url| if wsl.is_some() { sh_install(url, "core") } else { core_install(url) });
+        let place = if wsl.is_some() { "~/.local/bin" } else { CORE_PLACE };
         match &self.need {
             Need::Install => (
                 match wsl {
@@ -189,7 +212,10 @@ impl Setup {
                     Some(d) => format!("orbix-core runs your terminals and agents, and keeps them alive when this window closes. Orbix couldn't find it in WSL ({d})."),
                     None => "orbix-core runs your terminals and agents, and keeps them alive when this window closes. Orbix couldn't find it on this computer.".into(),
                 },
-                format!("Install it for me puts it in {place} (with oc), like its own installer: {installer}"),
+                core_installer.map_or_else(
+                    || "Install it for me needs a release server: start Orbix with ORBIX_RELEASES_URL set to one's base URL, or point at an installed core with I have it somewhere…".into(),
+                    |installer| format!("Install it for me puts it in {place} (with oc), like its own installer: {installer}"),
+                ),
             ),
             Need::Connect(error) => (
                 wsl.map_or_else(|| "Orbix can't connect to orbix-core".into(), |d| format!("Orbix can't reach WSL ({d}) or its orbix-core")),
@@ -209,7 +235,7 @@ impl Setup {
             Need::Fix(Mismatch::Newer { generation }) => (
                 "This Orbix is older than your orbix-core".into(),
                 format!("Your orbix-core speaks a newer protocol (generation {generation}) than this Orbix understands. Update Orbix; your terminals keep running."),
-                format!("Update Orbix: {APP_INSTALL}"),
+                releases.as_deref().map_or_else(|| "Update Orbix: install a newer build.".into(), |url| format!("Update Orbix: {}", app_install(url))),
             ),
         }
     }

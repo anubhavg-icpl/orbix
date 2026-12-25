@@ -10,7 +10,8 @@
 # Windows (Git Bash): a folder holding orbix-app.exe and the icon.
 # Windows has curl and tar too, so the app can update the same way.
 # No core inside: the installer and the app install the core's own release
-# (distribution/core-version is the oldest core this app works with).
+# from the release server (distribution/core-version is the oldest core this
+# app works with).
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
