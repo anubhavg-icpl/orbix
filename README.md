@@ -98,7 +98,7 @@ The app checks for updates only when `ORBIX_RELEASES_URL` names a release server
 Package managers can set `ORBIX_APP_NO_UPDATE=1` to disable in-app updates.
 What's New opens after select updates and is available from the command palette.
 
-Usage telemetry is on by default in releases. Turn it off in Settings → Privacy.
+Usage telemetry is sent only when `ORBIX_TELEMETRY_URL` names a server. Turn it off in Settings → Privacy.
 Mods are trusted code, not sandboxed extensions. Read [security and privacy](docs/security.md) before installing someone else's mod.
 
 ## For agents

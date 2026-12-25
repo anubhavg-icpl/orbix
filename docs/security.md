@@ -45,7 +45,7 @@ Do not assume every download is notarized or signed.
 
 ## Telemetry
 
-Usage telemetry is **on by default**. Release builds send a small daily report to `https://telemetry.orbix.dev/v1/report` with a random install ID.
+Usage telemetry is collected while it is on, but nothing is sent unless `ORBIX_TELEMETRY_URL` names a server: none is built in. With one, the app sends a small daily report there with a random install ID.
 Reports include app and core versions, OS and architecture, bucketed usage time and counts, known agent names, built-in layout names, mod counts, app command names, and fixed event counters.
 Custom layout names become `custom`; custom mod names are not sent.
 Terminal text, prompts, file contents, folder paths and free-text names are not included.
@@ -61,9 +61,8 @@ Or set this field in your existing `settings.json`:
 
 Turning it off deletes the local install ID and unsent reports. It cannot recall reports already sent.
 For one run, set `DO_NOT_TRACK=1` or `ORBIX_TELEMETRY=0`. CI environments disable collection too.
-Ordinary source builds collect locally while enabled but do not send, unless pointed at a test endpoint with `ORBIX_TELEMETRY_URL`.
 
 Telemetry being off does not stop update checks, mod network requests or feedback you choose to send.
-Feedback is drafted for you to review and send, not sent silently.
+Feedback needs `ORBIX_FEEDBACK_URL` to name a server; without one the form opens but cannot send. With one, feedback is drafted for you to review and send, not sent silently.
 
 [Back to Orbix](../README.md)

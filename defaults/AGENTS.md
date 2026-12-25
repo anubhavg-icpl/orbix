@@ -1075,8 +1075,9 @@ What's about the user, never a look:
   version, OS, which known agents ran, how many spaces, tabs and
   terminals, which layouts, shipped mods and commands were used. Never
   terminal content, names of files, folders, spaces or the person's own
-  mods; nothing from orbix-core. `DO_NOT_TRACK=1` or `ORBIX_TELEMETRY=0`
-  turns it off for one run. A build from source never sends.
+  mods; nothing from orbix-core. Nothing is sent unless `ORBIX_TELEMETRY_URL`
+  names a server. `DO_NOT_TRACK=1` or `ORBIX_TELEMETRY=0` turns it off for one
+  run.
 
 ## Programs: `programs.json`
 
