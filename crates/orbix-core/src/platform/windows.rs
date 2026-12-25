@@ -961,7 +961,7 @@ impl Stream {
 async fn stream_eof_keeps_the_named_pipe_open_for_replies() {
     use crate::{stream, wire};
     use tokio::io::AsyncWriteExt;
-    let path = PathBuf::from(format!(r"\\.\pipe\herdr-stream-{}", crate::platform::random_hex()));
+    let path = PathBuf::from(format!(r"\\.\pipe\orbix-stream-{}", crate::platform::random_hex()));
     let mut listener = AsyncListener::serve(path.clone()).unwrap();
     let (mut rx, mut tx) = connect(&path).unwrap().into_async().unwrap();
     let (mut read, mut write) = listener.accept().await.unwrap();
@@ -977,7 +977,7 @@ mod holder_discovery_tests {
 
     #[test]
     fn discovers_only_the_named_sessions_legacy_and_current_holders() -> io::Result<()> {
-        let stem = format!(r"\\.\pipe\herdr-test-{}", crate::platform::random_hex());
+        let stem = format!(r"\\.\pipe\orbix-test-{}", crate::platform::random_hex());
         let legacy = PathBuf::from(format!("{stem}.holder.sock"));
         let prefix = format!("{stem}.holder.");
         let current = PathBuf::from(format!("{prefix}01234567.sock"));

@@ -98,7 +98,7 @@ if [ "$bundle" = 1 ] && [ -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; 
   fi
   case "$releases" in
     https://releases.herdr.dev | https://releases.herdr.dev/)
-      /usr/bin/codesign --verify --strict -R '=identifier "dev.herdr.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/Orbix Core.app" || fail "not a signed Orbix release" ;;
+      /usr/bin/codesign --verify --strict -R '=identifier "dev.orbix.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/Orbix Core.app" || fail "not a signed Orbix release" ;;
   esac
   "$bundled" --oc-install-bundle "$bundled" "$bin/orbix-core" || fail "installing Orbix Core.app failed"
   # A fresh install must not start a core (especially not a system/root core).

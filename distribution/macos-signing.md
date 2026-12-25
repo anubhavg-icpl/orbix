@@ -14,7 +14,7 @@ Tag pushes require all five secrets. Both macOS architectures are signed with
 hardened runtime and notarized before packaging; rejection fails the release.
 Manual/untagged release builds use ad-hoc signing without production credentials.
 
-The signature uses the stable identifier `dev.herdr.core`. The executable has
+The signature uses the stable identifier `dev.orbix.core`. The executable has
 a bound Info.plist naming **Orbix Core** and explaining privacy requests made
 by terminal programs. Existing Orbix.app grants do not transfer. Grants to
 ad-hoc builds may need to be granted again on the first Developer ID release.
@@ -64,7 +64,7 @@ publishes. No separate manual workflow receives Apple credentials.
 For native scratch checks, `tests/macos.rs` verifies launchd isolation and the
 embedded identity. Compile `crates/orbix-core/tests/macos-dyld.c` with `cc`
 for a non-Apple probe: with no arguments it checks that DYLD_LIBRARY_PATH equals
-`/herdr-identity-test`; with core PID and caller PID arguments it checks their
+`/orbix-identity-test`; with core PID and caller PID arguments it checks their
 coalitions differ. Start only an isolated core with scratch XDG paths and
 OC_SESSION, set that DYLD value on startup, then run the probe using both
 `oc exec` and `oc run`. Reject a smoke if its core.log contains

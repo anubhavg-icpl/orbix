@@ -14,7 +14,7 @@ const DETACH: &str = "OC_LAUNCHD_DETACH";
 const SENTINEL: &str = "--oc-launchd";
 const DIRECT: &str = "OC_LAUNCHD_DIRECT";
 const LAUNCHCTL: &str = "/bin/launchctl";
-const PREFIX: &str = "dev.herdr.core.";
+const PREFIX: &str = "dev.orbix.core.";
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
 
 #[derive(serde::Serialize, serde::Deserialize)]

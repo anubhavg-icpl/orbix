@@ -24,5 +24,5 @@ int main(int argc, char **argv) {
     }
     const char *value = getenv("DYLD_LIBRARY_PATH");
     printf("DYLD_LIBRARY_PATH=%s\n", value ? value : "(unset)");
-    return !value || strcmp(value, "/herdr-identity-test") != 0;
+    return !value || strcmp(value, "/orbix-identity-test") != 0;
 }

@@ -278,7 +278,7 @@ mod nofile_tests {
     #[test]
     fn tighten_private_dir_tightens_existing_dir_and_refuses_symlink() {
         use std::os::unix::fs::{MetadataExt, PermissionsExt};
-        let root = std::env::temp_dir().join(format!("herdr-private-dir-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-private-dir-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let loose = root.join("state");
         std::fs::create_dir_all(&loose).unwrap();

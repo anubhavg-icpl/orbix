@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0"><dict>
-    <key>CFBundleIdentifier</key><string>dev.herdr.core</string>
+    <key>CFBundleIdentifier</key><string>dev.orbix.core</string>
     <key>CFBundleName</key><string>Orbix Core</string>
     <key>CFBundleDisplayName</key><string>Orbix Core</string>
     <key>CFBundleExecutable</key><string>orbix-core</string>
