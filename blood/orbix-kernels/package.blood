@@ -1,0 +1,6 @@
+Package {
+    name: "orbix_kernels"
+    version: "1.0.0"
+    entry: "orbix_kernels.main"
+    ffi: Ffi { symbols: ["*"] }
+}

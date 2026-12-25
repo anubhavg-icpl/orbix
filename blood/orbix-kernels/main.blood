@@ -1,0 +1,438 @@
+namespace orbix_kernels
+
+// Orbix C-ABI Hot-Path Kernels
+// Pure, zero-allocation kernels with @repr(C) layout types and @export C-ABI wrappers.
+
+@repr(C)
+@derive(Copy, Eq, Hash, Show)
+pub struct Rgb {
+    pub r: u8
+    pub g: u8
+    pub b: u8
+}
+
+// Exact WCAG 2.1 sRGB linearization lookup table scaled by 1_000_000:
+//   s = c / 255.0
+//   lin(c) = s / 12.92                 if s <= 0.04045
+//          = ((s + 0.055) / 1.055)^2.4 otherwise
+const SRGB_LINEAR_LUT: [u64; 256] = [
+    0u64, 304u64, 607u64, 911u64, 1214u64, 1518u64, 1821u64, 2125u64,
+    2428u64, 2732u64, 3035u64, 3347u64, 3677u64, 4025u64, 4391u64, 4777u64,
+    5182u64, 5605u64, 6049u64, 6512u64, 6995u64, 7499u64, 8023u64, 8568u64,
+    9134u64, 9721u64, 10330u64, 10960u64, 11612u64, 12286u64, 12983u64, 13702u64,
+    14444u64, 15209u64, 15996u64, 16807u64, 17642u64, 18500u64, 19382u64, 20289u64,
+    21219u64, 22174u64, 23153u64, 24158u64, 25187u64, 26241u64, 27321u64, 28426u64,
+    29557u64, 30713u64, 31896u64, 33105u64, 34340u64, 35601u64, 36889u64, 38204u64,
+    39546u64, 40915u64, 42311u64, 43735u64, 45186u64, 46665u64, 48172u64, 49707u64,
+    51269u64, 52861u64, 54480u64, 56128u64, 57805u64, 59511u64, 61246u64, 63010u64,
+    64803u64, 66626u64, 68478u64, 70360u64, 72272u64, 74214u64, 76185u64, 78187u64,
+    80220u64, 82283u64, 84376u64, 86500u64, 88656u64, 90842u64, 93059u64, 95307u64,
+    97587u64, 99899u64, 102242u64, 104616u64, 107023u64, 109462u64, 111932u64, 114435u64,
+    116971u64, 119538u64, 122139u64, 124772u64, 127438u64, 130136u64, 132868u64, 135633u64,
+    138432u64, 141263u64, 144128u64, 147027u64, 149960u64, 152926u64, 155926u64, 158961u64,
+    162029u64, 165132u64, 168269u64, 171441u64, 174647u64, 177888u64, 181164u64, 184475u64,
+    187821u64, 191202u64, 194618u64, 198069u64, 201556u64, 205079u64, 208637u64, 212231u64,
+    215861u64, 219526u64, 223228u64, 226966u64, 230740u64, 234551u64, 238398u64, 242281u64,
+    246201u64, 250158u64, 254152u64, 258183u64, 262251u64, 266356u64, 270498u64, 274677u64,
+    278894u64, 283149u64, 287441u64, 291771u64, 296138u64, 300544u64, 304987u64, 309469u64,
+    313989u64, 318547u64, 323143u64, 327778u64, 332452u64, 337164u64, 341914u64, 346704u64,
+    351533u64, 356400u64, 361307u64, 366253u64, 371238u64, 376262u64, 381326u64, 386429u64,
+    391572u64, 396755u64, 401978u64, 407240u64, 412543u64, 417885u64, 423268u64, 428690u64,
+    434154u64, 439657u64, 445201u64, 450786u64, 456411u64, 462077u64, 467784u64, 473531u64,
+    479320u64, 485150u64, 491021u64, 496933u64, 502886u64, 508881u64, 514918u64, 520996u64,
+    527115u64, 533276u64, 539479u64, 545724u64, 552011u64, 558340u64, 564712u64, 571125u64,
+    577580u64, 584078u64, 590619u64, 597202u64, 603827u64, 610496u64, 617207u64, 623960u64,
+    630757u64, 637597u64, 644480u64, 651406u64, 658375u64, 665387u64, 672443u64, 679542u64,
+    686685u64, 693872u64, 701102u64, 708376u64, 715694u64, 723055u64, 730461u64, 737910u64,
+    745404u64, 752942u64, 760525u64, 768151u64, 775822u64, 783538u64, 791298u64, 799103u64,
+    806952u64, 814847u64, 822786u64, 830770u64, 838799u64, 846873u64, 854993u64, 863157u64,
+    871367u64, 879622u64, 887923u64, 896269u64, 904661u64, 913099u64, 921582u64, 930111u64,
+    938686u64, 947307u64, 955973u64, 964686u64, 973445u64, 982251u64, 991102u64, 1000000u64,
+]
+
+// ============================================================================
+// Kernel 1: SIMD VT Prescanner (std.simd.u8x32)
+// ============================================================================
+
+// Scans `data` in 64-byte (2x u8x32) and 32-byte (u8x32) SIMD strides to find
+// the first byte index requiring VT state-machine handling:
+//   - b < 0x20  (C0 control bytes incl. NUL, BEL, TAB, LF, CR, ESC)
+//   - b == 0x7f (DEL)
+//   - b >= 0x80 (UTF-8 multibyte lead/continuation or C1 control)
+// Returns `data.len()` when every byte is printable ASCII (0x20..=0x7e).
+pub fn vt_prescan(data: [u8]) -> u64 {
+    let n = data.len()
+    let i: u64 = 0u64
+    while n - i >= 64u64 {
+        let v0 = std.simd.u8x32.load_slice(data, i)
+        let v1 = std.simd.u8x32.load_slice(data, i + 32u64)
+        let m0 = std.simd.boolx32.bitmask(std.simd.u8x32.in_range(v0, 0x20u8, 0x7eu8)) ^ 0xffffffffu32
+        let m1 = std.simd.boolx32.bitmask(std.simd.u8x32.in_range(v1, 0x20u8, 0x7eu8)) ^ 0xffffffffu32
+        if (m0 | m1) != 0u32 {
+            if m0 != 0u32 {
+                return i + std.u32.trailing_zeros(m0).to_u64()
+            }
+            return i + 32u64 + std.u32.trailing_zeros(m1).to_u64()
+        }
+        i = i + 64u64
+    }
+    if n - i >= 32u64 {
+        let v = std.simd.u8x32.load_slice(data, i)
+        let m = std.simd.boolx32.bitmask(std.simd.u8x32.in_range(v, 0x20u8, 0x7eu8)) ^ 0xffffffffu32
+        if m != 0u32 {
+            return i + std.u32.trailing_zeros(m).to_u64()
+        }
+        i = i + 32u64
+    }
+    while i < n {
+        let b = data[i]
+        if b < 0x20u8 || b >= 0x7fu8 {
+            return i
+        }
+        i = i + 1u64
+    }
+    n
+}
+
+@export("orbix_vt_prescan")
+pub fn orbix_vt_prescan(data: [u8]) -> u64 {
+    vt_prescan(data)
+}
+
+// ============================================================================
+// Kernel 2: Zero-Allocation ASCII Case-Insensitive Subsequence Fuzzy Scorer
+// ============================================================================
+
+priv fn ascii_lower(b: u8) -> u8 {
+    if b >= 65u8 && b <= 90u8 { b + 32u8 } else { b }
+}
+
+priv fn is_ascii_upper(b: u8) -> bool {
+    b >= 65u8 && b <= 90u8
+}
+
+priv fn is_ascii_lower(b: u8) -> bool {
+    b >= 97u8 && b <= 122u8
+}
+
+priv fn is_word_separator(b: u8) -> bool {
+    b == 47u8 || b == 45u8 || b == 95u8 || b == 46u8 || b == 32u8
+}
+
+priv fn is_boundary_at(candidate: [u8], pos: u64) -> bool {
+    if pos == 0u64 {
+        return true
+    }
+    let prev = candidate[pos - 1u64]
+    is_word_separator(prev) || (is_ascii_lower(prev) && is_ascii_upper(candidate[pos]))
+}
+
+priv fn position_bonus(candidate: [u8], pos: u64, qbyte: u8) -> i64 {
+    let bonus: i64 = if pos == 0u64 {
+        48i64
+    } else {
+        let prev = candidate[pos - 1u64]
+        if prev == 47u8 {
+            40i64
+        } else if is_word_separator(prev) {
+            36i64
+        } else if is_ascii_lower(prev) && is_ascii_upper(candidate[pos]) {
+            28i64
+        } else {
+            0i64
+        }
+    }
+    if candidate[pos] == qbyte {
+        bonus + 2i64
+    } else {
+        bonus
+    }
+}
+
+priv fn score_from_start(query: [u8], candidate: [u8], start: u64) -> i64 {
+    let qlen = query.len()
+    let clen = candidate.len()
+    let score: i64 = 1024i64 + 64i64 + position_bonus(candidate, start, query[0u64])
+    let prev_pos = start
+    let streak: i64 = 0i64
+    let qi: u64 = 1u64
+    let ci = start + 1u64
+    while qi < qlen {
+        let target = ascii_lower(query[qi])
+        while ci < clen && ascii_lower(candidate[ci]) != target {
+            ci = ci + 1u64
+        }
+        if ci >= clen {
+            return -1i64
+        }
+        score = score + 64i64 + position_bonus(candidate, ci, query[qi])
+        if ci == prev_pos + 1u64 {
+            if streak < 8i64 {
+                streak = streak + 1i64
+            }
+            score = score + 24i64 + (6i64 * streak)
+        } else {
+            streak = 0i64
+            let gap = std.num.min(ci - prev_pos - 1u64, 24u64).to_i64()
+            score = score - gap
+        }
+        prev_pos = ci
+        ci = ci + 1u64
+        qi = qi + 1u64
+    }
+
+    if start == 0u64 && prev_pos + 1u64 == qlen {
+        score = score + 64i64
+        if clen == qlen {
+            score = score + 32i64
+        }
+    }
+
+    score = score - std.num.min(start, 32u64).to_i64()
+
+    let excess = clen - qlen
+    let len_penalty = if excess <= 900u64 {
+        excess.to_i64()
+    } else {
+        900i64 + std.num.min((excess - 900u64) / 16u64, 100u64).to_i64()
+    }
+    score = score - len_penalty
+    if score < 1i64 { 1i64 } else { score }
+}
+
+// Returns:
+//   -1 if `query` is not an ASCII case-insensitive subsequence of `candidate`
+//    0 if `query` is empty
+//   >0 otherwise, rewarding exact prefix, word boundaries (/ - _ . space),
+//      camelCase boundaries, consecutive run streaks, and tighter candidate length.
+pub fn fuzzy_score(query: [u8], candidate: [u8]) -> i64 {
+    let qlen = query.len()
+    if qlen == 0u64 {
+        return 0i64
+    }
+    let clen = candidate.len()
+    if qlen > clen {
+        return -1i64
+    }
+
+    // Backward subsequence feasibility scan finds the rightmost valid start for query[0].
+    let qi = qlen
+    let ci = clen
+    let max_start: u64 = 0u64
+    while qi > 0u64 {
+        if ci == 0u64 {
+            return -1i64
+        }
+        ci = ci - 1u64
+        if ascii_lower(candidate[ci]) == ascii_lower(query[qi - 1u64]) {
+            qi = qi - 1u64
+            if qi == 0u64 {
+                max_start = ci
+            }
+        }
+    }
+
+    let q0 = ascii_lower(query[0u64])
+    let best: i64 = -1i64
+    let boundary_checks: u64 = 0u64
+    let plain_checks: u64 = 0u64
+    let s: u64 = 0u64
+    while s <= max_start {
+        if ascii_lower(candidate[s]) == q0 {
+            let at_boundary = is_boundary_at(candidate, s)
+            let should_check = if s == max_start {
+                true
+            } else if at_boundary {
+                boundary_checks < 32u64
+            } else {
+                plain_checks < 16u64
+            }
+            if should_check {
+                if at_boundary {
+                    boundary_checks = boundary_checks + 1u64
+                } else {
+                    plain_checks = plain_checks + 1u64
+                }
+                let sc = score_from_start(query, candidate, s)
+                if sc > best {
+                    best = sc
+                }
+            }
+        }
+        s = s + 1u64
+    }
+    best
+}
+
+@export("orbix_fuzzy_score")
+pub fn orbix_fuzzy_score(query: [u8], candidate: [u8]) -> i64 {
+    fuzzy_score(query, candidate)
+}
+
+// ============================================================================
+// Kernel 3: Zero-Allocation Snapshot Line Diff Counter
+// ============================================================================
+
+priv fn count_remaining_lines(buf: [u8], from: u64) -> u64 {
+    let n = buf.len()
+    if from >= n {
+        return 0u64
+    }
+    let tail = buf[from..n]
+    let nls = std.bytes.count_byte(tail, 0x0au8)
+    if buf[n - 1u64] == 0x0au8 {
+        nls
+    } else {
+        nls + 1u64
+    }
+}
+
+// Counts the exact number of LF-delimited lines that differ between `prev` and `curr`,
+// including any extra or removed trailing lines.
+pub fn snapshot_changed_lines(prev: [u8], curr: [u8]) -> u64 {
+    let plen = prev.len()
+    let clen = curr.len()
+    if plen == clen && std.bytes.eq(prev, curr) {
+        return 0u64
+    }
+
+    let changed: u64 = 0u64
+    let p_pos: u64 = 0u64
+    let c_pos: u64 = 0u64
+    while p_pos < plen && c_pos < clen {
+        let p_end = std.bytes.find_byte(prev, p_pos, plen, 0x0au8)
+        let c_end = std.bytes.find_byte(curr, c_pos, clen, 0x0au8)
+        if !std.bytes.eq(prev[p_pos..p_end], curr[c_pos..c_end]) {
+            changed = changed + 1u64
+        }
+        p_pos = if p_end < plen { p_end + 1u64 } else { plen }
+        c_pos = if c_end < clen { c_end + 1u64 } else { clen }
+    }
+
+    if p_pos < plen {
+        changed = changed + count_remaining_lines(prev, p_pos)
+    } else if c_pos < clen {
+        changed = changed + count_remaining_lines(curr, c_pos)
+    }
+    changed
+}
+
+@export("orbix_snapshot_changed_lines")
+pub fn orbix_snapshot_changed_lines(prev: [u8], curr: [u8]) -> u64 {
+    snapshot_changed_lines(prev, curr)
+}
+
+// ============================================================================
+// Kernel 4: Exact WCAG 2.1 Relative Luminance LUT & Milli-Scale Contrast Ratio
+// ============================================================================
+
+pub fn Rgb.from_u32(rgb: u32) -> Rgb {
+    Rgb {
+        r: ((rgb >> 16) & 0xffu32).to_u8(),
+        g: ((rgb >> 8) & 0xffu32).to_u8(),
+        b: (rgb & 0xffu32).to_u8(),
+    }
+}
+
+pub fn Rgb.luminance_scaled(c: Rgb) -> u64 {
+    2126u64 * SRGB_LINEAR_LUT[c.r.to_u64()]
+        + 7152u64 * SRGB_LINEAR_LUT[c.g.to_u64()]
+        + 722u64 * SRGB_LINEAR_LUT[c.b.to_u64()]
+}
+
+// Returns the WCAG 2.1 contrast ratio scaled by 1000 (1000 = 1.000:1, 21000 = 21.000:1).
+// Example: #f7e8eb (0xf7e8eb) on #100407 (0x100407) -> 16976.
+pub fn wcag_contrast_milli(fg_rgb: u32, bg_rgb: u32) -> u32 {
+    let la = Rgb.from_u32(fg_rgb).luminance_scaled()
+    let lb = Rgb.from_u32(bg_rgb).luminance_scaled()
+    let hi = std.num.max(la, lb)
+    let lo = std.num.min(la, lb)
+    let offset = 500000000u64
+    (((hi + offset) * 1000u64) / (lo + offset)).to_u32()
+}
+
+@export("orbix_wcag_contrast_milli")
+pub fn orbix_wcag_contrast_milli(fg_rgb: u32, bg_rgb: u32) -> u32 {
+    wcag_contrast_milli(fg_rgb, bg_rgb)
+}
+
+// ============================================================================
+// Benchmarks (no needs / no fails)
+// ============================================================================
+
+pub fn bench_vt_prescan(mut b: std.perf.Bencher) -> u64 {
+    // 4096-byte printable ASCII terminal frame with CSI ESC near the tail.
+    let buf = Vec.filled<u8>(4096u64, 65u8)
+    buf[4032u64] = 0x1bu8
+    buf[4033u64] = 91u8
+    buf[4034u64] = 48u8
+    buf[4035u64] = 109u8
+    b.set_bytes_per_iter(4032u64)
+    let acc: u64 = 0u64
+    while b.step() {
+        acc = acc.wrapping_add(vt_prescan(buf).black_box())
+    }
+    acc
+}
+
+pub fn bench_fuzzy_score(mut b: std.perf.Bencher) -> u64 {
+    let query = b"vtpre"
+    let c0 = b"src/terminal/vt_prescan.rs"
+    let c1 = b"blood/orbix-kernels/main.blood"
+    let c2 = b"src/detect/manifests/claude.toml"
+    let c3 = b"vtPrescanFastPath"
+    let c4 = b"src/app/state/workspace_panel.rs"
+    let c5 = b"vendor/libghostty-vt/src/parser.zig"
+    let c6 = b"vt_prescan"
+    let c7 = b"orbix_vt_prescan_simd_kernel"
+    b.set_bytes_per_iter(
+        c0.len() + c1.len() + c2.len() + c3.len() + c4.len() + c5.len() + c6.len() + c7.len(),
+    )
+    let acc: u64 = 0u64
+    while b.step() {
+        let s: i64 = fuzzy_score(query, c0)
+            + fuzzy_score(query, c1)
+            + fuzzy_score(query, c2)
+            + fuzzy_score(query, c3)
+            + fuzzy_score(query, c4)
+            + fuzzy_score(query, c5)
+            + fuzzy_score(query, c6)
+            + fuzzy_score(query, c7)
+        acc = acc.wrapping_add(s.to_u64().black_box())
+    }
+    acc
+}
+
+// ============================================================================
+// Self-Test CLI Entry Point
+// ============================================================================
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let vt_idx = orbix_vt_prescan(b"orbix terminal fast path payload 0123456789\x1b[31mred")
+    let fz_exact = orbix_fuzzy_score(b"orbix", b"orbix-kernels")
+    let fz_miss = orbix_fuzzy_score(b"zzz", b"orbix-kernels")
+    let diff_lines = orbix_snapshot_changed_lines(
+        b"row0\nrow1\nrow2\n",
+        b"row0\nrow1-edited\nrow2\nrow3\n",
+    )
+    let contrast = orbix_wcag_contrast_milli(0xf7e8ebu32, 0x100407u32)
+
+    assert vt_idx == 43u64
+    assert fz_exact > 0i64
+    assert fz_miss == -1i64
+    assert diff_lines == 2u64
+    assert contrast == 16976u32
+
+    let out = std.bytes.Bytes.new()
+    out.push_str("orbix-kernels self-test ok\n")
+    out.push_str("  vt_prescan_idx=")
+    out.push_u64(vt_idx)
+    out.push_str(" fuzzy_score=")
+    out.push_i64(fz_exact)
+    out.push_str(" diff_lines=")
+    out.push_u64(diff_lines)
+    out.push_str(" wcag_contrast_milli=")
+    out.push_u64(contrast.to_u64())
+    out.push_str("\n")
+    std.sys.Stdio.write_out(out)?
+}

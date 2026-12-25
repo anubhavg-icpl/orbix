@@ -1,0 +1,264 @@
+namespace orbix_kernels
+
+// ============================================================================
+// Scalar Reference for Differential SIMD Verification
+// ============================================================================
+
+priv fn vt_prescan_scalar(data: [u8]) -> u64 {
+    let n = data.len()
+    for i in 0u64..n {
+        let b = data[i]
+        if b < 0x20u8 || b == 0x7fu8 || b >= 0x80u8 {
+            return i
+        }
+    }
+    n
+}
+
+// ============================================================================
+// Zero-Allocation Proof Wrapper (@budget(max_heap_allocs: 0))
+// ============================================================================
+
+@budget(max_heap_allocs: 0, max_buffer_copies: 0)
+priv fn run_all_kernels_zero_alloc(
+    vt_buf: [u8],
+    query: [u8],
+    cand: [u8],
+    prev: [u8],
+    curr: [u8],
+    fg: u32,
+    bg: u32,
+) -> (u64, i64, u64, u32) {
+    let idx = vt_prescan(vt_buf)
+    let score = fuzzy_score(query, cand)
+    let diff = snapshot_changed_lines(prev, curr)
+    let cr = wcag_contrast_milli(fg, bg)
+    (idx, score, diff, cr)
+}
+
+test "zero-allocation budget proof covers all 4 hot-path kernels" {
+    let vt_buf = Vec.filled<u8>(140u64, 97u8)
+    vt_buf[131u64] = 0x1bu8
+    let query = b"orbix"
+    let cand = b"src/orbix_kernels/main.blood"
+    let prev = b"line 0\nline 1\nline 2\n"
+    let curr = b"line 0\nline 1 modified\nline 2\nline 3\n"
+
+    let res = run_all_kernels_zero_alloc(
+        vt_buf,
+        query,
+        cand,
+        prev,
+        curr,
+        0xf7e8ebu32,
+        0x100407u32,
+    )
+    assert res.0 == 131u64
+    assert res.1 > 0i64
+    assert res.2 == 2u64
+    assert res.3 == 16976u32
+}
+
+// ============================================================================
+// Kernel 1 Tests: SIMD VT Prescanner
+// ============================================================================
+
+test "vt_prescan handles empty slice, printable ASCII boundaries, and special bytes across lengths 0..100" {
+    assert vt_prescan(b"") == 0u64
+    assert orbix_vt_prescan(b"") == 0u64
+
+    // Full printable ASCII range 0x20..=0x7e passes entirely.
+    let printable: Vec<u8> = []
+    for b in 0x20u64..=0x7eu64 {
+        printable.push(b.to_u8())
+    }
+    assert vt_prescan(printable) == printable.len()
+    assert vt_prescan(printable) == 95u64
+
+    // Every special byte class at offset 0.
+    let specials: [u8; 9] = [0x00u8, 0x07u8, 0x09u8, 0x0au8, 0x0du8, 0x1bu8, 0x1fu8, 0x7fu8, 0x80u8]
+    for sp in specials {
+        let single: [u8; 1] = [sp]
+        assert vt_prescan(single) == 0u64
+    }
+
+    // Unaligned lengths 0..=100: all-printable and single special byte at start/mid/end.
+    for len in 0u64..=100u64 {
+        let buf = Vec.filled<u8>(len, 0x41u8)
+        assert vt_prescan(buf) == len
+        if len > 0u64 {
+            // Special at last byte.
+            buf[len - 1u64] = 0x1bu8
+            assert vt_prescan(buf) == len - 1u64
+            // Special at middle byte (DEL).
+            let mid = len / 2u64
+            buf[mid] = 0x7fu8
+            assert vt_prescan(buf) == mid
+            // Special at byte 0 (UTF-8 lead).
+            buf[0u64] = 0xe2u8
+            assert vt_prescan(buf) == 0u64
+        }
+    }
+
+    // Exhaustively test every trigger offset in a 100-byte buffer (covers 2x32, 1x32, and tail).
+    for pos in 0u64..100u64 {
+        let buf = Vec.filled<u8>(100u64, 0x20u8)
+        buf[pos] = 0x0au8
+        assert vt_prescan(buf) == pos
+        buf[pos] = 0x00u8
+        assert vt_prescan(buf) == pos
+        buf[pos] = 0x7fu8
+        assert vt_prescan(buf) == pos
+        buf[pos] = 0xc3u8
+        assert vt_prescan(buf) == pos
+        buf[pos] = 0xffu8
+        assert vt_prescan(buf) == pos
+    }
+}
+
+test "property: SIMD vt_prescan agrees 100% with scalar reference on arbitrary byte buffers" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    // Exercise arbitrary raw bytes (0..=255) up to 160 bytes long.
+    let raw = t.bytes(160u64)
+    assert vt_prescan(raw) == vt_prescan_scalar(raw)
+
+    // Exercise mostly-printable buffers with injected special bytes at arbitrary SIMD offsets.
+    let len = t.pick(161u64)
+    let buf: Vec<u8> = []
+    for _ in 0u64..len {
+        let b = (0x20u64 + t.pick(95u64)).to_u8()
+        buf.push(b)
+    }
+    if len > 0u64 && t.bool() {
+        let inject_at = t.pick(len)
+        let bad_choices: [u8; 8] = [0x00u8, 0x07u8, 0x09u8, 0x0au8, 0x0du8, 0x1bu8, 0x7fu8, 0x80u8]
+        buf[inject_at] = bad_choices[t.pick(8u64)]
+    }
+    assert vt_prescan(buf) == vt_prescan_scalar(buf)
+}
+
+// ============================================================================
+// Kernel 2 Tests: Fuzzy Scorer
+// ============================================================================
+
+test "fuzzy_score edge cases, case-insensitivity, and ranking tie-breaks" {
+    // Empty query returns 0 even for empty candidate.
+    assert fuzzy_score(b"", b"") == 0i64
+    assert fuzzy_score(b"", b"orbix") == 0i64
+    assert orbix_fuzzy_score(b"", b"orbix") == 0i64
+
+    // Non-subsequence and query longer than candidate return -1.
+    assert fuzzy_score(b"a", b"") == -1i64
+    assert fuzzy_score(b"orbix!", b"orbix") == -1i64
+    assert fuzzy_score(b"xyz", b"orbix") == -1i64
+    assert fuzzy_score(b"ba", b"ab") == -1i64
+
+    // Case-insensitive matching works in both directions.
+    assert fuzzy_score(b"ORBIX", b"orbix") > 0i64
+    assert fuzzy_score(b"orbix", b"ORBIX") > 0i64
+    assert fuzzy_score(b"OrBiX", b"oRbIx") > 0i64
+
+    // Exact match > exact prefix > word boundary > mid-word.
+    let exact = fuzzy_score(b"orbix", b"orbix")
+    let prefix = fuzzy_score(b"orbix", b"orbix-core")
+    let word_slash = fuzzy_score(b"orbix", b"src/orbix/main.rs")
+    let word_dash = fuzzy_score(b"orbix", b"my-orbix")
+    let mid_word = fuzzy_score(b"orbix", b"xxorbix")
+    assert exact > prefix
+    assert prefix > word_dash
+    assert word_dash > mid_word
+    assert word_slash > fuzzy_score(b"orbix", b"src/xorbix/main.rs")
+
+    // Word-boundary separators (/ - _ . space) beat non-boundary matches of equal length.
+    assert fuzzy_score(b"foo", b"a/foo") > fuzzy_score(b"foo", b"axfoo")
+    assert fuzzy_score(b"foo", b"a-foo") > fuzzy_score(b"foo", b"axfoo")
+    assert fuzzy_score(b"foo", b"a_foo") > fuzzy_score(b"foo", b"axfoo")
+    assert fuzzy_score(b"foo", b"a.foo") > fuzzy_score(b"foo", b"axfoo")
+    assert fuzzy_score(b"foo", b"a foo") > fuzzy_score(b"foo", b"axfoo")
+
+    // camelCase boundary beats plain lowercase interior.
+    assert fuzzy_score(b"vp", b"vtPrescan") > fuzzy_score(b"vp", b"vtprescan")
+    assert fuzzy_score(b"orb", b"myOrbix") > fuzzy_score(b"orb", b"myorbix")
+
+    // Consecutive run streak beats scattered non-boundary match.
+    assert fuzzy_score(b"orbix", b"xxorbix") > fuzzy_score(b"orbix", b"oxrxbxixx")
+    assert fuzzy_score(b"foo", b"foo_bar") > fuzzy_score(b"foo", b"f_bar_foo")
+
+    // Multi-start finds later contiguous word-boundary match instead of poor early greedy match.
+    assert fuzzy_score(b"foo", b"f_bar_foo") > fuzzy_score(b"foo", b"f_bar_xoo")
+
+    // Tighter candidate length wins when match structure is otherwise equal.
+    assert fuzzy_score(b"orbix", b"orbix_a") > fuzzy_score(b"orbix", b"orbix_abcdef")
+    assert fuzzy_score(b"orbix", b"orbix_abcdef") > fuzzy_score(b"orbix", b"orbix_abcdefghijklmnop")
+
+    // Very long candidate still yields strictly positive score (> 0).
+    let long_cand = Vec.filled<u8>(2500u64, 120u8)
+    long_cand[2499u64] = 97u8
+    assert fuzzy_score(b"a", long_cand) >= 1i64
+}
+
+// ============================================================================
+// Kernel 3 Tests: Snapshot Changed Lines
+// ============================================================================
+
+test "snapshot_changed_lines handles empty, identical, modified, and unequal line counts" {
+    assert snapshot_changed_lines(b"", b"") == 0u64
+    assert orbix_snapshot_changed_lines(b"", b"") == 0u64
+
+    // Identical snapshots (with and without trailing LF).
+    assert snapshot_changed_lines(b"alpha\nbeta\ngamma", b"alpha\nbeta\ngamma") == 0u64
+    assert snapshot_changed_lines(b"alpha\nbeta\ngamma\n", b"alpha\nbeta\ngamma\n") == 0u64
+    assert snapshot_changed_lines(b"alpha\n", b"alpha") == 0u64
+
+    // Empty vs non-empty.
+    assert snapshot_changed_lines(b"", b"one") == 1u64
+    assert snapshot_changed_lines(b"one", b"") == 1u64
+    assert snapshot_changed_lines(b"", b"\n") == 1u64
+    assert snapshot_changed_lines(b"", b"\n\n") == 2u64
+    assert snapshot_changed_lines(b"", b"a\nb\nc") == 3u64
+    assert snapshot_changed_lines(b"", b"a\nb\nc\n") == 3u64
+    assert snapshot_changed_lines(b"a\nb\nc\n", b"") == 3u64
+
+    // Single and multiple changed lines of same line count.
+    assert snapshot_changed_lines(b"a\nb\nc\n", b"a\nB\nc\n") == 1u64
+    assert snapshot_changed_lines(b"a\nb\nc\n", b"A\nb\nC\n") == 2u64
+    assert snapshot_changed_lines(b"a\nb\nc", b"x\ny\nz") == 3u64
+
+    // Extra and removed trailing lines.
+    assert snapshot_changed_lines(b"a\nb\n", b"a\nb\nc\nd\n") == 2u64
+    assert snapshot_changed_lines(b"a\nb\nc\nd\n", b"a\nb\n") == 2u64
+    assert snapshot_changed_lines(b"a\nb\n", b"a\nB\nc\nd") == 3u64
+    assert snapshot_changed_lines(b"a\nb\n", b"a\nb\n\n") == 1u64
+
+    // Symmetry: diff(prev, curr) == diff(curr, prev).
+    let s1 = b"prompt> cargo test\nrunning 4 tests\nok\n"
+    let s2 = b"prompt> cargo test\nrunning 5 tests\nok\ndone\n"
+    assert snapshot_changed_lines(s1, s2) == 2u64
+    assert snapshot_changed_lines(s2, s1) == 2u64
+}
+
+// ============================================================================
+// Kernel 4 Tests: WCAG 2.1 Contrast Ratio (Milli-Scale)
+// ============================================================================
+
+test "wcag_contrast_milli verifies Bloodhound palette, symmetry, and WCAG bounds" {
+    // Exact Bloodhound obsidian (#100407) pairs.
+    assert wcag_contrast_milli(0xf7e8ebu32, 0x100407u32) == 16976u32
+    assert orbix_wcag_contrast_milli(0xf7e8ebu32, 0x100407u32) == 16976u32
+    assert wcag_contrast_milli(0x100407u32, 0xf7e8ebu32) == 16976u32
+    assert wcag_contrast_milli(0xff1a2du32, 0x100407u32) == 5216u32
+    assert wcag_contrast_milli(0xd90429u32, 0x100407u32) == 3836u32
+
+    // Black/white extremes and identity.
+    assert wcag_contrast_milli(0xffffffu32, 0x000000u32) == 21000u32
+    assert wcag_contrast_milli(0x000000u32, 0xffffffu32) == 21000u32
+    assert wcag_contrast_milli(0x000000u32, 0x000000u32) == 1000u32
+    assert wcag_contrast_milli(0xffffffu32, 0xffffffu32) == 1000u32
+    assert wcag_contrast_milli(0x123456u32, 0x123456u32) == 1000u32
+
+    // High alpha byte in 0xAARRGGBB is safely masked off.
+    assert wcag_contrast_milli(0xfff7e8ebu32, 0xff100407u32) == 16976u32
+}
