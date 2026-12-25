@@ -2,12 +2,12 @@
 //! that can serve this app runs:
 //! - none found (core_bin.rs): install it for me (the core's own installer),
 //!   or point at one;
-//! - too old (or missing a method the app calls): update it (`hc update`,
+//! - too old (or missing a method the app calls): update it (`oc update`,
 //!   terminals kept);
 //! - a newer generation than this app speaks: update the app.
 //! Then the main window opens.
 
-use crate::hc::{Core, Mismatch};
+use crate::oc::{Core, Mismatch};
 use crate::mods::Request;
 use crate::settings::{self, color as c};
 use gpui::prelude::FluentBuilder as _;
@@ -36,7 +36,7 @@ pub enum Need {
 
 impl Need {
     pub fn connection(error: anyhow::Error) -> Self {
-        match error.downcast_ref::<crate::hc::ConnectError>() {
+        match error.downcast_ref::<crate::oc::ConnectError>() {
             Some(error) => Self::Connect(error.to_string()),
             None => Self::Install,
         }
@@ -56,7 +56,7 @@ mod tests {
     #[test]
     fn structured_core_errors_keep_the_recovery_hint_and_retry() {
         let message = "the core pipe cannot be accessed\n\ntry again without elevation";
-        let error = anyhow::Error::new(crate::hc::ConnectError(message.into())).context("connecting");
+        let error = anyhow::Error::new(crate::oc::ConnectError(message.into())).context("connecting");
         assert!(matches!(Need::connection(error), Need::Connect(text) if text == message));
     }
 }
@@ -189,7 +189,7 @@ impl Setup {
                     Some(d) => format!("herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it in WSL ({d})."),
                     None => "herdr-core runs your terminals and agents, and keeps them alive when this window closes. Herdr couldn't find it on this computer.".into(),
                 },
-                format!("Install it for me puts it in {place} (with hc), like its own installer: {installer}"),
+                format!("Install it for me puts it in {place} (with oc), like its own installer: {installer}"),
             ),
             Need::Connect(error) => (
                 wsl.map_or_else(|| "Herdr can't connect to herdr-core".into(), |d| format!("Herdr can't reach WSL ({d}) or its herdr-core")),
@@ -199,12 +199,12 @@ impl Setup {
             Need::Fix(Mismatch::TooOld { have, need }) => (
                 "Herdr needs a newer herdr-core".into(),
                 format!("Yours is {have}; this Herdr needs {need} or newer. Updating keeps your terminals running."),
-                "Or update it yourself: hc update".into(),
+                "Or update it yourself: oc update".into(),
             ),
             Need::Fix(Mismatch::Missing(methods)) => (
                 "Herdr needs a newer herdr-core".into(),
                 format!("Your herdr-core can't do everything this Herdr needs ({}). Updating keeps your terminals running.", methods.join(", ")),
-                "Or update it yourself: hc update".into(),
+                "Or update it yourself: oc update".into(),
             ),
             Need::Fix(Mismatch::Newer { generation }) => (
                 "This Herdr is older than your herdr-core".into(),
@@ -226,7 +226,7 @@ fn connect(bin: Option<PathBuf>) -> Result<Arc<Core>, Need> {
         crate::core_bin::use_core(bin);
     }
     let core = Core::connect().map_err(Need::connection)?;
-    crate::hc::check(&core.hello).map_err(Need::Fix)?;
+    crate::oc::check(&core.hello).map_err(Need::Fix)?;
     Ok(core)
 }
 
@@ -238,7 +238,7 @@ fn choose_core(bin: PathBuf) -> Result<(PathBuf, Option<String>), String> {
         crate::core_bin::version(&bin)
     };
     if version.is_none() {
-        return Err(format!("{} isn't herdr-core (it should answer `--version` with `hc …`)", bin.display()));
+        return Err(format!("{} isn't herdr-core (it should answer `--version` with `oc …`)", bin.display()));
     }
     let warning = settings::remember_core(&bin.to_string_lossy()).err().map(|e| format!("Cannot save settings: {e}"));
     Ok((bin, warning))

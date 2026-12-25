@@ -23,7 +23,7 @@ function sandbox(...args: string[]) {
   return stdout;
 }
 function offlineHc(...args: string[]) {
-  const out = Bun.spawnSync(["hc", ...args], {
+  const out = Bun.spawnSync(["oc", ...args], {
     env: { ...env, HC_SESSION: offlineSession, XDG_STATE_HOME: resolve(home, "../state") },
     stderr: "inherit",
     stdout: "pipe",
@@ -72,7 +72,7 @@ async function hasPanel(id: string) {
   assert.equal(nodes["panel-body"]?.active ?? "files", id);
 }
 function assertPinned(address: string) {
-  const record = JSON.parse(sandbox("hc", "get", address, "--json"));
+  const record = JSON.parse(sandbox("oc", "get", address, "--json"));
   assert.equal(record.labels["herdr.pinned"], "1");
 }
 async function stop() {
@@ -151,13 +151,13 @@ try {
   const pinsStorePath = await sidebarStorePath("agents.pendingPins");
   const pendingPins = async () => JSON.parse((await read(pinsStorePath))["agents.pendingPins"]);
   assert.deepEqual(await pendingPins(), [pendingPin]);
-  sandbox("hc", "machine", "add", "--name", "agent-offline", "--via", "sh -c", "--session", offlineSession);
+  sandbox("oc", "machine", "add", "--name", "agent-offline", "--via", "sh -c", "--session", offlineSession);
   await until(async () => {
     assertPinned(pendingPin);
     assert.deepEqual(await pendingPins(), []);
   });
   run("terminal.pin", { terminal: pendingPin, pinned: false });
-  const pinLabel = () => JSON.parse(sandbox("hc", "get", pendingPin, "--json")).labels?.["herdr.pinned"];
+  const pinLabel = () => JSON.parse(sandbox("oc", "get", pendingPin, "--json")).labels?.["herdr.pinned"];
   await until(async () => assert(!pinLabel()));
   start(candidate);
   await until(async () => assert.equal(shown().space, second.space));
@@ -184,8 +184,8 @@ try {
 
   // Re-pair while on the old layout. The live new Spaces list must clear its own
   // stale repair in the same file that received the imported fold and repair.
-  sandbox("hc", "machine", "rm", "agent-offline");
-  sandbox("hc", "machine", "add", "--name", "offline", "--via", "sh -c", "--session", offlineSession);
+  sandbox("oc", "machine", "rm", "agent-offline");
+  sandbox("oc", "machine", "add", "--name", "offline", "--via", "sh -c", "--session", offlineSession);
 
   for (let restart = 0; restart < 3; restart++) {
     start(candidate);

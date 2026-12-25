@@ -6,7 +6,7 @@
 # Linux: the app into ~/.local/share/orbix-app, `orbix-app` in ~/.local/bin,
 # a launcher entry and icon. macOS: Herdr.app into ~/Applications, keeping
 # its release signature intact (ad hoc for unsigned/dev builds). The core, with its
-# own installer, into ~/.local/bin/herdr-core (and `hc`) only if none is
+# own installer, into ~/.local/bin/herdr-core (and `oc`) only if none is
 # there yet; the app
 # keeps it current after that. Running it again updates the app.
 set -eu
@@ -143,5 +143,5 @@ fi
 say "Herdr is installed. Open it from your apps, or run: orbix-app"
 case ":$PATH:" in
   *":$bin:"*) ;;
-  *) say "Add $bin to your PATH to use orbix-app and hc from a terminal." ;;
+  *) say "Add $bin to your PATH to use orbix-app and oc from a terminal." ;;
 esac

@@ -1396,10 +1396,10 @@ mod tests {
 
     #[test]
     fn invalid_appearance_keeps_connection_choices() {
-        let settings = r#"{"wsl":" Ubuntu ","core":"/opt/herdr/hc","zoom":4}"#;
+        let settings = r#"{"wsl":" Ubuntu ","core":"/opt/herdr/oc","zoom":4}"#;
         assert!(super::parse_person(settings).unwrap_err().contains("zoom 4"));
         let choices = super::parse_connection_choices(settings).unwrap();
         assert_eq!(choices.wsl.as_deref(), Some("Ubuntu"));
-        assert_eq!(choices.core.as_deref(), Some("/opt/herdr/hc"));
+        assert_eq!(choices.core.as_deref(), Some("/opt/herdr/oc"));
     }
 }

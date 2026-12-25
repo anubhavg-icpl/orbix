@@ -5,7 +5,7 @@
 
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { spaces, machines, panes, run, openOverlay, exec, hc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
+import { spaces, machines, panes, run, openOverlay, exec, oc, shared, setShared, watchFolder, window, checking, layoutOptions } from "herdr";
 
 // Where a space is now: its first terminal's live folder, else where it was made.
 // `ps`: panes(), read once by the caller (each read copies every pane).
@@ -99,7 +99,7 @@ function tone(t, status) {
 }
 
 export async function coreMachines() {
-  const result = await hc(["machine", "ls", "--json"]);
+  const result = await oc(["machine", "ls", "--json"]);
   return result.code === 0 ? (JSON.parse(result.stdout).machines ?? []).filter(m => !m.temporary) : null;
 }
 
@@ -238,7 +238,7 @@ export class SpaceList {
     cx.spawn(async cx => {
       try {
         const ask = async args => {
-          const r = await hc([...args, "--json"]);
+          const r = await oc([...args, "--json"]);
           if (r.code !== 0) {
             let error;
             try { error = JSON.parse(r.stdout || r.stderr).error?.message; } catch {}
@@ -438,7 +438,7 @@ export class SpaceList {
       const machine = this.machines.find(k => k.name === m) ?? repair?.machine;
       const connected = !m || machine?.state === "connected";
       const rebuilt = this.rebuilt(machine) || !!repair;
-      const login = machine?.state === "needs_login" ? `hc machine login ${m}` : null;
+      const login = machine?.state === "needs_login" ? `oc machine login ${m}` : null;
       const folded = this.folded.has(m);
       const icon = svg(`mods/workspace-chrome/${m ? "server" : "monitor"}.svg`).size(13).flex_none();
       const badge = div().absolute().right(-3).bottom(-2).size(6).rounded(3).border_1().border_color(t.chrome).bg(connected ? t.ansi2 : t.dim);

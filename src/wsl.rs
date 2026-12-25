@@ -1,6 +1,6 @@
 //! Running "This computer" inside a WSL distribution on Windows.
 //!
-//! When `wsl` is set in `settings.json` on Windows, `herdr-core` (`hc`), local
+//! When `wsl` is set in `settings.json` on Windows, `herdr-core` (`oc`), local
 //! terminals, and local mod commands run inside that distribution via `wsl.exe`
 //! while `orbix-app` itself and `~/.config/orbix-app` stay on the Windows host.
 
@@ -490,7 +490,7 @@ fn find_core_script() -> &'static str {
     SCRIPT.get_or_init(|| include_str!("wsl/find-core.sh").replace("\r\n", "\n"))
 }
 
-/// Finds `herdr-core` (`hc`) inside the active WSL distribution.
+/// Finds `herdr-core` (`oc`) inside the active WSL distribution.
 pub fn find_core(configured: Option<&str>) -> Result<Option<PathBuf>, String> {
     probe_core(OsStr::new(configured.unwrap_or("")), "find").map(|bin| bin.map(PathBuf::from))
 }
@@ -904,8 +904,8 @@ mod tests {
                 .contains("distribution unavailable")
         );
         assert_eq!(
-            core_probe_result(&output(0, b"/home/test/hc\n")),
-            Ok(Some("/home/test/hc".into()))
+            core_probe_result(&output(0, b"/home/test/oc\n")),
+            Ok(Some("/home/test/oc".into()))
         );
         assert!(core_probe_result(&output(0, b"")).is_err());
     }
@@ -1003,8 +1003,8 @@ mod tests {
         let home = root.join("home O'Brien [literal]");
         let bin = home.join(".local/bin");
         std::fs::create_dir_all(&bin).unwrap();
-        let core = bin.join("hc");
-        std::fs::write(&core, "#!/bin/sh\nprintf 'hc 0.1.0\\n'\n").unwrap();
+        let core = bin.join("oc");
+        std::fs::write(&core, "#!/bin/sh\nprintf 'oc 0.1.0\\n'\n").unwrap();
         std::fs::set_permissions(&core, std::fs::Permissions::from_mode(0o755)).unwrap();
         let probe = |configured: &str, shell: &Path| {
             Command::new("/bin/sh")
@@ -1016,7 +1016,7 @@ mod tests {
                 .output()
                 .unwrap()
         };
-        for configured in [core.to_str().unwrap(), "~/.local/bin/hc", ""] {
+        for configured in [core.to_str().unwrap(), "~/.local/bin/oc", ""] {
             let out = probe(configured, Path::new("/bin/false"));
             assert!(
                 out.status.success(),
@@ -1042,8 +1042,8 @@ mod tests {
                 .trim_end_matches('\n'),
             core.to_str().unwrap()
         );
-        // A configured executable that isn't hc must not prevent usual-dir discovery.
-        let fake = root.join("not hc");
+        // A configured executable that isn't oc must not prevent usual-dir discovery.
+        let fake = root.join("not oc");
         std::fs::write(&fake, "#!/bin/sh\necho other\n").unwrap();
         std::fs::set_permissions(&fake, std::fs::Permissions::from_mode(0o755)).unwrap();
         assert!(
@@ -1052,12 +1052,12 @@ mod tests {
                 .success()
         );
         // A Windows core left in settings must be skipped, without even running it.
-        let windows = root.join("hc.ExE");
+        let windows = root.join("oc.ExE");
         let marker = root.join("host-was-run");
         std::fs::write(
             &windows,
             format!(
-                "#!/bin/sh\nprintf ran > '{}'\necho 'hc 0.1.0'\n",
+                "#!/bin/sh\nprintf ran > '{}'\necho 'oc 0.1.0'\n",
                 marker.display()
             ),
         )
@@ -1073,8 +1073,8 @@ mod tests {
         );
         assert!(!marker.exists());
         // An extensionless symlink must not execute PE bytes, in either probe mode.
-        std::fs::write(&windows, format!("MZ=1\nprintf ran > '{}'\necho 'hc 0.1.0'\n", marker.display())).unwrap();
-        let alias = root.join("renamed hc");
+        std::fs::write(&windows, format!("MZ=1\nprintf ran > '{}'\necho 'oc 0.1.0'\n", marker.display())).unwrap();
+        let alias = root.join("renamed oc");
         std::os::unix::fs::symlink(&windows, &alias).unwrap();
         let out = probe(alias.to_str().unwrap(), Path::new("/bin/false"));
         assert_eq!(String::from_utf8(out.stdout).unwrap().trim_end(), core.to_str().unwrap());
@@ -1083,7 +1083,7 @@ mod tests {
         assert_eq!(version(&alias).status.code(), Some(3));
         assert!(!marker.exists());
         assert!(version(&core).status.success(), "guest scripts are valid cores");
-        // Install must return the freshly installed binary, not the first hc on PATH.
+        // Install must return the freshly installed binary, not the first oc on PATH.
         let installed = root.join("herdr-core");
         std::os::unix::fs::symlink(&core, &installed).unwrap();
         let out = Command::new("/bin/sh").args(["-c", find_core_script(), "sh", "", "installed"])

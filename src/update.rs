@@ -4,7 +4,7 @@
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
 //! The frame then shows "Restart"; the swap happens on restart or the next
 //! quit, or before opening the next window after a crash. The first start
-//! after a swap runs `hc update` for the core.
+//! after a swap runs `oc update` for the core.
 //!
 //! A build from source never updates: only `scripts/package` (the release
 //! builds) sets `HERDR_APP_RELEASE`. `scripts/install-macos` makes a
@@ -437,7 +437,7 @@ fn check_core_from(releases: &str) -> Result<(), String> {
     if CORE.lock().unwrap().version.is_none() { return Ok(()) }
     let latest = latest_core(releases)?;
     let mut core = CORE.lock().unwrap();
-    let same = latest.generation == Some(crate::hc::GENERATION);
+    let same = latest.generation == Some(crate::oc::GENERATION);
     core.ready = (same && core.version.as_deref().is_some_and(|have| newer(&latest.version, have))).then_some(latest.version);
     Ok(())
 }
@@ -463,7 +463,7 @@ fn after_update_target<'a>(have: &str, latest: Option<&'a CoreRelease>, generati
     })
 }
 
-/// `hc update` (terminals keep running; the app reconnects when the core restarts).
+/// `oc update` (terminals keep running; the app reconnects when the core restarts).
 pub fn update_core() {
     if disabled_by_env() {
         return;
@@ -482,7 +482,7 @@ pub fn update_core() {
         c.updating = false;
         match result {
             Ok(now) => {
-                c.version = Some(now.trim_start_matches("hc ").to_owned());
+                c.version = Some(now.trim_start_matches("oc ").to_owned());
                 c.ready = None;
                 crate::telemetry::count("core_update_ok");
             }
@@ -868,11 +868,11 @@ fn take_update_marker(path: &Path, automatic: bool) -> Option<bool> {
 }
 
 /// The first start after an app update brings the core to the latest release
-/// of this app's generation (`hc update --version`, terminals kept). If the
+/// of this app's generation (`oc update --version`, terminals kept). If the
 /// release check fails or offers another generation, keep the minimum pin.
 /// Cores before 0.1.5 lack `--version`: they keep their same-generation update
 /// path. A core a package manager owns is left alone.
-pub fn after_update(connected: std::sync::Arc<crate::hc::Core>) {
+pub fn after_update(connected: std::sync::Arc<crate::oc::Core>) {
     let Some(update_core) = take_update_marker(&marker(), automatic_updates()) else { return };
     #[cfg(windows)]
     if let Some(root) = root() {
@@ -903,7 +903,7 @@ pub fn after_update(connected: std::sync::Arc<crate::hc::Core>) {
             CORE.lock().unwrap().updating = false;
             return;
         }
-        let target = after_update_target(have.trim_start_matches("hc "), latest.as_ref(), crate::hc::GENERATION, crate::hc::core_min());
+        let target = after_update_target(have.trim_start_matches("oc "), latest.as_ref(), crate::oc::GENERATION, crate::oc::core_min());
         let result = crate::core_bin::update_to(target);
         let mut core = CORE.lock().unwrap();
         core.updating = false;
@@ -913,7 +913,7 @@ pub fn after_update(connected: std::sync::Arc<crate::hc::Core>) {
                     let _ = std::fs::remove_dir_all(beside(&root, ".old"));
                 }
                 tracing::info!("herdr-core is {now}");
-                core.version = Some(now.trim_start_matches("hc ").to_owned());
+                core.version = Some(now.trim_start_matches("oc ").to_owned());
                 core.error = None;
             }
             Err(e) => {
@@ -928,7 +928,7 @@ fn after_update_managed(status: Result<serde_json::Value, String>) -> bool {
     match status {
         Ok(status) => {
             let text = |key: &str| status[key].as_str().map(str::to_owned);
-            set_core(text("version").map(|v| v.trim_start_matches("hc ").to_owned()), text("installed_by"));
+            set_core(text("version").map(|v| v.trim_start_matches("oc ").to_owned()), text("installed_by"));
             core().managed.is_some()
         }
         Err(e) => {
@@ -1055,7 +1055,7 @@ mod tests {
             "version": "99.0.0",
             "targets": { (target()): { "url": format!("{releases}/app.tar.gz"), "sha256": sha256(&archive) } },
         }).to_string();
-        let core_manifest = serde_json::json!({ "version": "99.0.0", "generation": crate::hc::GENERATION }).to_string();
+        let core_manifest = serde_json::json!({ "version": "99.0.0", "generation": crate::oc::GENERATION }).to_string();
         let requests = Arc::new(Mutex::new(Vec::new()));
         let seen = requests.clone();
         let server = std::thread::spawn(move || {

@@ -142,7 +142,7 @@
 - The Settings window never overwrites a settings.json it can't read. (#411, thanks @abhijit-s)
 - An unnamed tab is named after its program. (#892, thanks @akijakya)
 - The spaces list keeps the active space in view, and long space names use the sidebar's width. (#977, #865, thanks @w4rc0n and @SiliconKaiser)
-- A dropped file on another machine's terminal says why it wasn't sent, and mods asking for hc use the core Herdr found. (#811, #825, thanks @sundarshahi)
+- A dropped file on another machine's terminal says why it wasn't sent, and mods asking for oc use the core Herdr found. (#811, #825, thanks @sundarshahi)
 - `orbix-app shot` shows the current frame even when the window isn't being drawn, instead of an old one. (#1047, thanks @minatoaquaMK2)
 - Text fields paint their selection in the theme's selection color. (#768, thanks @martintrifunov)
 - An agent title starting with a bracket keeps it. (#935, thanks @fryorcraken)
@@ -406,7 +406,7 @@
   ![Dragging a pane beside another](https://media.herdr.dev/0.1.5/pane-drag.webp)
 - **Ctrl-click a terminal to peek at it.** When an agent mentions another terminal, like t2, Ctrl-click (Cmd on macOS) its address to see it over your tab. Go to jumps there.
   ![Peeking at a terminal an agent mentioned](https://media.herdr.dev/0.1.5/peek.webp)
-- **Agents can see the window.** `orbix-app shot` saves a picture of Herdr as it looks right now, so an agent building a mod can check its work. `orbix-app --skill` and `hc --skill` teach an agent the rest.
+- **Agents can see the window.** `orbix-app shot` saves a picture of Herdr as it looks right now, so an agent building a mod can check its work. `orbix-app --skill` and `oc --skill` teach an agent the rest.
 - **What changed, after every update.** Release notes like these, in Settings → Updates, including versions you skipped.
 
 ### Fixed

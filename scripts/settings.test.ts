@@ -106,7 +106,7 @@ mock.module("herdr", () => ({
   nextCommand: () => new Promise(() => {}),
   window: () => ({ platform }),
   updates: () => ({ app: {}, core: { version: "0.1.22" } }),
-  hc: async (args: string[]) => herdHc ? herdHc(args) : ({ code: 0, stdout: '{"machines":[]}', stderr: "" }),
+  oc: async (args: string[]) => herdHc ? herdHc(args) : ({ code: 0, stdout: '{"machines":[]}', stderr: "" }),
   exec: async () => {
     if (wslList instanceof Error) throw wslList;
     return wslList;
@@ -408,12 +408,12 @@ test("Settings WSL Restart runs app.restart without requesting an update", () =>
 });
 
 test("Settings saves the chosen distro at once and keeps what else settings.json holds", async () => {
-  resetDisk('{"font":"Geist","core":"/home/Name With Space/hc"}');
+  resetDisk('{"font":"Geist","core":"/home/Name With Space/oc"}');
   const view = new Settings();
   view.handle = { focus() {} };
   await view.load();
   await settled((cx) => view.selectWsl("Ubuntu", cx));
-  const expected = { font: "Geist", core: "/home/Name With Space/hc", wsl: "Ubuntu" };
+  const expected = { font: "Geist", core: "/home/Name With Space/oc", wsl: "Ubuntu" };
   expect(view.person).toEqual(expected);
   expect(JSON.parse(disk.raw!)).toEqual(expected);
 });

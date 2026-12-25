@@ -21,12 +21,12 @@ from the same parts you have.
 ## Two programs
 
 - **`orbix-app`**, the window: spaces, tabs, layouts, panels.
-- **herdr-core (`hc`)**, which runs every terminal and agent. They keep
-  running when the window closes or updates. You can use `hc` yourself:
+- **herdr-core (`oc`)**, which runs every terminal and agent. They keep
+  running when the window closes or updates. You can use `oc` yourself:
   start a terminal, read its screen, send it text, wait for an agent
-  (`hc --help`). The Herdr app is one client of it.
+  (`oc --help`). The Herdr app is one client of it.
 
-`orbix-app` controls this app; `hc` controls herdr-core.
+`orbix-app` controls this app; `oc` controls herdr-core.
 
 ## What you can and can't do
 
@@ -109,7 +109,7 @@ In the expanded Spaces sidebar, drag a space to reorder it within its machine;
 the highlighted line shows where it will land.
 
 - A **space** is a place to work, on one machine: this one, or another
-  from `hc machine ls` (`spaces()[i].machine`). Herdr leaves out machines
+  from `oc machine ls` (`spaces()[i].machine`). Herdr leaves out machines
   added with `--temp` (an agent's short-lived sandbox): no spaces, not in
   `machines()`, and mods listing machines skip `temporary`. Names work as in Herdr:
   a space nobody named is called after where its first terminal is now
@@ -146,7 +146,7 @@ the highlighted line shows where it will land.
 - Every terminal is a core terminal. Herdr labels the ones it starts with
   `herdr.space=<id>` and `herdr.tab=<id>`. **A terminal with those
   labels shows up there**, even one you start yourself:
-  `hc run --keep --label herdr.space=<id> --label herdr.tab=<id> -- claude`.
+  `oc run --keep --label herdr.space=<id> --label herdr.tab=<id> -- claude`.
   Labels use ids local to that machine; remote ids shown by the app have a
   `<machine>/` prefix (strip it when writing labels on that machine). Adoption
   also enables core keep; `terminal.park` removes the pane and disables keep.
@@ -161,7 +161,7 @@ the highlighted line shows where it will land.
   `working`, `blocked`, `idle`, or `done` = finished while the user wasn't
   looking (it becomes `idle` once they look). A space's and a tab's
   status is the most urgent of its agents: blocked > done > working > idle.
-- **Sub-agents** are terminals an agent started with `hc run`: the core
+- **Sub-agents** are terminals an agent started with `oc run`: the core
   records the starter as `parent` (see `terminals()`). Parent addresses use
   the app's machine names, or a bare ID for this computer, when they can be
   mapped; otherwise they stay as the core reported them. They belong to their
@@ -665,7 +665,7 @@ folder on GitHub):
 
 1. Read the recipe and every file before writing anything. Before adding,
    tell the person if a mod reaches the network, runs programs (`exec`,
-   `hc`) or reads files outside its own folder.
+   `oc`) or reads files outside its own folder.
 2. Copy the layout file to `layouts/` and each mod folder to `mods/`. Leave
    the recipe and preview out. Never overwrite: if a name is taken (yours
    or Herdr's), rename the new one: its file or folder, the `mod` names in
@@ -772,7 +772,7 @@ types are rejected before a current-target default applies; null means omitted.
 The main ones:
 
 - Spaces: `space.new {name?, folder?, tab?, argv?, task?, machine?, focus?}`
-  (machine: another machine from `hc machine ls`; omitted: the focused space's
+  (machine: another machine from `oc machine ls`; omitted: the focused space's
   machine for keys and clicks, this computer for scripts; `""`: this computer.
   The space lives there, its tabs and splits stay there, and `spaces()` gives
   each space's `machine`, null here. Without folder, its terminals start in
@@ -908,7 +908,7 @@ The main ones:
   Settings > Your herd and the sidebar opens that card; it clears automatically
   after the administrator enables lingering. Older cores show no warning.
   Login guidance includes Copy. A machine that needs a login shows
-  `hc machine login <name>` with Copy in Settings > Your herd, its sidebar group,
+  `oc machine login <name>` with Copy in Settings > Your herd, its sidebar group,
   the welcome screen and the failed New space toast. If a remote machine was rebuilt
   or replaced and a different core answers there, its sidebar offers Connect:
   explicitly forget the old identity and pair again with the same name and target.
@@ -965,7 +965,7 @@ What's about the user, never a look:
   cargo). Read at start.
 - `wsl`: Windows only. Choose the distro for **This computer** in Settings → Your herd,
   then Restart (or run `app.restart`). The app and `appHome()` stay on Windows.
-  Setup can install `hc` in the distro or continue without WSL. Herdr keeps the
+  Setup can install `oc` in the distro or continue without WSL. Herdr keeps the
   distro running after the window closes and releases it when you switch environments.
 - `worktrees`: `{ "directory": "~/Developer/worktrees" }` sets where the shipped
   New worktree dialog creates checkouts: `<directory>/<repo>/<branch>` (branch
@@ -1235,7 +1235,7 @@ nonzero with the exact error. Run it after every change.
 `init()` runs for real during a check. Import `checking` from `"herdr"` and
 use `if (checking()) return;` before starting helpers or writing files.
 `checking()` is true throughout a check and false in a live window.
-`exec`, `hc` and `writeTextFile` still run during checks and warn when called.
+`exec`, `oc` and `writeTextFile` still run during checks and warn when called.
 
 ### A mod
 
@@ -1296,7 +1296,7 @@ Rules:
   call when its pane, tab, layout-owned slot or overlay goes, and on app quit.
   It is not called for a hidden copy or an inactive tab. Start cleanup inside
   `close()`; don't await work started earlier. Await cleanup directly,
-  for example `async close(cx) { await exec("hc", ["kill", this.browser]); }`.
+  for example `async close(cx) { await exec("oc", ["kill", this.browser]); }`.
   Closing stays responsive: cleanup has at most 250 ms (shared across copies
   on quit), then unfinished tasks are cancelled. On quit, use `exec(...)` and
   `run("terminal.kill", { terminal: address })`: those go out before the event
@@ -1462,7 +1462,7 @@ All of it is in `herdr.d.ts`. In short:
   not `process.run`; `on: space.machine` runs there, omitted means local).
   `timeout` is milliseconds, defaults to 30,000 and is capped at 600,000 (10 minutes),
   locally and remotely. It rejects on timeout, if the program cannot start or the machine cannot be reached.
-  `hc(args)` (`hc read <t>` gives a terminal's text),
+  `oc(args)` (`oc read <t>` gives a terminal's text),
   `home()`, `appHome()`, `playSound("done" | "blocked" | file)`.
   `knownAgents({ on })`: the agents people can start (programs.json's
   `run`), most picked first, each `installed` or not there (asked of the
@@ -1517,17 +1517,17 @@ Mods are trusted code: commands and network access (including `fetch`) are unres
 Other built-ins: `localStorage` (shared by mod and props), `console.log`, `fetch`,
 `import * as fs from "fs/promises"` (read in home, write under `~/.config/orbix-app`).
 
-## herdr-core (`hc`)
+## herdr-core (`oc`)
 
 `orbix-app --skill` prints the manual for driving this window;
-`hc --skill` prints the manual for running and coordinating programs and agents,
+`oc --skill` prints the manual for running and coordinating programs and agents,
 including a small herdr-core skill you can install with the user's permission.
 `orbix-app commands` lists app commands and arguments without needing an open window.
 
-- `hc ls --json`, `hc read t3 --lines 50`, `hc run --json --cwd <dir> --label k=v -- <cmd>`,
-  `hc label t3 k=v`, `hc send t3 "text"`, `hc wait t3`. `hc --help` for all.
-- Other machines: `hc machine ls`; `hc run --on <machine> ...` starts a
-  terminal there (`vps/t7`), `hc exec --on <machine> git status` runs one
+- `oc ls --json`, `oc read t3 --lines 50`, `oc run --json --cwd <dir> --label k=v -- <cmd>`,
+  `oc label t3 k=v`, `oc send t3 "text"`, `oc wait t3`. `oc --help` for all.
+- Other machines: `oc machine ls`; `oc run --on <machine> ...` starts a
+  terminal there (`vps/t7`), `oc exec --on <machine> git status` runs one
   command there and prints exactly its output.
 
 ## Keep in mind

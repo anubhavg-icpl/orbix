@@ -1,10 +1,10 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Popup } from "gpui-base";
 import { MONO } from "../ui.js";
-import { hc, exec, run, updates, settings, shared, openOverlay, window } from "herdr";
+import { oc, exec, run, updates, settings, shared, openOverlay, window } from "herdr";
 
 async function herdCommand(args) {
-  const r = await hc(["--json", ...args]);
+  const r = await oc(["--json", ...args]);
   let value;
   try { value = JSON.parse(r.stdout || r.stderr); } catch {}
   if (r.code === 0 && value) return value;
@@ -105,7 +105,7 @@ export const herdPage = {
   async readMachines() {
     const herd = herdEnabled() ? herdCommand(["network", "status"]).catch(error => ({ error })) : Promise.resolve(null);
     try {
-      const r = await hc(["machine", "ls", "--json"]);
+      const r = await oc(["machine", "ls", "--json"]);
       if (r.code !== 0) throw new Error(r.stderr || r.stdout || "Couldn't read machines.");
       const list = JSON.parse(r.stdout).machines;
       if (!Array.isArray(list)) throw new Error("Couldn't read machines.");
@@ -147,12 +147,12 @@ export const herdPage = {
       try {
         const args = ["machine", action, machine];
         if (action === "rename") args.push(name.trim());
-        const r = await hc(args);
+        const r = await oc(args);
         let payload = null;
         try { payload = JSON.parse(r.stdout || r.stderr); } catch {}
         if (r.code !== 0) throw new Error(payload?.error?.message || (r.stderr || r.stdout || "It didn't work.").trim());
         const message = action === "update"
-          ? `Updated ${machine}${payload?.version ? ` to hc ${payload.version}` : ""}; its terminals kept running.`
+          ? `Updated ${machine}${payload?.version ? ` to oc ${payload.version}` : ""}; its terminals kept running.`
           : action === "rename" ? `Renamed ${machine} to ${name.trim()}.` : `Removed ${machine}; its terminals keep running there.`;
         if (action === "update") this.machineResults[machine] = { message, ok: true };
         else this.machineNotice = message;
@@ -226,14 +226,14 @@ export const herdPage = {
           .child(h_flex().gap(6).items_center()
             .child(div().text_size(13.5).font_medium().text_color(t.foreground).child(m.name))
             .child(this.pill(t, "SSH")))
-          .child(div().text_size(12).line_height("17px").text_color(t.muted).child(`${m.target ?? ""}${shadow ? " · Also in your herd" : ""} · ${state} · ${m.version ? `hc ${m.version}` : "hc version unknown"}`)))
+          .child(div().text_size(12).line_height("17px").text_color(t.muted).child(`${m.target ?? ""}${shadow ? " · Also in your herd" : ""} · ${state} · ${m.version ? `oc ${m.version}` : "oc version unknown"}`)))
         .when(m.keeps_running_after_logout === false, el => el.child(div().id(`st-m-logout-${m.name}`)
           .text_color(t.danger).cursor_pointer().tooltip("Agents stop when you disconnect. Click for the fix.")
           .on_click(() => this.openMachineAdd("ssh")).child("⚠")))
         .child(controls.flex_none())
         .child(div().w(7).h(7).flex_none().rounded(4).bg(color)));
     if (m.state === "needs_login") {
-      const command = `hc machine login ${m.name}`;
+      const command = `oc machine login ${m.name}`;
       row.child(v_flex().gap(5)
         .child(div().text_size(12.5).text_color(t.danger).child("needs a login: run"))
         .child(h_flex().gap(8).items_center()
@@ -270,7 +270,7 @@ export const herdPage = {
       cx.notify();
       return;
     }
-    // Saved at once: the next start applies it, and Setup installs hc or offers a retry there.
+    // Saved at once: the next start applies it, and Setup installs oc or offers a retry there.
     this.change((p) => {
       if (value === null) delete p.wsl;
       else p.wsl = value;
@@ -448,7 +448,7 @@ export const herdPage = {
           .when(limited, el => el.child(this.pill(t, "Limited", "warn"))))
         .child(h_flex().gap(6).items_center().flex_wrap().text_size(11.5).text_color(t.muted)
           .child(device ? accessLabel(member) : "Your herd")
-          .when(Boolean(machine?.version), el => el.child(div().font_family(MONO).child("· hc " + machine.version)))))
+          .when(Boolean(machine?.version), el => el.child(div().font_family(MONO).child("· oc " + machine.version)))))
       .child(h_flex().flex_none().items_center().gap(8)
         .child(div().size(7).rounded_full().bg(member.blocked ? t.blocked : online ? t.ansi2 : t.dim))
         .child(div().text_size(11.5).text_color(t.dim).child(status))
@@ -549,7 +549,7 @@ export const herdPage = {
     const hasWsl = window()?.platform === "windows" && (this.wslDistros.length > 0 || Boolean(selectedWsl) || Boolean(activeWsl));
     const connected = Boolean(version);
     const pendingRestart = hasWsl && selectedWsl !== activeWsl;
-    const localAbout = `${activeWsl ? `WSL (${activeWsl}) · ` : ""}${connected || !hasWsl ? "Connected · " : ""}${version ? `hc ${version}` : "hc version unknown"}${pendingRestart ? ` · Restart to switch to ${selectedWsl ?? "Windows"}` : ""}`;
+    const localAbout = `${activeWsl ? `WSL (${activeWsl}) · ` : ""}${connected || !hasWsl ? "Connected · " : ""}${version ? `oc ${version}` : "oc version unknown"}${pendingRestart ? ` · Restart to switch to ${selectedWsl ?? "Windows"}` : ""}`;
     const restartBtn = this.button(t, "st-wsl-restart", "Restart", () => run("app.restart"));
     const statusDot = div().w(7).h(7).rounded(4).bg(t.ansi2);
     const localControl = hasWsl
@@ -588,7 +588,7 @@ export const herdPage = {
         .child(h_flex().gap(6).items_center().flex_wrap().text_size(11.5).text_color(t.muted)
           .when(Boolean(activeWsl), el => el.child("WSL (" + activeWsl + ") ·"))
           .when(connected || !hasWsl, el => el.child("Connected ·"))
-          .child(div().font_family(MONO).child(version ? "hc " + version : "hc version unknown"))
+          .child(div().font_family(MONO).child(version ? "oc " + version : "oc version unknown"))
           .when(pendingRestart, el => el.child("· Restart to switch to " + (selectedWsl ?? "Windows")))))
       .child(div().flex_none().child(localControl));
     const rows = [

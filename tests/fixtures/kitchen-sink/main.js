@@ -94,7 +94,7 @@ import processMod, { nextTick, platform as procPlatform, arch as procArch } from
 import osMod, { platform as osPlatform, arch as osArch, EOL } from "os";
 import {
   exec,
-  hc,
+  oc,
   home,
   appHome,
   checking,
@@ -488,7 +488,7 @@ export default class KitchenSink extends View {
     this.asyncTask = cx.spawn(async (acx) => {
       await acx.sleep(1);
       await exec("echo", ["ok"], { cwd: "/fixture/project", timeout: 5000 });
-      await hc(["version"]);
+      await oc(["version"]);
       await readTextFile("/fixture/app/settings.json");
       await writeTextFile("/fixture/app/ks.txt", "ok", null);
       await knownAgents();
@@ -978,10 +978,10 @@ export default class KitchenSink extends View {
               .content(div().child("PopBody")),
           )
           .child(
-            HoverCard.new("ks-hc")
+            HoverCard.new("ks-oc")
               .open_delay(100)
               .close_delay(100)
-              .trigger(div().id("ks-hc-t").child("Hover"))
+              .trigger(div().id("ks-oc-t").child("Hover"))
               .content(div().child("Card")),
           )
           .child(

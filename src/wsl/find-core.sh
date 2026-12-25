@@ -2,7 +2,7 @@
 mode=${2:-find}
 check() {
     for f do
-        # WSL interop can run a Windows hc.exe; it is not a guest core.
+        # WSL interop can run a Windows oc.exe; it is not a guest core.
         case "$f" in *.[eE][xX][eE]) continue ;; esac
         case "$f" in */*) ;; *) f=$(command -v -- "$f") || continue ;; esac
         [ -f "$f" ] && [ -x "$f" ] || continue
@@ -14,7 +14,7 @@ $magic
 EOF
         if [ "$first" = 77 ] && [ "$second" = 90 ]; then continue; fi
         v=$("$f" --version 2>/dev/null) || continue
-        case "$v" in 'hc '*)
+        case "$v" in 'oc '*)
             if [ "$mode" = version ]; then printf '%s\n' "$v"; else printf '%s\n' "$f"; fi
             exit 0 ;;
         esac
@@ -32,9 +32,9 @@ s=${SHELL:-/bin/sh}
 set -f
 IFS='
 '
-for f in $("$s" -lic 'command -v herdr-core; command -v hc' 2>/dev/null) $("$s" -lc 'command -v herdr-core; command -v hc' 2>/dev/null); do check "$f"; done
-for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/bin /usr/bin /home/linuxbrew/.linuxbrew/bin "$HOME/.nix-profile/bin" /run/current-system/sw/bin "$HOME/.local/share/mise/shims"; do check "$d/herdr-core" "$d/hc"; done
+for f in $("$s" -lic 'command -v herdr-core; command -v oc' 2>/dev/null) $("$s" -lc 'command -v herdr-core; command -v oc' 2>/dev/null); do check "$f"; done
+for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/bin /usr/bin /home/linuxbrew/.linuxbrew/bin "$HOME/.nix-profile/bin" /run/current-system/sw/bin "$HOME/.local/share/mise/shims"; do check "$d/herdr-core" "$d/oc"; done
 IFS=:
-for d in $PATH; do [ -n "$d" ] && check "$d/herdr-core" "$d/hc"; done
+for d in $PATH; do [ -n "$d" ] && check "$d/herdr-core" "$d/oc"; done
 # Distinguish a completed search with no guest core from a failed WSL launch.
 exit 3

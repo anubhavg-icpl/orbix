@@ -1,4 +1,4 @@
-//! One framed connection to herdr-core through `hc connect`: JSON-RPC on
+//! One framed connection to herdr-core through `oc connect`: JSON-RPC on
 //! channel 0, terminal byte streams on their own channels.
 
 use anyhow::{Context as _, Result, anyhow, bail};
@@ -276,7 +276,7 @@ pub fn core_min() -> &'static str {
 }
 
 fn semver(v: &str) -> (u64, u64, u64) {
-    let mut p = v.trim().trim_start_matches("hc ").split(['.', '-']).map(|n| n.parse::<u64>().unwrap_or(0));
+    let mut p = v.trim().trim_start_matches("oc ").split(['.', '-']).map(|n| n.parse::<u64>().unwrap_or(0));
     (p.next().unwrap_or(0), p.next().unwrap_or(0), p.next().unwrap_or(0))
 }
 
@@ -373,10 +373,10 @@ impl Core {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .context("cannot run `hc connect`: is herdr-core installed?")?;
+            .context("cannot run `oc connect`: is herdr-core installed?")?;
         let mut stderr = child.stderr.take().unwrap();
         let (error_tx, errors) = mpsc::channel();
-        std::thread::Builder::new().name("hc-stderr".into()).spawn(move || {
+        std::thread::Builder::new().name("oc-stderr".into()).spawn(move || {
             let mut captured = Vec::new();
             let mut buffer = [0u8; 4096];
             while let Ok(n) = stderr.read(&mut buffer) {
@@ -390,7 +390,7 @@ impl Core {
         let mut reader = BufReader::new(child.stdout.take().unwrap());
         let hello = if let Some(distro) = crate::wsl::active() {
             let (send, receive) = mpsc::channel();
-            match std::thread::Builder::new().name("hc-wsl-hello".into()).spawn(move || {
+            match std::thread::Builder::new().name("oc-wsl-hello".into()).spawn(move || {
                 let result = read_hello(&mut stdin, &mut reader).map(|hello| (stdin, reader, hello));
                 let _ = send.send(result);
             }) {
@@ -422,7 +422,7 @@ impl Core {
         }
 
         let (writer, frames) = mpsc::channel::<Vec<u8>>();
-        std::thread::Builder::new().name("hc-writer".into()).spawn(move || {
+        std::thread::Builder::new().name("oc-writer".into()).spawn(move || {
             while let Ok(frame) = frames.recv() {
                 if stdin.write_all(&frame).is_err() {
                     break;
@@ -440,7 +440,7 @@ impl Core {
             child: Mutex::new(child),
             lost,
         });
-        std::thread::Builder::new().name("hc-reader".into()).spawn(move || {
+        std::thread::Builder::new().name("oc-reader".into()).spawn(move || {
             let _lost_tx = lost_tx;
             while let Some((channel, kind, payload)) = read_frame(&mut reader) {
                 let mut r = routes.lock().unwrap();
@@ -526,7 +526,7 @@ impl Core {
     }
 
     /// Starts a program in a new core terminal and returns its address (`tN`).
-    /// Starts a terminal, here or on another machine (`on`: its name in `hc machine ls`).
+    /// Starts a terminal, here or on another machine (`on`: its name in `oc machine ls`).
     pub fn run(&self, argv: Vec<String>, cwd: Option<String>, labels: Value, on: Option<&str>, size: Option<(u16, u16)>, display: Value) -> Result<String> {
         let env = json!({"TERM": "xterm-256color", "COLORTERM": "truecolor", "TERM_PROGRAM": "herdr"});
         let mut params = json!({"argv": argv, "cwd": cwd, "env": env, "labels": labels, "on": on, "keep": true, "display": display});
@@ -706,9 +706,9 @@ mod tests {
     fn startup_errors_keep_the_cores_message_and_recovery_hint() {
         let stderr = json!({"error": {
             "kind": "unavailable", "message": "the core pipe cannot be accessed",
-            "hint": "stop it with hc server stop in an elevated terminal"
+            "hint": "stop it with oc server stop in an elevated terminal"
         }}).to_string();
-        assert_eq!(connect_error(&stderr).unwrap().to_string(), "the core pipe cannot be accessed\n\nstop it with hc server stop in an elevated terminal");
+        assert_eq!(connect_error(&stderr).unwrap().to_string(), "the core pipe cannot be accessed\n\nstop it with oc server stop in an elevated terminal");
         assert!(connect_error("not JSON").is_none());
     }
 
@@ -946,7 +946,7 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires an isolated HC_SESSION=test-* and a running hc on PATH"]
+    #[ignore = "requires an isolated HC_SESSION=test-* and a running oc on PATH"]
     fn two_app_viewers_answer_queries_without_idle_size_theft() {
         assert!(std::env::var("HC_SESSION").unwrap().starts_with("test-"));
         let root = std::path::PathBuf::from(std::env::var_os("XDG_STATE_HOME").unwrap());

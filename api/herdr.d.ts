@@ -13,8 +13,8 @@ export interface ExecResult {
  *  Rejects when it can't start (not installed, no such folder, the machine is unreachable). */
 export function exec(command: string, args?: string[], options?: { cwd?: string; on?: string | null; timeout?: number }): Promise<ExecResult>;
 
-/** Runs `hc` (herdr-core) with the given arguments. Add "--json" for machine output. */
-export function hc(args: string[]): Promise<ExecResult>;
+/** Runs `oc` (herdr-core) with the given arguments. Add "--json" for machine output. */
+export function oc(args: string[]): Promise<ExecResult>;
 
 /** The user's home directory. */
 export function home(): string;
@@ -141,7 +141,7 @@ export interface SpaceInfo {
   named: boolean;
   /** Where its new terminals start (on its machine; empty: that machine's home). */
   folder: string;
-  /** The machine it lives on (`hc machine ls`), null for this one. */
+  /** The machine it lives on (`oc machine ls`), null for this one. */
   machine: string | null;
   /** The git branch of the terminal it shows first, if any. */
   branch: string | null;
@@ -260,7 +260,7 @@ export function panes(): PaneInfo[];
  *  Without a supplied order, navigation uses model order. */
 export function setAgentOrder(addresses: string[]): null;
 
-/** Every core terminal as `hc ls --json` describes it (address, argv, name, template, parent,
+/** Every core terminal as `oc ls --json` describes it (address, argv, name, template, parent,
  *  labels, state, ...), with `status` as a plain word, the agent's report in `report`, and
  *  `program` (see Program). Parent addresses use the same machine names as `address`;
  *  parents on this computer use bare terminal IDs. Parents that cannot be mapped

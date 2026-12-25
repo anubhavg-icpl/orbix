@@ -1,11 +1,11 @@
-//! Finding herdr-core (`hc`) on this machine. The app doesn't carry one: it
+//! Finding herdr-core (`oc`) on this machine. The app doesn't carry one: it
 //! uses the core people installed, or installs the core's own release.
 //!
 //! Where it looks, in order: `core` in settings.json; this process's PATH;
 //! the person's login shell's PATH (an app opened from the Dock or a
 //! launcher doesn't get it); then the usual install places. A candidate
-//! counts only if `--version` says `hc …`: some window managers ship an
-//! unrelated `hc`.
+//! counts only if `--version` says `oc …`, so a program that merely shares
+//! the name doesn't count.
 
 use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
@@ -29,9 +29,9 @@ pub fn install_cli_link() {
     }
 }
 
-/// The core the app runs (`hc` until one is found).
+/// The core the app runs (`oc` until one is found).
 pub fn path() -> PathBuf {
-    BIN.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone().unwrap_or_else(|| PathBuf::from("hc"))
+    BIN.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone().unwrap_or_else(|| PathBuf::from("oc"))
 }
 
 /// A command that runs the active `herdr-core` (on the host or inside WSL).
@@ -45,7 +45,7 @@ pub fn command() -> Command {
 }
 
 /// Uses this core from now on, and puts its folder on PATH ahead of any
-/// other `hc`, so mods' `hc()` and anything the app runs find the same one.
+/// other `oc`, so mods' `oc()` and anything the app runs find the same one.
 pub fn use_core(bin: PathBuf) {
     if crate::wsl::active().is_some() {
         if let Some(dir) = bin.parent() {
@@ -53,7 +53,7 @@ pub fn use_core(bin: PathBuf) {
         }
     } else {
         let path = std::env::var_os("PATH").unwrap_or_default();
-        if let Some(joined) = path_for_core(&path, &bin, &hc_names()) {
+        if let Some(joined) = path_for_core(&path, &bin, &oc_names()) {
             // SAFETY: set once at start, before other threads read the environment.
             unsafe { std::env::set_var("PATH", joined) };
         }
@@ -61,19 +61,19 @@ pub fn use_core(bin: PathBuf) {
     *BIN.lock().unwrap_or_else(std::sync::PoisonError::into_inner) = Some(bin);
 }
 
-/// PATH where `hc` finds `bin`, or None if it already does. The folder goes
-/// just before the first entry that may hold another `hc`, so NixOS keeps
+/// PATH where `oc` finds `bin`, or None if it already does. The folder goes
+/// just before the first entry that may hold another `oc`, so NixOS keeps
 /// /run/wrappers/bin ahead of it.
-fn path_for_core(path: &std::ffi::OsStr, bin: &Path, hc_names: &[String]) -> Option<std::ffi::OsString> {
+fn path_for_core(path: &std::ffi::OsStr, bin: &Path, oc_names: &[String]) -> Option<std::ffi::OsString> {
     let dir = bin.parent()?;
     let dirs: Vec<PathBuf> = if path.is_empty() { Vec::new() } else { std::env::split_paths(path).collect() };
-    // Relative entries (``, `.`) are another folder in each pane: assume an `hc` there.
-    // Shells pick different names, so another folder is ours only if every `hc` in it is the core.
-    let hcs_in = |d: &Path| hc_names.iter().map(|name| d.join(name)).filter(|hc| hc.is_file()).collect::<Vec<_>>();
-    let stop = dirs.iter().position(|d| d.is_relative() || !hcs_in(d).is_empty());
+    // Relative entries (``, `.`) are another folder in each pane: assume an `oc` there.
+    // Shells pick different names, so another folder is ours only if every `oc` in it is the core.
+    let ocs_in = |d: &Path| oc_names.iter().map(|name| d.join(name)).filter(|oc| oc.is_file()).collect::<Vec<_>>();
+    let stop = dirs.iter().position(|d| d.is_relative() || !ocs_in(d).is_empty());
     if let Some(d) = stop.map(|i| &dirs[i])
         && d.is_absolute()
-        && (d == dir || bin.canonicalize().is_ok_and(|core| hcs_in(d).iter().all(|hc| hc.canonicalize().is_ok_and(|hc| hc == core))))
+        && (d == dir || bin.canonicalize().is_ok_and(|core| ocs_in(d).iter().all(|oc| oc.canonicalize().is_ok_and(|oc| oc == core))))
     {
         return None;
     }
@@ -83,17 +83,17 @@ fn path_for_core(path: &std::ffi::OsStr, bin: &Path, hc_names: &[String]) -> Opt
     std::env::join_paths(dirs).ok()
 }
 
-/// The file names a shell runs for `hc`.
-fn hc_names() -> Vec<String> {
-    if cfg!(windows) { pathext_names(&std::env::var("PATHEXT").unwrap_or_default()) } else { vec!["hc".into()] }
+/// The file names a shell runs for `oc`.
+fn oc_names() -> Vec<String> {
+    if cfg!(windows) { pathext_names(&std::env::var("PATHEXT").unwrap_or_default()) } else { vec!["oc".into()] }
 }
 
 /// Windows shells try each PATHEXT extension, and PowerShell also runs
-/// `.ps1` scripts, so an earlier `hc.cmd` or `hc.ps1` wins over our `hc.exe`.
+/// `.ps1` scripts, so an earlier `oc.cmd` or `oc.ps1` wins over our `oc.exe`.
 fn pathext_names(pathext: &str) -> Vec<String> {
     let pathext = if pathext.trim().is_empty() { ".COM;.EXE;.BAT;.CMD" } else { pathext };
     let exts = pathext.split(';').map(str::trim).filter(|ext| !ext.is_empty());
-    exts.chain([".ps1"]).map(|ext| format!("hc{}", ext.to_ascii_lowercase())).collect()
+    exts.chain([".ps1"]).map(|ext| format!("oc{}", ext.to_ascii_lowercase())).collect()
 }
 
 /// Finder and Dock launches don't inherit the person's shell PATH.
@@ -120,14 +120,14 @@ fn merged_path(login: Option<&std::ffi::OsStr>, usual: &[PathBuf], current: &std
     std::env::join_paths(dirs).ok()
 }
 
-/// `hc X.Y.Z` if this binary is herdr-core and runs.
+/// `oc X.Y.Z` if this binary is herdr-core and runs.
 pub fn version(bin: &Path) -> Option<String> {
     if crate::wsl::active().is_some() {
         return crate::wsl::version(bin).ok().flatten();
     }
     let out = crate::spawn::command(bin).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout).trim().to_owned();
-    (out.status.success() && text.starts_with("hc ")).then_some(text)
+    (out.status.success() && text.starts_with("oc ")).then_some(text)
 }
 
 /// The first herdr-core found, or None; WSL reachability failures remain errors.
@@ -163,7 +163,7 @@ fn expand(p: &str, home: &Path) -> PathBuf {
 
 fn names(dir: &Path) -> [PathBuf; 2] {
     let exe = std::env::consts::EXE_SUFFIX;
-    [dir.join(format!("herdr-core{exe}")), dir.join(format!("hc{exe}"))]
+    [dir.join(format!("herdr-core{exe}")), dir.join(format!("oc{exe}"))]
 }
 
 fn dirs_on(path: &std::ffi::OsStr) -> impl Iterator<Item = PathBuf> + '_ {
@@ -265,21 +265,21 @@ pub fn install() -> Result<PathBuf, String> {
     version(&bin).map(|_| bin).ok_or_else(|| "installed, but herdr-core doesn't run".into())
 }
 
-/// Updates the core to its latest release (`hc update`: same generation only,
+/// Updates the core to its latest release (`oc update`: same generation only,
 /// terminals kept). Ok: the version it runs now. Err: what it said, e.g.
 /// "belongs to Homebrew: brew upgrade herdr-core".
 pub fn update() -> Result<String, String> {
     update_to(None)
 }
 
-/// `hc update --version X`: at least X (a newer core stays). Cores before 0.1.5 lack it.
+/// `oc update --version X`: at least X (a newer core stays). Cores before 0.1.5 lack it.
 pub fn update_to(at_least: Option<&str>) -> Result<String, String> {
     let mut cmd = command();
     cmd.args(["update", "--json"]);
     if let Some(v) = at_least {
         cmd.args(["--version", v]);
     }
-    let out = cmd.stdin(Stdio::null()).output().map_err(|e| format!("cannot run hc update: {e}"))?;
+    let out = cmd.stdin(Stdio::null()).output().map_err(|e| format!("cannot run oc update: {e}"))?;
     let reply: serde_json::Value = serde_json::from_slice(&out.stdout).unwrap_or_default();
     if out.status.success() {
         let now = reply.get("now").and_then(|v| v.as_str()).unwrap_or("the latest").to_owned();
@@ -336,7 +336,7 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
         &releases,
     ]);
     cmd.env("HC_BUNDLE_ONLY", "1");
-    if let Some(v) = version.strip_prefix("hc ") {
+    if let Some(v) = version.strip_prefix("oc ") {
         cmd.env("HC_VERSION", v);
     }
     if resolved.is_absolute()
@@ -396,18 +396,18 @@ mod tests {
         use std::os::unix::fs::PermissionsExt;
         let root = std::env::temp_dir().join(format!("herdr-core-reselect-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
-        let bad = root.join("bad-hc");
-        std::fs::write(&bad, "#!/bin/sh\nif [ \"$1\" = --version ]; then echo hc 0.1.18; exit; fi\nread hello\necho unusable >&2\nexit 1\n").unwrap();
+        let bad = root.join("bad-oc");
+        std::fs::write(&bad, "#!/bin/sh\nif [ \"$1\" = --version ]; then echo oc 0.1.18; exit; fi\nread hello\necho unusable >&2\nexit 1\n").unwrap();
         std::fs::set_permissions(&bad, std::fs::Permissions::from_mode(0o755)).unwrap();
         for replacement in ["chosen", "installed"] {
             use_core(find(Some(bad.to_str().unwrap())).unwrap().unwrap());
-            assert!(crate::hc::Core::connect().is_err());
+            assert!(crate::oc::Core::connect().is_err());
             let good = root.join(replacement);
             let hello = serde_json::json!({"result": {"selected": replacement}});
             std::fs::write(&good, format!("#!/bin/sh\nread hello\necho '{hello}'\n")).unwrap();
             std::fs::set_permissions(&good, std::fs::Permissions::from_mode(0o755)).unwrap();
             use_core(good.clone());
-            let core = crate::hc::Core::connect().unwrap_or_else(|e| panic!("{replacement}: {e:#}"));
+            let core = crate::oc::Core::connect().unwrap_or_else(|e| panic!("{replacement}: {e:#}"));
             assert_eq!(path(), good);
             assert_eq!(core.hello["selected"], replacement);
         }
@@ -468,12 +468,12 @@ mod tests {
     // Fakes the binary with a shell script.
     #[cfg(unix)]
     #[test]
-    fn only_a_binary_that_says_hc_counts() {
+    fn only_a_binary_that_says_oc_counts() {
         // Runtime writes can leave a writer fd in a parallel fork, causing ETXTBSY.
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/core-bin");
-        assert_eq!(version(&dir.join("hc")), None);
+        assert_eq!(version(&dir.join("oc")), None);
         let real = dir.join("herdr-core");
-        assert_eq!(version(&real).as_deref(), Some("hc 0.1.1"));
+        assert_eq!(version(&real).as_deref(), Some("oc 0.1.1"));
         assert_eq!(find(Some(real.to_str().unwrap())), Ok(Some(real)));
     }
 
@@ -500,79 +500,79 @@ mod tests {
 
     #[test]
     fn path_stays_when_the_core_is_already_first() {
-        let root = bin_dirs("first", &[("core", &["herdr-core", "hc"]), ("wrappers", &["sudo"])]);
-        assert_eq!(path_for_core(&path_of(&root, &["core", "wrappers"]), &core_in(&root, "core"), &hc_names()), None);
+        let root = bin_dirs("first", &[("core", &["herdr-core", "oc"]), ("wrappers", &["sudo"])]);
+        assert_eq!(path_for_core(&path_of(&root, &["core", "wrappers"]), &core_in(&root, "core"), &oc_names()), None);
     }
 
     #[test]
     fn path_keeps_nixos_wrappers_ahead_of_the_core() {
-        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["herdr-core", "hc", "sudo"])]);
-        assert_eq!(path_for_core(&path_of(&root, &["wrappers", "sw"]), &core_in(&root, "sw"), &hc_names()), None);
+        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["herdr-core", "oc", "sudo"])]);
+        assert_eq!(path_for_core(&path_of(&root, &["wrappers", "sw"]), &core_in(&root, "sw"), &oc_names()), None);
     }
 
     #[test]
-    fn path_moves_the_core_just_ahead_of_another_hc() {
-        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["hc"]), ("core", &["herdr-core", "hc"])]);
-        let path = path_for_core(&path_of(&root, &["wrappers", "wm", "core"]), &core_in(&root, "core"), &hc_names());
+    fn path_moves_the_core_just_ahead_of_another_oc() {
+        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["oc"]), ("core", &["herdr-core", "oc"])]);
+        let path = path_for_core(&path_of(&root, &["wrappers", "wm", "core"]), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(path_of(&root, &["wrappers", "core", "wm"])));
     }
 
     #[test]
-    fn windows_counts_every_pathext_hc_and_powershell_scripts() {
-        assert_eq!(pathext_names(".COM;.EXE;.BAT;.CMD;.PY"), ["hc.com", "hc.exe", "hc.bat", "hc.cmd", "hc.py", "hc.ps1"]);
-        assert_eq!(pathext_names(""), ["hc.com", "hc.exe", "hc.bat", "hc.cmd", "hc.ps1"]);
+    fn windows_counts_every_pathext_oc_and_powershell_scripts() {
+        assert_eq!(pathext_names(".COM;.EXE;.BAT;.CMD;.PY"), ["oc.com", "oc.exe", "oc.bat", "oc.cmd", "oc.py", "oc.ps1"]);
+        assert_eq!(pathext_names(""), ["oc.com", "oc.exe", "oc.bat", "oc.cmd", "oc.ps1"]);
     }
 
     #[test]
     fn path_moves_the_core_ahead_of_an_earlier_powershell_script() {
         let root = bin_dirs("ps1", &[("tools", &[]), ("core", &["herdr-core"])]);
-        std::fs::write(root.join("tools/hc.ps1"), "").unwrap();
-        std::fs::write(root.join("core/hc.exe"), "").unwrap();
+        std::fs::write(root.join("tools/oc.ps1"), "").unwrap();
+        std::fs::write(root.join("core/oc.exe"), "").unwrap();
         let path = path_for_core(&path_of(&root, &["tools", "core"]), &core_in(&root, "core"), &pathext_names(""));
         assert_eq!(path, Some(path_of(&root, &["core", "tools"])));
     }
 
     #[cfg(unix)]
     #[test]
-    fn path_stays_when_an_earlier_hc_is_the_same_core() {
+    fn path_stays_when_an_earlier_oc_is_the_same_core() {
         let root = bin_dirs("link", &[("core", &["herdr-core"]), ("links", &[])]);
-        std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/hc")).unwrap();
-        assert_eq!(path_for_core(&path_of(&root, &["links", "core"]), &core_in(&root, "core"), &hc_names()), None);
+        std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/oc")).unwrap();
+        assert_eq!(path_for_core(&path_of(&root, &["links", "core"]), &core_in(&root, "core"), &oc_names()), None);
     }
 
-    /// cmd may run the linked `hc.exe` while PowerShell runs the other `hc.ps1`.
+    /// cmd may run the linked `oc.exe` while PowerShell runs the other `oc.ps1`.
     #[cfg(unix)]
     #[test]
-    fn path_moves_the_core_ahead_of_a_link_folder_with_another_hc() {
+    fn path_moves_the_core_ahead_of_a_link_folder_with_another_oc() {
         let root = bin_dirs("mixed", &[("core", &["herdr-core"]), ("links", &[])]);
-        std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/hc.exe")).unwrap();
+        std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/oc.exe")).unwrap();
         let path = path_of(&root, &["links", "core"]);
         assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), None);
-        std::fs::write(root.join("links/hc.ps1"), "").unwrap();
+        std::fs::write(root.join("links/oc.ps1"), "").unwrap();
         assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), Some(path_of(&root, &["core", "links"])));
     }
 
-    /// `""` and `tools` are a different folder in each pane, so either may hold another `hc`.
+    /// `""` and `tools` are a different folder in each pane, so either may hold another `oc`.
     #[test]
     fn path_moves_the_core_ahead_of_relative_entries_and_keeps_them() {
-        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["herdr-core", "hc"])]);
+        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["herdr-core", "oc"])]);
         let path_with = |dirs: [&Path; 4]| std::env::join_paths(dirs).unwrap();
         let (wrappers, core) = (root.join("wrappers"), root.join("core"));
-        let path = path_for_core(&path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]), &core_in(&root, "core"), &hc_names());
+        let path = path_for_core(&path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(path_with([&wrappers, &core, "".as_ref(), "tools".as_ref()])));
     }
 
     #[test]
     fn path_gets_a_missing_core_first() {
-        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["herdr-core", "hc"])]);
-        let path = path_for_core(&path_of(&root, &["wrappers", "other"]), &core_in(&root, "core"), &hc_names());
+        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["herdr-core", "oc"])]);
+        let path = path_for_core(&path_of(&root, &["wrappers", "other"]), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(path_of(&root, &["core", "wrappers", "other"])));
     }
 
     #[test]
     fn path_is_just_the_core_when_empty() {
-        let root = bin_dirs("empty", &[("core", &["herdr-core", "hc"])]);
-        let path = path_for_core(std::ffi::OsStr::new(""), &core_in(&root, "core"), &hc_names());
+        let root = bin_dirs("empty", &[("core", &["herdr-core", "oc"])]);
+        let path = path_for_core(std::ffi::OsStr::new(""), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(root.join("core").into_os_string()));
     }
 }

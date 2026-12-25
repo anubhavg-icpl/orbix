@@ -3,7 +3,7 @@ import { h_flex, v_flex, Input, InputState } from "gpui-base";
 import { exec, run, setShared, window } from "herdr";
 
 async function core(args, timeout = 15000) {
-  const result = await exec("hc", ["--json", ...args], { timeout });
+  const result = await exec("oc", ["--json", ...args], { timeout });
   let value;
   try { value = JSON.parse(result.stdout || result.stderr); } catch {}
   if (result.code === 0 && value) return value;
@@ -191,9 +191,9 @@ export class HerdAdd {
   }
 
   join(cx) {
-    const token = this.code.value().trim().match(/^(?:hc join\s+)?(herdr-invite\/2:[^\s]+)(?:\s+--name\s+.+)?$/)?.[1];
+    const token = this.code.value().trim().match(/^(?:oc join\s+)?(herdr-invite\/2:[^\s]+)(?:\s+--name\s+.+)?$/)?.[1];
     if (!token && this.code.value().trim()) {
-      this.error = "Paste the invite code or hc join command from another device.";
+      this.error = "Paste the invite code or oc join command from another device.";
       cx.notify();
     }
     if (!token || this.closed || this.busy || this.loginPending) return;
@@ -274,7 +274,7 @@ export class HerdAdd {
         await added;
       }
       if (this.closed) return;
-      const result = await exec("hc", ["--json", "join", this.ticket.token, "--name", ssh.name], { on: machine, timeout: 30000 });
+      const result = await exec("oc", ["--json", "join", this.ticket.token, "--name", ssh.name], { on: machine, timeout: 30000 });
       if (result.code !== 0) {
         let parsed;
         try { parsed = JSON.parse(result.stdout || result.stderr); } catch {}
@@ -307,12 +307,12 @@ export class HerdAdd {
         .p(9).rounded(7).border_1().border_color(t.border))
       .child(start)
       .child(card(t).child(text(t, "Second computer")).child(div().font_semibold().child("Join an existing herd"))
-        .child(text(t, "Open Herdr on a computer already in your herd (click Invite a device) or run hc invite there, and paste the code here."))
+        .child(text(t, "Open Herdr on a computer already in your herd (click Invite a device) or run oc invite there, and paste the code here."))
         .child(h_flex().gap(8).items_end().child(field(t, "Device name", this.joinName))
           .child(field(t, "Invite code", this.code))
           .child(button(t, "herd-join", this.busy ? "Joining…" : "Join herd", (_e, cx) => this.join(cx),
             { disabled: this.busy || this.loginPending || !this.code.value().trim() }))))
-      .child(text(t, "Running your own relay? Set it up with hc network new.").text_center());
+      .child(text(t, "Running your own relay? Set it up with oc network new.").text_center());
   }
 
   overview(t) {
@@ -345,7 +345,7 @@ export class HerdAdd {
     const ticket = this.ticket;
     if (!ticket) return this.busy ? text(t, "Creating an invite…")
       : button(t, "herd-retry", "Create invite", (_e, cx) => this.invite(cx), { primary: true });
-    const command = "hc join " + ticket.token + (this.sshFallback ? " --name " + quote(this.sshFallback) : "");
+    const command = "oc join " + ticket.token + (this.sshFallback ? " --name " + quote(this.sshFallback) : "");
     return v_flex().gap(12)
       .when(this.sshFallback, el => el.child(text(t, this.sshError ? this.sshError + " — run this command on that machine instead." : fallbackMessage)))
       .child(card(t).child(h_flex().gap(14).items_center().flex_wrap()

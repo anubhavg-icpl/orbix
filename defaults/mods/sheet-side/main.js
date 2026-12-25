@@ -1,6 +1,6 @@
 import { View, div, image } from "gpui-kit";
 import { h_flex, v_flex, ScrollHandle } from "gpui-base";
-import { agents, checking, hc, keys, layout, openOverlay, props, run, setShared, shared, spaces, theme, updates, window } from "herdr";
+import { agents, checking, oc, keys, layout, openOverlay, props, run, setShared, shared, spaces, theme, updates, window } from "herdr";
 import { AgentList, groupedBySpace } from "./agents.js";
 import { SidebarMenu, formatShortcut, icon } from "./menus.js";
 import { SpaceList } from "./spaces.js";
@@ -23,7 +23,7 @@ export default class SheetSide extends View {
           this.loadingHerd = true;
           cx.spawn(async cx => {
             try {
-              const result = await hc(["--json", "network", "status"]);
+              const result = await oc(["--json", "network", "status"]);
               let status = null;
               try { status = JSON.parse(result.stdout || result.stderr); } catch {}
               if (result.code !== 0) {

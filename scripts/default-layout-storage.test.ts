@@ -21,7 +21,7 @@ async function harness() {
       setItem: (key: string, value: string) => data.set(key, value),
     },
     run: (...args: unknown[]) => actions.push(args),
-    hc: async (args: string[]) => { labels.push(args); await delay.promise; return { code: 0 }; },
+    oc: async (args: string[]) => { labels.push(args); await delay.promise; return { code: 0 }; },
   };
   const cx = {
     notify() {},

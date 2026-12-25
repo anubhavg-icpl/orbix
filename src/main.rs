@@ -8,7 +8,7 @@ mod commands;
 mod control;
 mod core_bin;
 mod files;
-mod hc;
+mod oc;
 mod keys;
 mod layout;
 mod layout_sync;
@@ -57,11 +57,11 @@ Usage:
   orbix-app status                 what the window shows, and any errors
   orbix-app shot [file.png]        save the current window frame (default: herdr-shot.png)
   orbix-app check <mod folder>     load a mod once and report what's wrong
-  orbix-app --skill                Agent Skill: driving the window, and where hc fits
+  orbix-app --skill                Agent Skill: driving the window, and where oc fits
   orbix-app --version
 
-The terminals run in herdr-core (`hc`), which keeps them alive when the
-window closes. `hc --help`: start, read, wait on and talk to terminals and
+The terminals run in herdr-core (`oc`), which keeps them alive when the
+window closes. `oc --help`: start, read, wait on and talk to terminals and
 agents. The app shows them and arranges them in spaces and tabs.
 
 Home: ~/.config/orbix-app (HERDR_APP_HOME picks another).
@@ -97,7 +97,7 @@ fn prepare_wsl_check() -> Result<(), String> {
     let Ok(choices) = settings::load_connection_choices() else { return Ok(()) };
     wsl::init(choices.wsl);
     if let Some(distro) = wsl::active() {
-        // A check runs real mod operations. Never fall back to an unvalidated `hc`.
+        // A check runs real mod operations. Never fall back to an unvalidated `oc`.
         let bin = core_bin::find(choices.core.as_deref())?.ok_or_else(|| format!("No guest herdr-core found in WSL ({distro}); install it in Setup before checking mods."))?;
         core_bin::use_core(bin);
     }
@@ -176,14 +176,14 @@ fn main() {
     // The core people installed; without one, the setup screen installs it.
     let choices = settings::load_connection_choices().unwrap_or_default();
     wsl::init(choices.wsl);
-    let core: Result<std::sync::Arc<hc::Core>, setup::Need> = match core_bin::find(choices.core.as_deref()) {
+    let core: Result<std::sync::Arc<oc::Core>, setup::Need> = match core_bin::find(choices.core.as_deref()) {
         Err(error) => Err(setup::Need::Connect(error)),
         Ok(None) => Err(setup::Need::Install),
         Ok(Some(bin)) => {
             core_bin::use_core(bin);
-            match hc::Core::connect() {
+            match oc::Core::connect() {
                 // One that can't serve this app gets the screen that fixes it.
-                Ok(core) => hc::check(&core.hello).map(|()| core).map_err(setup::Need::Fix),
+                Ok(core) => oc::check(&core.hello).map(|()| core).map_err(setup::Need::Fix),
                 Err(e) => {
                     eprintln!("orbix-app: {e:#}");
                     Err(setup::Need::connection(e))
@@ -261,7 +261,7 @@ fn main() {
 }
 
 /// The main window, on a connected core.
-pub fn open_main(core: std::sync::Arc<hc::Core>, requests: async_channel::Receiver<mods::Request>, cx: &mut App) {
+pub fn open_main(core: std::sync::Arc<oc::Core>, requests: async_channel::Receiver<mods::Request>, cx: &mut App) {
             let (window_bounds, display_id) = place::initial(cx);
             let options = WindowOptions {
                 window_bounds: Some(window_bounds),

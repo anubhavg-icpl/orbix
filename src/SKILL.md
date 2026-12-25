@@ -1,9 +1,9 @@
 # orbix-app: drive the person's window
 
-Herdr shows spaces, tabs and panes. herdr-core (`hc`) runs their terminals
+Herdr shows spaces, tabs and panes. herdr-core (`oc`) runs their terminals
 and keeps them alive when the window closes. Use `orbix-app` only to change
 what the person sees. For starting, reading, messaging, waiting on or cleaning
-up agents and programs, read `hc --skill` and use hc.
+up agents and programs, read `oc --skill` and use oc.
 Your terminal address is `$HC_TERMINAL_ID`; it is not a pane ID.
 
 ## Inspect before acting
@@ -73,8 +73,8 @@ including when `--argv` supplies a program. Without `--folder`, it follows the
 focused terminal's folder. If an inherited local folder was deleted, new spaces,
 tabs and splits retry in that machine's home. An explicit invalid folder
 still fails.
-`hc machine ls` lists machines. Use `hc run --on vps ...`, `hc exec --on vps ...`
-and `hc file ... --on vps ...` for remote work, not your local file tools.
+`oc machine ls` lists machines. Use `oc run --on vps ...`, `oc exec --on vps ...`
+and `oc file ... --on vps ...` for remote work, not your local file tools.
 
 `do` accepts `--key value` arguments (JSON for arrays/objects) or one JSON
 object. Unknown argument names fail and list valid names. Target IDs (`id`,
@@ -147,11 +147,11 @@ documents before relaunching and keeps terminals running; `app.update` requires
 a downloaded update. Local folders, shells, and commands use that distribution,
 while the app home stays on Windows.
 
-A terminal started with hc opts into the window with `herdr.space=<id>`.
+A terminal started with oc opts into the window with `herdr.space=<id>`.
 `herdr.tab=<id>` chooses its tab; without it, Herdr creates a tab in that space.
 Workers without a label or a pane stay hidden. Do not add labels just to run a
 background worker. Use app commands when the user wants to see a new tab or
-split, hc for orchestration that need not change the screen.
+split, oc for orchestration that need not change the screen.
 
 Closing a pane, tab or space ends the terminals in it. Core ends their dependent
 children and keeps children started with `--outlive-parent` running. On cores
@@ -250,7 +250,7 @@ It exits nonzero with the exact error. Its shared state starts empty and stays
 in memory, leaving shared.json untouched. Its `init()` still runs: import
 `checking` from `"herdr"` and guard
 process side effects with `if (checking()) return;`. It is true throughout a
-check and false in a live window; `exec`, `hc` and `writeTextFile` still run
+check and false in a live window; `exec`, `oc` and `writeTextFile` still run
 and warn during checks. Never call a mod done without a passing check.
 Then confirm it is shown correctly in the running window with `shot`; don't claim a visual
 check you haven't made.

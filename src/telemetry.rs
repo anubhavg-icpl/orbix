@@ -303,7 +303,7 @@ fn startup_bucket(ms: u64) -> &'static str {
 
 /// A release version (`0.2.0`, `0.2.0-rc.1`), else `other`: never a free string.
 pub(crate) fn version(v: &str) -> String {
-    let v = v.trim().trim_start_matches("hc ").trim_start_matches('v');
+    let v = v.trim().trim_start_matches("oc ").trim_start_matches('v');
     let number = |s: &str| !s.is_empty() && s.len() <= 4 && s.bytes().all(|b| b.is_ascii_digit());
     let (core, pre) = v.split_once('-').map_or((v, None), |(c, p)| (c, Some(p)));
     let parts: Vec<&str> = core.split('.').collect();
@@ -711,10 +711,10 @@ mod tests {
     #[test]
     fn versions_are_releases_or_other() {
         assert_eq!(version("0.2.0"), "0.2.0");
-        assert_eq!(version("hc 0.1.5"), "0.1.5");
+        assert_eq!(version("oc 0.1.5"), "0.1.5");
         assert_eq!(version("0.2.0-rc.1"), "0.2.0-rc.1");
         assert_eq!(version("0.2.0-my/secret path"), "other");
-        assert_eq!(version("hc 0.1.5-acmeclient"), "other");
+        assert_eq!(version("oc 0.1.5-acmeclient"), "other");
         assert_eq!(version("0.1.5-rc.x"), "other");
         assert_eq!(version("dev"), "other");
     }
@@ -730,7 +730,7 @@ mod tests {
             ..Observation::default()
         };
         day.observe(o, &["main", "terminals"]);
-        day.core = Some("hc /home/me/build".into());
+        day.core = Some("oc /home/me/build".into());
         let text = day.report("0123456789abcdef0123456789abcdef").to_string();
         for leak in ["secret", "private", "/home", "my-theme", "frame-"] {
             assert!(!text.contains(leak), "{leak} leaked: {text}");

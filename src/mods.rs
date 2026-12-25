@@ -567,12 +567,12 @@ pub enum Request {
 static REQUESTS: OnceLock<async_channel::Sender<Request>> = OnceLock::new();
 
 thread_local! {
-    static FINAL_KILLS: RefCell<Option<(std::sync::Arc<crate::hc::Core>, std::time::Instant)>> = const { RefCell::new(None) };
+    static FINAL_KILLS: RefCell<Option<(std::sync::Arc<crate::oc::Core>, std::time::Instant)>> = const { RefCell::new(None) };
 }
 
 /// The event loop stops before queued commands run at quit. Send final terminal
 /// kills to the core now, bounded by the same deadline as the mod's cleanup.
-pub fn final_cleanup(core: std::sync::Arc<crate::hc::Core>, deadline: std::time::Instant, body: impl FnOnce()) {
+pub fn final_cleanup(core: std::sync::Arc<crate::oc::Core>, deadline: std::time::Instant, body: impl FnOnce()) {
     struct Reset;
     impl Drop for Reset {
         fn drop(&mut self) { FINAL_KILLS.with_borrow_mut(|slot| { slot.take(); }); }
@@ -1130,8 +1130,8 @@ fn exec_output(bytes: &[u8], wsl_list: bool) -> String {
 pub(crate) fn run_blocking(command: &str, args: &[String], cwd: Option<String>, limit: Duration) -> Result<(i32, String, String), String> {
     use std::io::Read;
     let wsl_host = cfg!(windows) && (command.eq_ignore_ascii_case("wsl.exe") || command.eq_ignore_ascii_case("wsl"));
-    // The core may have no `hc` link beside it (a Windows zip has only herdr-core.exe).
-    let program = if command == "hc" { crate::core_bin::path() } else { PathBuf::from(command) };
+    // The core may have no `oc` link beside it (a Windows zip has only herdr-core.exe).
+    let program = if command == "oc" { crate::core_bin::path() } else { PathBuf::from(command) };
     let mut cmd = if wsl_host {
         wsl_host_command(args, cwd.as_deref())?
     } else if crate::wsl::active().is_some() {
@@ -1187,18 +1187,18 @@ pub fn run_remote(machine: &str, command: &str, args: &[String], cwd: Option<Str
 
 fn run_remote_with_limit(machine: &str, command: &str, args: &[String], cwd: Option<String>, limit: Duration) -> Result<(i32, Vec<u8>, Vec<u8>), String> {
     use base64::Engine;
-    let mut hc_args: Vec<String> = vec!["exec".into(), "--json".into(), "--on".into(), machine.into(), "--timeout".into(), limit.as_secs_f64().to_string()];
+    let mut oc_args: Vec<String> = vec!["exec".into(), "--json".into(), "--on".into(), machine.into(), "--timeout".into(), limit.as_secs_f64().to_string()];
     if let Some(c) = cwd {
-        hc_args.extend(["--cwd".into(), c]);
+        oc_args.extend(["--cwd".into(), c]);
     }
-    hc_args.push("--".into());
-    hc_args.push(command.into());
-    hc_args.extend(args.iter().cloned());
+    oc_args.push("--".into());
+    oc_args.push(command.into());
+    oc_args.extend(args.iter().cloned());
     // Let the remote timeout end the program and deliver its result before the wrapper expires.
-    let (_, out, err) = run_blocking("hc", &hc_args, None, limit + Duration::from_secs(5))?;
-    let v: Value = serde_json::from_str(out.trim()).or_else(|_| serde_json::from_str(err.trim())).map_err(|_| format!("hc exec: {}", err.trim()))?;
+    let (_, out, err) = run_blocking("oc", &oc_args, None, limit + Duration::from_secs(5))?;
+    let v: Value = serde_json::from_str(out.trim()).or_else(|_| serde_json::from_str(err.trim())).map_err(|_| format!("oc exec: {}", err.trim()))?;
     if let Some(e) = v.get("error") {
-        return Err(e.get("message").and_then(Value::as_str).unwrap_or("hc exec failed").to_owned());
+        return Err(e.get("message").and_then(Value::as_str).unwrap_or("oc exec failed").to_owned());
     }
     if v.get("timed_out").and_then(Value::as_bool) == Some(true) {
         return Err(format!("{command} took longer than {} s on {machine} and was stopped", limit.as_secs_f64()));
@@ -1423,9 +1423,9 @@ fn module(inst: Instance, copy: u64) -> HostModule {
             if checking() { tracing::warn!("check: mod wrote `{path}`; the write lands for real"); }
             Ok(crate::mod_files::write_text(path, a.string(1)?.to_owned(), expected))
         })
-        .async_function("hc", |a| {
-            if checking() { tracing::warn!("check: mod called hc; it runs for real"); }
-            Ok(exec_future("hc".into(), strings(a.get(0)), None, None, EXEC_LIMIT))
+        .async_function("oc", |a| {
+            if checking() { tracing::warn!("check: mod called oc; it runs for real"); }
+            Ok(exec_future("oc".into(), strings(a.get(0)), None, None, EXEC_LIMIT))
         })
         .function("checking", |_| Ok(HostValue::Bool(checking())))
         .function("home", |_| Ok(home().to_string_lossy().into_owned().into()))
@@ -2093,16 +2093,16 @@ mod tests {
     }
 
     #[test]
-    fn hc_runs_the_core_the_app_uses_even_without_an_hc_link() {
+    fn oc_runs_the_core_the_app_uses_even_without_an_oc_link() {
         const CHILD: &str = "HERDR_TEST_HC_IS_THE_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
-                .args(["--exact", "mods::tests::hc_runs_the_core_the_app_uses_even_without_an_hc_link", "--nocapture"])
+                .args(["--exact", "mods::tests::oc_runs_the_core_the_app_uses_even_without_an_oc_link", "--nocapture"])
                 .env(CHILD, "1").output().unwrap();
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
             return;
         }
-        let dir = std::env::temp_dir().join(format!("herdr-hc-is-the-core-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("herdr-oc-is-the-core-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(unix)]
         let core = {
@@ -2119,7 +2119,7 @@ mod tests {
             core
         };
         crate::core_bin::use_core(core);
-        let (code, stdout, stderr) = run_blocking("hc", &["ls".into()], None, Duration::from_secs(5)).unwrap();
+        let (code, stdout, stderr) = run_blocking("oc", &["ls".into()], None, Duration::from_secs(5)).unwrap();
         assert_eq!((code, stdout.trim()), (0, "the chosen core: ls"), "{stderr}");
         std::fs::remove_dir_all(dir).unwrap();
     }
