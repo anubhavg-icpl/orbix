@@ -62,7 +62,7 @@
 - **Files and Changes use far less CPU on big repositories.** They share one git scan, slow down when scans are expensive, and stop while the window isn't focused.
 - **Remove worktree stops the space's programs before it deletes the folder,** so running dev servers can't leave a half-deleted checkout behind. (#1430)
 - **The Files panel opens files on remote Windows machines again.** 0.1.17 showed every file as unavailable when Git was installed there.
-- **Starting Herdr from a terminal with herdr-app & no longer freezes it.** (#1291, #1295, thanks @archit15singh)
+- **Starting Herdr from a terminal with orbix-app & no longer freezes it.** (#1291, #1295, thanks @archit15singh)
 - On WSL and other desktops without a primary selection, middle-click pastes the clipboard again.
 - A zoomed tab unzooms when it's back to one pane. (#1424, thanks @jaklimoff)
 - Ctrl/Cmd-clicking a file link with a line range or a #L anchor opens the file. (#1422, thanks @Ituking)
@@ -112,7 +112,7 @@
 - Mods can set the window title, hear a trackpad pinch (`on_pinch`), and read and replace a script editor's selection. (#681, #788, #923, thanks @emma-campbell, @c3nx and @BernardMora)
 - Mods can stop a folder watch they no longer need. (#878)
 - Mods can read how far each terminal pane is scrolled (`panes()` `scroll`), for example to draw their own "jump to bottom" button. (#1015, thanks @enesbala5)
-- Mods can tell when `herdr-app check` is loading them (`checking()`), to skip starting helpers or writing files during a check. (#1033, #927, thanks @tjbtiller)
+- Mods can tell when `orbix-app check` is loading them (`checking()`), to skip starting helpers or writing files during a check. (#1033, #927, thanks @tjbtiller)
 - On macOS, mods can put a badge on Herdr's Dock icon with `setBadge`, for example how many agents need you. Herdr sets none by default. (#1027, thanks @danicrg)
 - `space.new` and `tab.new` can open without taking the focus. (#602, thanks @claytonfaria)
 - `tab.move` can step a tab left or right (`by: -1` / `by: 1`), so keys.json can bind it directly. (#1040, #1003, thanks @sundarshahi)
@@ -143,7 +143,7 @@
 - An unnamed tab is named after its program. (#892, thanks @akijakya)
 - The spaces list keeps the active space in view, and long space names use the sidebar's width. (#977, #865, thanks @w4rc0n and @SiliconKaiser)
 - A dropped file on another machine's terminal says why it wasn't sent, and mods asking for hc use the core Herdr found. (#811, #825, thanks @sundarshahi)
-- `herdr-app shot` shows the current frame even when the window isn't being drawn, instead of an old one. (#1047, thanks @minatoaquaMK2)
+- `orbix-app shot` shows the current frame even when the window isn't being drawn, instead of an old one. (#1047, thanks @minatoaquaMK2)
 - Text fields paint their selection in the theme's selection color. (#768, thanks @martintrifunov)
 - An agent title starting with a bracket keeps it. (#935, thanks @fryorcraken)
 - The Herdr 98 date and time dialog works. (#940, thanks @renny-ren)
@@ -159,7 +159,7 @@
 
 ### Fixed
 - **On macOS, files and screenshots can be dragged into a terminal.** Dropping a file from Finder works right after typing, and the floating screenshot thumbnail (Cmd+Shift+4) attaches to Claude Code and other programs. (#654, #709, thanks @EliaTogni and @rqres)
-- **On macOS, the + menu no longer shows every agent as "not installed" right after login or a restart,** and `herdr-app check` works then too. When Herdr can't check, it says so instead of calling agents missing.
+- **On macOS, the + menu no longer shows every agent as "not installed" right after login or a restart,** and `orbix-app check` works then too. When Herdr can't check, it says so instead of calling agents missing.
 - **On macOS, reopen older terminals once.** Terminals opened before herdr-core 0.1.20 can still end when Herdr quits, and this update quits Herdr once. Once herdr-core is 0.1.20 or newer (Settings > Updates shows it), close and reopen those terminals, or restart your Mac, and they are safe from then on.
 - **On Linux, Herdr opens on a fresh Ubuntu 26.04 or Fedora 45.** It no longer needs the X11 keyboard library on Wayland. (#839)
 - **A terminal printing a lot of output no longer freezes the whole window.** (#748)
@@ -199,7 +199,7 @@
 
 ### Fixed
 - **Mods no longer all break at once after a while.** Opening Settings, the palette or a picker, or switching layouts, slowly filled up the mods' memory until every mod showed "This view could not be re-rendered". Mods also open faster now. For mod authors: the top of a mod's file now runs once and is shared by all its copies; keep per-copy state in the class.
-- **On macOS, `herdr-app check` no longer leaves a second Herdr icon in the Dock.** Quitting that icon, or switching Herdr off under Background App Activity in Settings, ended every terminal. (#398, thanks @revofusion)
+- **On macOS, `orbix-app check` no longer leaves a second Herdr icon in the Dock.** Quitting that icon, or switching Herdr off under Background App Activity in Settings, ended every terminal. (#398, thanks @revofusion)
 - Cmd+W and Cmd+Shift+W with Settings, the palette or a picker open close that window, not the terminal behind it.
 - A pane that opens while the window is still laying out shows all of its output: a long line could lose its end, on screen and when copied.
 - Layouts you've edited by hand keep all their pieces when a terminal in them ends or can't be reached.
@@ -222,7 +222,7 @@
 - The sidebar rail's items line up. (#453, thanks @log4b)
 - Pressing rename again closes the rename prompt. (#569, thanks @martintrifunov)
 - Idle windows no longer wake every mod 20 times a second. (#548, thanks @abhijit-s)
-- `herdr-app check` no longer touches the running app's shared mod state. (#516, thanks @JJLiebig)
+- `orbix-app check` no longer touches the running app's shared mod state. (#516, thanks @JJLiebig)
 - The terminal menu leaves out pane items where there's no pane, and mods see which terminal has the keyboard. (#553, #554, thanks @thuanlm215)
 
 ## [0.1.13] - 2026-11-04
@@ -350,7 +350,7 @@
 - On Linux, accent keys no longer type a stray character first. (#87, thanks @ruilopesm)
 - On Linux, right-clicking a tab no longer opens the window manager's menu too. (#79, thanks @dev-gvs)
 - `terminal.open` with a command starts in the folder you give it.
-- `herdr-app check` no longer crashes on mods with scrolling lists or layout animations.
+- `orbix-app check` no longer crashes on mods with scrolling lists or layout animations.
 
 ## [0.1.9] - 2026-10-30
 
@@ -406,7 +406,7 @@
   ![Dragging a pane beside another](https://media.herdr.dev/0.1.5/pane-drag.webp)
 - **Ctrl-click a terminal to peek at it.** When an agent mentions another terminal, like t2, Ctrl-click (Cmd on macOS) its address to see it over your tab. Go to jumps there.
   ![Peeking at a terminal an agent mentioned](https://media.herdr.dev/0.1.5/peek.webp)
-- **Agents can see the window.** `herdr-app shot` saves a picture of Herdr as it looks right now, so an agent building a mod can check its work. `herdr-app --skill` and `hc --skill` teach an agent the rest.
+- **Agents can see the window.** `orbix-app shot` saves a picture of Herdr as it looks right now, so an agent building a mod can check its work. `orbix-app --skill` and `hc --skill` teach an agent the rest.
 - **What changed, after every update.** Release notes like these, in Settings → Updates, including versions you skipped.
 
 ### Fixed

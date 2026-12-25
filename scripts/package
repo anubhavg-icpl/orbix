@@ -1,13 +1,13 @@
 #!/bin/bash
 # Builds a release of the app for this machine and packs it:
 #
-#   scripts/package            -> dist/herdr-app-<os>-<arch>.tar.gz
+#   scripts/package            -> dist/orbix-app-<os>-<arch>.tar.gz
 #   scripts/package <triple>   -> the same for another supported Rust target
 #
-# Linux: a folder holding herdr-app and the icon.
+# Linux: a folder holding orbix-app and the icon.
 # macOS: Herdr.app, signed with APPLE_CERTIFICATE_P12 when available,
 # otherwise ad hoc. The notarized DMG is a separate, non-blocking CI job.
-# Windows (Git Bash): a folder holding herdr-app.exe and the icon.
+# Windows (Git Bash): a folder holding orbix-app.exe and the icon.
 # Windows has curl and tar too, so the app updates the same way.
 # No core inside: the installer and the app install the core's own release
 # (distribution/core-version is the oldest core this app works with).
@@ -45,7 +45,7 @@ target="$os-$arch"
 
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1" | cut -d' ' -f1; else shasum -a 256 "$1" | cut -d' ' -f1; fi; }
 
-echo "package: herdr-app $version for $target"
+echo "package: orbix-app $version for $target"
 for notice in LICENSE THIRD-PARTY-NOTICES; do
   [[ -s $notice ]] || { echo "package: $notice is missing or empty" >&2; exit 1; }
 done
@@ -56,23 +56,23 @@ if [[ $os == linux ]]; then export TMPDIR=${TMPDIR:-/var/tmp}; fi
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 mkdir -p dist
-out="dist/herdr-app-$target.tar.gz"
+out="dist/orbix-app-$target.tar.gz"
 if [[ $os == linux || $os == windows ]]; then
-  dir="$work/herdr-app"
+  dir="$work/orbix-app"
   mkdir -p "$dir"
   if [[ $os == windows ]]; then
-    cp "$bin/herdr-app.exe" distribution/uninstall.ps1 "$dir/"
+    cp "$bin/orbix-app.exe" distribution/uninstall.ps1 "$dir/"
   else
-    cp "$bin/herdr-app" "$dir/"
+    cp "$bin/orbix-app" "$dir/"
   fi
-  cp assets/icons/herdr-ui-icon-clean.svg "$dir/herdr-app.svg"
+  cp assets/icons/herdr-ui-icon-clean.svg "$dir/orbix-app.svg"
   cp LICENSE THIRD-PARTY-NOTICES "$dir/"
-  notices_path=herdr-app/THIRD-PARTY-NOTICES
-  tar -czf "$out" -C "$work" herdr-app
+  notices_path=orbix-app/THIRD-PARTY-NOTICES
+  tar -czf "$out" -C "$work" orbix-app
 else
   app="$work/Herdr.app"
   mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
-  cp "$bin/herdr-app" "$app/Contents/MacOS/Herdr"
+  cp "$bin/orbix-app" "$app/Contents/MacOS/Herdr"
   cp assets/icons/Herdr.icns "$app/Contents/Resources/Herdr.icns"
   cp LICENSE THIRD-PARTY-NOTICES "$app/Contents/Resources/"
   notices_path=Herdr.app/Contents/Resources/THIRD-PARTY-NOTICES

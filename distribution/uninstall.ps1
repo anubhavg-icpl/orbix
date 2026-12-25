@@ -11,7 +11,7 @@ function Register-HerdrUninstall($Destination, $Version, $RegistryPath = $herdrU
         $key.SetValue('DisplayVersion', $Version)
         $key.SetValue('Publisher', 'Herdr, Inc.')
         $key.SetValue('InstallLocation', $Destination)
-        $key.SetValue('DisplayIcon', '"' + (Join-Path $Destination 'herdr-app.exe') + '",0')
+        $key.SetValue('DisplayIcon', '"' + (Join-Path $Destination 'orbix-app.exe') + '",0')
         $key.SetValue('UninstallString', $uninstall)
         $key.SetValue('QuietUninstallString', $uninstall + ' -Quiet')
         $key.SetValue('NoModify', 1)
@@ -50,9 +50,9 @@ function Remove-HerdrUserPath($Destination, $RegistryPath) {
     }
 }
 
-function Remove-HerdrApp($Destination, $Menu, $RegistryPath, $EnvironmentPath) {
+function Remove-OrbixApp($Destination, $Menu, $RegistryPath, $EnvironmentPath) {
     $dirs = @($Destination) + @(Get-HerdrInstallArtifacts $Destination | Where-Object PSIsContainer | ForEach-Object FullName)
-    foreach ($process in Get-Process -Name 'herdr-app' -ErrorAction SilentlyContinue) {
+    foreach ($process in Get-Process -Name 'orbix-app' -ErrorAction SilentlyContinue) {
         $path = $process.Path
         if (-not $path -or (Split-Path $path) -notin $dirs) { continue }
         if ($process.CloseMainWindow() -and $process.WaitForExit(3000)) { continue }
@@ -89,7 +89,7 @@ function Remove-HerdrApp($Destination, $Menu, $RegistryPath, $EnvironmentPath) {
 # The source installer and tests use these functions without running removal.
 if ($MyInvocation.InvocationName -eq '.') { return }
 $ErrorActionPreference = 'Stop'
-$dir = Join-Path $env:LOCALAPPDATA 'Programs\herdr-app'
+$dir = Join-Path $env:LOCALAPPDATA 'Programs\orbix-app'
 if ($RegisterVersion) {
     Register-HerdrUninstall $dir $RegisterVersion
     return
@@ -101,7 +101,7 @@ Set-Location -LiteralPath ([IO.Path]::GetTempPath())
 $programs = [Environment]::GetFolderPath('Programs')
 $menu = if ($programs) { Join-Path $programs 'Herdr.lnk' }
 try {
-    Remove-HerdrApp $dir $menu $herdrUninstallKey 'Environment'
+    Remove-OrbixApp $dir $menu $herdrUninstallKey 'Environment'
     if (-not $Quiet) {
         Write-Host 'Herdr was uninstalled. herdr-core is still installed so your terminals can keep running. To remove it too, close your terminals and delete %LOCALAPPDATA%\Programs\herdr-core.'
     }

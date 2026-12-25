@@ -8,7 +8,7 @@ cargo build --release --locked
 app="$HOME/Applications/Herdr.app"
 mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources" "$HOME/.local/bin"
 # Replace atomically so installing does not interrupt a running Herdr.
-cp target/release/herdr-app "$app/Contents/MacOS/Herdr.new"
+cp target/release/orbix-app "$app/Contents/MacOS/Herdr.new"
 mv -f "$app/Contents/MacOS/Herdr.new" "$app/Contents/MacOS/Herdr"
 chmod +x "$app/Contents/MacOS/Herdr"
 cp assets/icons/Herdr.icns "$app/Contents/Resources/Herdr.icns"
@@ -35,6 +35,6 @@ PLIST
 # Finder does not inherit a login shell's PATH; hc must still be discoverable.
 /usr/libexec/PlistBuddy -c "Add :LSEnvironment:PATH string $HOME/.local/bin:/opt/homebrew/bin:$PATH" "$app/Contents/Info.plist"
 codesign --force --sign - "$app"
-ln -sfn "$app/Contents/MacOS/Herdr" "$HOME/.local/bin/herdr-app"
+ln -sfn "$app/Contents/MacOS/Herdr" "$HOME/.local/bin/orbix-app"
 /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app"
 echo "Installed $app. Quit and reopen Herdr to use the new build."

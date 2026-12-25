@@ -1,4 +1,4 @@
-//! The app's own updates. An installed app (Linux: `~/.local/share/herdr-app`,
+//! The app's own updates. An installed app (Linux: `~/.local/share/orbix-app`,
 //! macOS: `Herdr.app`) checks `releases.herdr.dev/app/latest.json` a little
 //! after it opens and every hour, downloads a newer build for this
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
@@ -41,12 +41,12 @@ fn find_root() -> Option<PathBuf> {
         (bundle.extension()? == "app").then(|| bundle.to_path_buf())
     } else {
         // The release folder holds the binary and its icon; cargo's target/ doesn't.
-        dir.join("herdr-app.svg").is_file().then(|| dir.to_path_buf())
+        dir.join("orbix-app.svg").is_file().then(|| dir.to_path_buf())
     }
 }
 
 /// The folder or bundle name inside a release tarball.
-const PACKED: &str = if cfg!(target_os = "macos") { "Herdr.app" } else { "herdr-app" };
+const PACKED: &str = if cfg!(target_os = "macos") { "Herdr.app" } else { "orbix-app" };
 
 fn beside(root: &Path, suffix: &str) -> PathBuf {
     let mut name = root.file_name().unwrap_or_default().to_os_string();
@@ -595,18 +595,18 @@ fn exe_in(app: &Path) -> PathBuf {
     if cfg!(target_os = "macos") {
         app.join("Contents/MacOS/Herdr")
     } else {
-        app.join(format!("herdr-app{}", std::env::consts::EXE_SUFFIX))
+        app.join(format!("orbix-app{}", std::env::consts::EXE_SUFFIX))
     }
 }
 
-/// What `herdr-app --version` says in this folder or bundle (`0.2.0`).
+/// What `orbix-app --version` says in this folder or bundle (`0.2.0`).
 fn version_of(app: &Path) -> Option<String> {
     let out = crate::spawn::command(exe_in(app)).arg("--version").stdin(Stdio::null()).stderr(Stdio::null()).output().ok()?;
     let text = String::from_utf8_lossy(&out.stdout);
     if !out.status.success() {
         return None;
     }
-    text.trim().strip_prefix("herdr-app ").map(str::to_owned)
+    text.trim().strip_prefix("orbix-app ").map(str::to_owned)
 }
 
 /// `a` is a later version than `b` (semver; `0.2.0-rc.1` comes before `0.2.0`).
@@ -757,7 +757,7 @@ fn swap(root: &Path) -> std::io::Result<()> {
 #[cfg(windows)]
 fn register_windows_install(root: &Path) {
     let Some(local) = std::env::var_os("LOCALAPPDATA") else { return };
-    let install = PathBuf::from(local).join("Programs").join("herdr-app");
+    let install = PathBuf::from(local).join("Programs").join("orbix-app");
     if !install.canonicalize().is_ok_and(|path| path == root) {
         return;
     }
@@ -946,7 +946,7 @@ mod tests {
     fn write_version_script(exe: &Path, version: &str) {
         // Write in a child so parallel tests can't fork while the parent holds the executable open for writing.
         run(Command::new("sh")
-            .args(["-c", "printf '#!/bin/sh\\necho herdr-app %s\\n' \"$2\" > \"$1\" && chmod +x \"$1\"", "sh"])
+            .args(["-c", "printf '#!/bin/sh\\necho orbix-app %s\\n' \"$2\" > \"$1\" && chmod +x \"$1\"", "sh"])
             .arg(exe)
             .arg(version)).unwrap();
     }

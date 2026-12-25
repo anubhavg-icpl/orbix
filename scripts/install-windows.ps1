@@ -1,5 +1,5 @@
 # Builds this checkout and installs it for the current Windows user.
-function Install-HerdrAppFiles($Binary, $Icon, $Destination) {
+function Install-OrbixAppFiles($Binary, $Icon, $Destination) {
     $ErrorActionPreference = "Stop"
     $Destination = [IO.Path]::GetFullPath($Destination)
     $stage = "$Destination.install-$([guid]::NewGuid().ToString('N'))"
@@ -7,8 +7,8 @@ function Install-HerdrAppFiles($Binary, $Icon, $Destination) {
     $installed = $false
     try {
         New-Item -ItemType Directory -Path $stage -Force | Out-Null
-        Copy-Item -LiteralPath $Binary -Destination "$stage\herdr-app.exe"
-        Copy-Item -LiteralPath $Icon -Destination "$stage\herdr-app.svg"
+        Copy-Item -LiteralPath $Binary -Destination "$stage\orbix-app.exe"
+        Copy-Item -LiteralPath $Icon -Destination "$stage\orbix-app.svg"
         Copy-Item -LiteralPath "$PSScriptRoot\..\distribution\uninstall.ps1" -Destination $stage
         # Renaming the folder leaves an already running app alive.
         if (Test-Path -LiteralPath $Destination) {
@@ -49,9 +49,9 @@ Push-Location "$PSScriptRoot\.."
 try {
     cargo build --release --locked --target-dir target
     if ($LASTEXITCODE) { throw "Herdr build failed (exit $LASTEXITCODE)." }
-    $dir = Join-Path $env:LOCALAPPDATA "Programs\herdr-app"
-    Install-HerdrAppFiles "target\release\herdr-app.exe" "assets\icons\herdr-ui-icon-clean.svg" $dir
-    $version = cargo pkgid --locked -p herdr-app
+    $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
+    Install-OrbixAppFiles "target\release\orbix-app.exe" "assets\icons\herdr-ui-icon-clean.svg" $dir
+    $version = cargo pkgid --locked -p orbix-app
     if ($LASTEXITCODE) { throw "Could not read Herdr's package version (exit $LASTEXITCODE)." }
 } finally {
     Pop-Location
@@ -59,7 +59,7 @@ try {
 
 $menu = Join-Path ([Environment]::GetFolderPath("Programs")) "Herdr.lnk"
 $link = (New-Object -ComObject WScript.Shell).CreateShortcut($menu)
-$link.TargetPath = Join-Path $dir "herdr-app.exe"
+$link.TargetPath = Join-Path $dir "orbix-app.exe"
 $link.WorkingDirectory = $env:USERPROFILE
 $link.Description = "Terminals and coding agents that keep running"
 $link.Save()
@@ -80,4 +80,4 @@ try {
 }
 if (($env:Path -split ";") -notcontains $dir) { $env:Path += ";$dir" }
 Register-HerdrUninstall $dir ($version -replace '^.*#(?:.*@)?', '')
-Write-Host "Installed herdr-app. Quit and reopen Herdr to use the new build."
+Write-Host "Installed orbix-app. Quit and reopen Herdr to use the new build."

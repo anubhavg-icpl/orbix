@@ -22,10 +22,10 @@ pub fn install_cli_link() {
     if let Err(e) = std::thread::Builder::new().name("cli-link".into()).spawn(|| {
         let result = std::env::current_exe().and_then(|exe| cli_link::ensure(&crate::mods::home(), &exe));
         if let Err(e) = result {
-            tracing::warn!("cannot install herdr-app CLI link: {e}");
+            tracing::warn!("cannot install orbix-app CLI link: {e}");
         }
     }) {
-        tracing::warn!("cannot start herdr-app CLI setup: {e}");
+        tracing::warn!("cannot start orbix-app CLI setup: {e}");
     }
 }
 
@@ -479,7 +479,7 @@ mod tests {
 
     /// Folders under a fresh temp root, each holding the named (empty) programs.
     fn bin_dirs(test: &str, dirs: &[(&str, &[&str])]) -> PathBuf {
-        let root = std::env::temp_dir().join(format!("herdr-app-core-path-{test}-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-app-core-path-{test}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         for (dir, programs) in dirs {
             std::fs::create_dir_all(root.join(dir)).unwrap();

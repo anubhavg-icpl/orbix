@@ -19,7 +19,7 @@ body:
     id: version
     attributes:
       label: Herdr version
-      description: Find it in Settings or run herdr-app --version.
+      description: Find it in Settings or run orbix-app --version.
     validations:
       required: true
   - type: input

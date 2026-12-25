@@ -3,7 +3,7 @@
 #
 #   curl -fsSL https://releases.herdr.dev/app/install.sh | sh
 #
-# Linux: the app into ~/.local/share/herdr-app, `herdr-app` in ~/.local/bin,
+# Linux: the app into ~/.local/share/orbix-app, `orbix-app` in ~/.local/bin,
 # a launcher entry and icon. macOS: Herdr.app into ~/Applications, keeping
 # its release signature intact (ad hoc for unsigned/dev builds). The core, with its
 # own installer, into ~/.local/bin/herdr-core (and `hc`) only if none is
@@ -61,7 +61,7 @@ version=$(tr -d '\n ' < "$tmp/latest.json" | sed -n 's/^{"version":"\([^"]*\)".*
 # use are marked: one with a query or fragment (a mirror's signed URL) is
 # fetched exactly as the manifest gives it.
 src=install
-for have in "${XDG_DATA_HOME:-$HOME/.local/share}/herdr-app" "$HOME/Applications/Herdr.app" /Applications/Herdr.app; do
+for have in "${XDG_DATA_HOME:-$HOME/.local/share}/orbix-app" "$HOME/Applications/Herdr.app" /Applications/Herdr.app; do
   if [ -e "$have" ]; then src=reinstall; fi
 done
 case $url in
@@ -78,25 +78,25 @@ mkdir -p "$bin"
 
 if [ "$os" = linux ]; then
   data=${XDG_DATA_HOME:-$HOME/.local/share}
-  home="$data/herdr-app"
+  home="$data/orbix-app"
   mkdir -p "$data"
   rm -rf "$home.new"
-  mv "$tmp/herdr-app" "$home.new"
+  mv "$tmp/orbix-app" "$home.new"
   rm -rf "$home"
   mv "$home.new" "$home"
-  ln -sfn "$home/herdr-app" "$bin/herdr-app"
+  ln -sfn "$home/orbix-app" "$bin/orbix-app"
   mkdir -p "$data/applications" "$data/icons/hicolor/scalable/apps"
-  cp "$home/herdr-app.svg" "$data/icons/hicolor/scalable/apps/herdr-app.svg"
-  cat > "$data/applications/herdr-app.desktop" <<EOF
+  cp "$home/orbix-app.svg" "$data/icons/hicolor/scalable/apps/orbix-app.svg"
+  cat > "$data/applications/orbix-app.desktop" <<EOF
 [Desktop Entry]
 Type=Application
 Name=Herdr
 Comment=Terminals and coding agents that keep running
-Exec=$bin/herdr-app
-Icon=herdr-app
+Exec=$bin/orbix-app
+Icon=orbix-app
 Terminal=false
 Categories=Development;
-StartupWMClass=herdr-app
+StartupWMClass=orbix-app
 EOF
   command -v update-desktop-database >/dev/null 2>&1 && update-desktop-database "$data/applications" 2>/dev/null || true
   [ -f "$data/icons/hicolor/icon-theme.cache" ] && gtk-update-icon-cache -f -t "$data/icons/hicolor" >/dev/null 2>&1 || true
@@ -130,7 +130,7 @@ else
   fi
   rm -rf "$app"
   mv "$tmp/Herdr.app" "$app"
-  ln -sfn "$app/Contents/MacOS/Herdr" "$bin/herdr-app"
+  ln -sfn "$app/Contents/MacOS/Herdr" "$bin/orbix-app"
   /System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister -f "$app" 2>/dev/null || true
 fi
 
@@ -140,8 +140,8 @@ if [ ! -e "$bin/herdr-core" ] && ! command -v herdr-core >/dev/null 2>&1; then
   curl -fsSL "$releases/core/install.sh" | HC_INSTALL_DIR="$bin" HERDR_RELEASES_URL="$releases" sh || say "herdr-core didn't install; Herdr will offer it when it opens."
 fi
 
-say "Herdr is installed. Open it from your apps, or run: herdr-app"
+say "Herdr is installed. Open it from your apps, or run: orbix-app"
 case ":$PATH:" in
   *":$bin:"*) ;;
-  *) say "Add $bin to your PATH to use herdr-app and hc from a terminal." ;;
+  *) say "Add $bin to your PATH to use orbix-app and hc from a terminal." ;;
 esac

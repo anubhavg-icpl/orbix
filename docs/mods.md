@@ -18,8 +18,8 @@ A mod can add its own entries to the command palette with a `palette` list in it
 Save to reload. Check for errors, even when the old screen still looks fine.
 
 ```sh
-herdr-app check ~/.config/herdr-app/mods/my-panel
-herdr-app status
+orbix-app check ~/.config/orbix-app/mods/my-panel
+orbix-app status
 ```
 
 The check loads a mod and renders it once. It does not replace looking at the result in the window.

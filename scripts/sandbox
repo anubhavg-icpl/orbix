@@ -7,7 +7,7 @@
 #
 #   scripts/sandbox up            build, start the display, the core and the window
 #   scripts/sandbox restart       rebuild and restart the window (terminals live on)
-#   scripts/sandbox do <action> [json]   / status   drive it (herdr-app do / status)
+#   scripts/sandbox do <action> [json]   / status   drive it (orbix-app do / status)
 #   scripts/sandbox shot [file]   screenshot of the window
 #   scripts/sandbox move|click|drag|type|key|hold|release ...   fake input (window px, see sandbox-input.py)
 #   scripts/sandbox log           the window's log
@@ -16,13 +16,13 @@
 #   scripts/sandbox down          stop everything and delete it
 #
 # HERDR_APP_SANDBOX=<name> runs a second one side by side. HERDR_APP_BIN runs
-# another herdr-app (an installed copy, to try updates) instead of this build.
+# another orbix-app (an installed copy, to try updates) instead of this build.
 # HERDR_APP_SANDBOX_USER_HOME gives the window a separate OS home.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
 name=${HERDR_APP_SANDBOX:-sandbox}
-root=/var/tmp/herdr-app-$name
+root=/var/tmp/orbix-app-$name
 # A worktree can have the same name as its sandbox. In particular, down
 # must never treat that checkout as disposable.
 if [[ -e $root/.git ]]; then root=$root-sandbox; fi
@@ -30,8 +30,8 @@ if [[ -e $root/.git ]]; then
   echo "sandbox directory is a git checkout: $root" >&2
   exit 1
 fi
-bin=${HERDR_APP_BIN:-$here/../target/debug/herdr-app}
-export HC_SESSION=herdr-app-$name HERDR_APP_HOME=$root/home
+bin=${HERDR_APP_BIN:-$here/../target/debug/orbix-app}
+export HC_SESSION=orbix-app-$name HERDR_APP_HOME=$root/home
 # The core's state (machines, terminals) lives and dies with the sandbox:
 # a machine added in one run must not follow the next one there.
 export XDG_STATE_HOME=$root/state
@@ -47,7 +47,7 @@ start_display() {
   mkdir -p "$root"
   if [[ -f $root/xpid ]] && kill -0 "$(cat "$root/xpid")" 2>/dev/null; then return 0; fi
   rm -f "$root/weston.log" "$root/display"
-  weston --backend=headless --xwayland --socket="herdr-app-$name" --width=1400 --height=900 \
+  weston --backend=headless --xwayland --socket="orbix-app-$name" --width=1400 --height=900 \
     --log="$root/weston.log" >/dev/null 2>&1 &
   echo $! >"$root/xpid"
   for _ in $(seq 50); do
