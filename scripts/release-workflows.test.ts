@@ -41,7 +41,7 @@ describe("official publishing workflow boundaries", () => {
     }
     expect(adminGate.run).toContain('"$GITHUB_ACTOR" "$GITHUB_TRIGGERING_ACTOR"');
     expect(adminGate.env.GH_TOKEN).toBe("${{ github.token }}");
-    expect(adminGate.run).not.toContain("ogulcancelik");
+    expect(adminGate.run).not.toMatch(/collaborators\/[a-z0-9-]+\/permission/);
   });
 
   test("release arguments are not interpolated into executable shell text", () => {

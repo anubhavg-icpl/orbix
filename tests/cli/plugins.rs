@@ -1043,7 +1043,7 @@ command = ["sh", "-c", "echo bootstrap"]
     fs::write(
         &git_config,
         format!(
-            "[url \"file://{}\"]\n    insteadOf = https://github.com/ogulcancelik/orbix-plugin-examples.git\n",
+            "[url \"file://{}\"]\n    insteadOf = https://github.com/octocat/plugin-examples.git\n",
             source_repo.display()
         ),
     )
@@ -1061,7 +1061,7 @@ command = ["sh", "-c", "echo bootstrap"]
             "--yes",
             "--ref",
             "v0.43.0",
-            "ogulcancelik/orbix-plugin-examples/worktree-bootstrap",
+            "octocat/plugin-examples/worktree-bootstrap",
         ],
         &[
             ("GIT_CONFIG_GLOBAL", &git_config),
@@ -1084,8 +1084,8 @@ command = ["sh", "-c", "echo bootstrap"]
     let plugin = &listed["result"]["plugins"][0];
     assert_eq!(plugin["plugin_id"], "example.worktree-bootstrap");
     assert_eq!(plugin["source"]["kind"], "github");
-    assert_eq!(plugin["source"]["owner"], "ogulcancelik");
-    assert_eq!(plugin["source"]["repo"], "orbix-plugin-examples");
+    assert_eq!(plugin["source"]["owner"], "octocat");
+    assert_eq!(plugin["source"]["repo"], "plugin-examples");
     assert_eq!(plugin["source"]["subdir"], "worktree-bootstrap");
     assert_eq!(plugin["source"]["requested_ref"], "v0.43.0");
     assert!(plugin["source"]["resolved_commit"].as_str().is_some());
@@ -1179,7 +1179,7 @@ command = ["sh", "-c", "echo should-not-install"]
     fs::write(
         &git_config,
         format!(
-            "[url \"file://{}\"]\n    insteadOf = https://github.com/ogulcancelik/orbix-plugin-examples.git\n",
+            "[url \"file://{}\"]\n    insteadOf = https://github.com/octocat/plugin-examples.git\n",
             source_repo.display()
         ),
     )
@@ -1193,7 +1193,7 @@ command = ["sh", "-c", "echo should-not-install"]
             "plugins",
             "plugin",
             "install",
-            "ogulcancelik/orbix-plugin-examples/build-fail",
+            "octocat/plugin-examples/build-fail",
             "--yes",
         ],
         &[("GIT_CONFIG_GLOBAL", &git_config)],
@@ -1275,7 +1275,7 @@ command = ["sh", "-c", "echo should-not-install"]
     fs::write(
         &git_config,
         format!(
-            "[url \"file://{}\"]\n    insteadOf = https://github.com/ogulcancelik/orbix-plugin-examples.git\n",
+            "[url \"file://{}\"]\n    insteadOf = https://github.com/octocat/plugin-examples.git\n",
             source_repo.display()
         ),
     )
@@ -1289,7 +1289,7 @@ command = ["sh", "-c", "echo should-not-install"]
             "plugins",
             "plugin",
             "install",
-            "ogulcancelik/orbix-plugin-examples/missing-tool",
+            "octocat/plugin-examples/missing-tool",
             "--yes",
         ],
         &[("GIT_CONFIG_GLOBAL", &git_config)],
@@ -1384,7 +1384,7 @@ EOF
     fs::write(
         &git_config,
         format!(
-            "[url \"file://{}\"]\n    insteadOf = https://github.com/ogulcancelik/orbix-plugin-examples.git\n",
+            "[url \"file://{}\"]\n    insteadOf = https://github.com/octocat/plugin-examples.git\n",
             source_repo.display()
         ),
     )
@@ -1398,7 +1398,7 @@ EOF
             "plugins",
             "plugin",
             "install",
-            "ogulcancelik/orbix-plugin-examples/manifest-mutator",
+            "octocat/plugin-examples/manifest-mutator",
             "--yes",
         ],
         &[("GIT_CONFIG_GLOBAL", &git_config)],

@@ -5640,14 +5640,14 @@ function Get-Process {
         });
         let candidates = remote_orbixs_from_path_discovery(
             &remote_orbix,
-            "/home/can/.local/share/mise/shims/orbix\n/home/can/.local/share/mise/installs/orbix/0.7.1/bin/orbix\n",
+            "/home/user/.local/share/mise/shims/orbix\n/home/user/.local/share/mise/installs/orbix/0.7.1/bin/orbix\n",
         );
 
         assert_eq!(candidates.len(), 1);
         assert_eq!(
             candidates[0].executable,
             RemoteExecutable::PosixShellPath(
-                "/home/can/.local/share/mise/installs/orbix/0.7.1/bin/orbix".to_string()
+                "/home/user/.local/share/mise/installs/orbix/0.7.1/bin/orbix".to_string()
             )
         );
     }
@@ -5728,7 +5728,7 @@ function Get-Process {
     #[test]
     fn remote_shell_path_warning_accepts_managed_install() {
         assert!(remote_shell_resolves_managed_install(
-            "/home/can/.local/bin/orbix\n"
+            "/home/user/.local/bin/orbix\n"
         ));
         assert!(remote_shell_resolves_managed_install(
             "/Users/can/.local/bin/orbix\n"

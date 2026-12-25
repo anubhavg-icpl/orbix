@@ -1489,34 +1489,33 @@ mod tests {
 
     #[test]
     fn github_plugin_source_parses_root_repo() {
-        let source = GithubPluginSource::parse("ogulcancelik/orbix-plugin-examples").unwrap();
-        assert_eq!(source.owner, "ogulcancelik");
-        assert_eq!(source.repo, "orbix-plugin-examples");
+        let source = GithubPluginSource::parse("octocat/plugin-examples").unwrap();
+        assert_eq!(source.owner, "octocat");
+        assert_eq!(source.repo, "plugin-examples");
         assert_eq!(source.subdir, None);
         assert_eq!(
             source.remote_url(),
-            "https://github.com/ogulcancelik/orbix-plugin-examples.git"
+            "https://github.com/octocat/plugin-examples.git"
         );
     }
 
     #[test]
     fn github_plugin_source_parses_subdir() {
         let source =
-            GithubPluginSource::parse("ogulcancelik/orbix-plugin-examples/worktree-bootstrap")
-                .unwrap();
-        assert_eq!(source.owner, "ogulcancelik");
-        assert_eq!(source.repo, "orbix-plugin-examples");
+            GithubPluginSource::parse("octocat/plugin-examples/worktree-bootstrap").unwrap();
+        assert_eq!(source.owner, "octocat");
+        assert_eq!(source.repo, "plugin-examples");
         assert_eq!(source.subdir.as_deref(), Some("worktree-bootstrap"));
     }
 
     #[test]
     fn github_plugin_source_rejects_non_shorthand_sources() {
         for source in [
-            "https://github.com/ogulcancelik/orbix-plugin-examples",
-            "git@github.com:ogulcancelik/orbix-plugin-examples.git",
-            "ogulcancelik",
-            "ogulcancelik/orbix-plugin-examples/../bad",
-            "ogulcancelik/orbix-plugin-examples//bad",
+            "https://github.com/octocat/plugin-examples",
+            "git@github.com:octocat/plugin-examples.git",
+            "octocat",
+            "octocat/plugin-examples/../bad",
+            "octocat/plugin-examples//bad",
         ] {
             assert!(
                 GithubPluginSource::parse(source).is_err(),
@@ -1528,19 +1527,18 @@ mod tests {
     #[test]
     fn github_source_lookup_matches_installed_plugin_source() {
         let source =
-            GithubPluginSource::parse("ogulcancelik/orbix-plugin-examples/agent-telegram-notify")
-                .unwrap();
+            GithubPluginSource::parse("octocat/plugin-examples/agent-telegram-notify").unwrap();
         let plugins = vec![
             github_plugin(
                 "examples.github-link-preview",
-                "ogulcancelik",
-                "orbix-plugin-examples",
+                "octocat",
+                "plugin-examples",
                 Some("github-link-preview"),
             ),
             github_plugin(
                 "examples.agent-telegram-notify",
-                "ogulcancelik",
-                "orbix-plugin-examples",
+                "octocat",
+                "plugin-examples",
                 Some("agent-telegram-notify"),
             ),
         ];
@@ -1551,11 +1549,11 @@ mod tests {
 
     #[test]
     fn github_source_lookup_requires_exact_subdir() {
-        let source = GithubPluginSource::parse("ogulcancelik/orbix-plugin-examples").unwrap();
+        let source = GithubPluginSource::parse("octocat/plugin-examples").unwrap();
         let plugins = vec![github_plugin(
             "examples.agent-telegram-notify",
-            "ogulcancelik",
-            "orbix-plugin-examples",
+            "octocat",
+            "plugin-examples",
             Some("agent-telegram-notify"),
         )];
 
@@ -1564,11 +1562,11 @@ mod tests {
 
     #[test]
     fn github_source_lookup_ignores_owner_and_repo_case() {
-        let source = GithubPluginSource::parse("OGULCANCELIK/ORBIX-PLUGIN-EXAMPLES").unwrap();
+        let source = GithubPluginSource::parse("OCTOCAT/PLUGIN-EXAMPLES").unwrap();
         let plugins = vec![github_plugin(
             "examples.root",
-            "ogulcancelik",
-            "orbix-plugin-examples",
+            "octocat",
+            "plugin-examples",
             None,
         )];
 
@@ -1580,13 +1578,8 @@ mod tests {
 
     #[test]
     fn github_source_lookup_ignores_local_plugins() {
-        let source = GithubPluginSource::parse("ogulcancelik/orbix-plugin-examples").unwrap();
-        let mut plugin = github_plugin(
-            "examples.local",
-            "ogulcancelik",
-            "orbix-plugin-examples",
-            None,
-        );
+        let source = GithubPluginSource::parse("octocat/plugin-examples").unwrap();
+        let mut plugin = github_plugin("examples.local", "octocat", "plugin-examples", None);
         plugin.source = PluginSourceInfo::default();
 
         assert!(plugin_by_github_source([plugin], &source).is_none());

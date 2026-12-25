@@ -935,7 +935,7 @@ mod tests {
             .unwrap()
             .join("other-build/orbix");
         for binary in [
-            Path::new("/home/can/.local/bin/orbix"),
+            Path::new("/home/user/.local/bin/orbix"),
             Path::new("/tmp/other-checkout/target/debug/orbix"),
             nested_build.as_path(),
             sibling_build.as_path(),

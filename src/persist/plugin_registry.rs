@@ -253,8 +253,8 @@ mod tests {
         entry.enabled = false;
         entry.source = crate::api::schema::PluginSourceInfo {
             kind: crate::api::schema::PluginSourceKind::Github,
-            owner: Some("ogulcancelik".into()),
-            repo: Some("orbix-plugin-examples".into()),
+            owner: Some("octocat".into()),
+            repo: Some("plugin-examples".into()),
             subdir: Some("worktree-bootstrap".into()),
             requested_ref: Some("main".into()),
             resolved_commit: Some("abc123".into()),
@@ -292,7 +292,7 @@ mod tests {
             result[0].source.kind,
             crate::api::schema::PluginSourceKind::Github
         );
-        assert_eq!(result[0].source.owner.as_deref(), Some("ogulcancelik"));
+        assert_eq!(result[0].source.owner.as_deref(), Some("octocat"));
         assert!(result[0].warnings.is_empty());
     }
 
