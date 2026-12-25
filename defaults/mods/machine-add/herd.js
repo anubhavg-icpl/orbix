@@ -294,12 +294,12 @@ export class HerdAdd {
     const start = card(t).border_color(t.accent + "55")
       .child(text(t, "First computer"))
       .child(div().font_semibold().child("Start a new herd"))
-      .child(text(t, "Sign in with GitHub or Google in your browser. Free hosted relays included."))
+      .child(text(t, "Sign in through your browser. orbix-core opens the sign-in page of the relay host it is configured for."))
       .child(h_flex().gap(8).items_end().child(field(t, "Device name", this.startName))
-        .child(button(t, "herd-login", "Sign in with Orbix Cloud ↗", (_e, cx) => this.login(cx),
+        .child(button(t, "herd-login", "Sign in ↗", (_e, cx) => this.login(cx),
           { primary: true, disabled: this.loginPending || this.busy })))
       .when(this.loginPending, el => el.child(h_flex().gap(8).items_center().p(8).rounded(6).bg(t.blocked + "14")
-        .child(text(t, this.approval ? "Waiting for browser approval…" : "Opening Orbix Cloud…").flex_1())
+        .child(text(t, this.approval ? "Waiting for browser approval…" : "Opening the sign-in page…").flex_1())
         .when(Boolean(this.approval), row => row.child(div().font_semibold().child(this.approval.user_code)))
         .child(button(t, "herd-login-cancel", "Cancel", (_e, cx) => this.cancelApproval(cx), { disabled: this.cancellingLogin }))));
     return v_flex().gap(10)

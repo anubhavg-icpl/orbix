@@ -428,7 +428,7 @@ test("Settings saves Windows as no distro", async () => {
   expect(JSON.parse(disk.raw!)).toEqual({ font: "Geist" });
 });
 
-test("Your herd keeps the paused cloud link and gates setup and invites by core state", () => {
+test("Your herd names the relay kind and gates setup and invites by core state", () => {
   const view = new Settings();
   const t = { dim: "#aaa", working: "#aa0", border: "#333", background: "#111" };
   record = true;
@@ -436,11 +436,12 @@ test("Your herd keeps the paused cloud link and gates setup and invites by core 
     view.herd = { joined: true, admin: true, relay_state: "cut", sync_state: "connected" };
     let tree = view.herdStatus(t);
     expect(Array.from(renderedItems(tree))).toContain("Relay access paused");
-    expect(control(tree, "st-herd-cloud")?.click).toBeDefined();
+    expect(Array.from(renderedItems(tree))).toContain("Check your account to restore relay access.");
     expect(control(view.machineHeaderAction(t), "st-herd-invite")?.click).toBeDefined();
 
-    view.herd = { joined: true, admin: false, mode: "hosted", sync_state: "connected" };
+    view.herd = { joined: true, admin: false, mode: "hosted", sync_state: "connected", relays: ["https://relay.example/"] };
     tree = view.herdStatus(t);
+    expect(Array.from(renderedItems(tree))).toContain("Hosted · relay.example");
     expect(control(view.machineHeaderAction(t), "st-herd-invite")?.click).toBeDefined();
     expect(Array.from(renderedItems(tree))).toContain("Limited access · only herd admins can invite devices and manage access.");
 
