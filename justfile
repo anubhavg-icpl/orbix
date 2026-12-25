@@ -180,8 +180,8 @@ pre-release-check:
     just bench-render-scale
     just bench-release-smoke
     @echo "release review required: investigate material render-scaling regressions before publishing."
-    @echo "release review required: update skills/herdr/SKILL.md for this stable release so it matches the current CLI, IDs, agent lifecycle semantics, and safety guidance."
-    @echo "release policy: do not update skills/herdr/SKILL.md between stable releases; preview builds keep the latest stable skill."
+    @echo "release review required: update skills/orbix/SKILL.md for this stable release so it matches the current CLI, IDs, agent lifecycle semantics, and safety guidance."
+    @echo "release policy: do not update skills/orbix/SKILL.md between stable releases; preview builds keep the latest stable skill."
 
 # Publish a preview by pushing an admin-owned tag at the selected source commit.
 preview $ref='HEAD':
@@ -200,10 +200,10 @@ release-prepare $version $preview:
         echo "error: version must look like 0.6.6 without a v prefix"; \
         exit 1; \
     }
-    @if ! git diff --quiet -- . ':(exclude)skills/herdr/SKILL.md' || \
-        ! git diff --cached --quiet -- . ':(exclude)skills/herdr/SKILL.md' || \
+    @if ! git diff --quiet -- . ':(exclude)skills/orbix/SKILL.md' || \
+        ! git diff --cached --quiet -- . ':(exclude)skills/orbix/SKILL.md' || \
         [ -n "$(git ls-files --others --exclude-standard)" ]; then \
-        echo "error: commit all changes except skills/herdr/SKILL.md first"; \
+        echo "error: commit all changes except skills/orbix/SKILL.md first"; \
         exit 1; \
     fi
     @git fetch origin master --tags
@@ -218,7 +218,7 @@ release-prepare $version $preview:
     sed -i.bak "s/^version = \".*\"/version = \"$version\"/" Cargo.toml && rm -f Cargo.toml.bak
     cargo update -p orbix --offline
     just check
-    git add CHANGELOG.md docs/next/CHANGELOG.md Cargo.toml Cargo.lock skills/herdr/SKILL.md
+    git add CHANGELOG.md docs/next/CHANGELOG.md Cargo.toml Cargo.lock skills/orbix/SKILL.md
     git diff --cached --quiet || git commit -m "release: v$version"
     python3 scripts/release.py check-source --preview "$preview"
     @echo "v$version release commit prepared. Review it, then run: just release-publish $version $preview"

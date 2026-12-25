@@ -14,7 +14,7 @@ RELEASE_FILES = {
     "docs/next/README.md",
     "docs/next/README.zh-CN.md",
     "docs/next/product-announcement.json",
-    "skills/herdr/SKILL.md",
+    "skills/orbix/SKILL.md",
 }
 ASSETS = {
     "herdr-linux-x86_64",

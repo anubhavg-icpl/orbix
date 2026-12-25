@@ -23,7 +23,7 @@ class ReleaseTests(unittest.TestCase):
         self.put("Cargo.lock", 'version = 4\n[[package]]\nname = "herdr"\nversion = "1.0.0"\n[[package]]\nname = "serde"\nversion = "1.0.0"\n')
         self.put("src/main.rs", "fn main() {}\n")
         self.put("docs/next/CHANGELOG.md", "# Changelog\n")
-        self.put("skills/herdr/SKILL.md", "Stable skill\n")
+        self.put("skills/orbix/SKILL.md", "Stable skill\n")
         self.put("docs/next/website/src/content/docs/obsolete.mdx", "Old page\n")
         self.put("distribution/latest.json", json.dumps({"version": "1.0.0"}))
         self.put("scripts/release.py", "# promotion tooling\n")
@@ -98,7 +98,7 @@ class ReleaseTests(unittest.TestCase):
                 release.validate_diff(self.preview, self.commit("symlink"))
 
     def test_required_release_files_cannot_be_deleted_but_website_pages_can(self):
-        for path in ("docs/next/CHANGELOG.md", "skills/herdr/SKILL.md"):
+        for path in ("docs/next/CHANGELOG.md", "skills/orbix/SKILL.md"):
             with self.subTest(path=path):
                 self.git("reset", "--hard", self.preview)
                 self.git("rm", path)
