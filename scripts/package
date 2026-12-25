@@ -49,8 +49,8 @@ echo "package: orbix-app $version for $target"
 for notice in LICENSE THIRD-PARTY-NOTICES; do
   [[ -s $notice ]] || { echo "package: $notice is missing or empty" >&2; exit 1; }
 done
-# Only release builds update themselves (src/update.rs).
-ORBIX_APP_RELEASE=1 cargo build --release --locked ${triple:+--target "$triple"}
+# The app updates itself only when ORBIX_RELEASES_URL names a release server (src/update.rs).
+cargo build --release --locked ${triple:+--target "$triple"}
 
 if [[ $os == linux ]]; then export TMPDIR=${TMPDIR:-/var/tmp}; fi
 work=$(mktemp -d)
