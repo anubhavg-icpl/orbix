@@ -9,7 +9,7 @@ Seeds a running herdr server with navigator demo workspaces, tabs, panes,
 and fake agent states for recording the session navigator.
 
 Environment:
-  ORBIX_NAV_SOCKET_PATH  API socket to target. Defaults to $HOME/.config/herdr-dev/herdr.sock.
+  ORBIX_NAV_SOCKET_PATH  API socket to target. Defaults to $HOME/.config/orbix-dev/orbix.sock.
   ORBIX_NAV_CWD          Workspace cwd for created panes. Defaults to the repo root.
   ORBIX_NAV_BIN          Herdr binary to call. Defaults to cargo run from the repo.
 USAGE
@@ -38,8 +38,8 @@ script_dir="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
 repo_dir="$(cd -- "$script_dir/.." && pwd)"
 workspace_cwd="${ORBIX_NAV_CWD:-$repo_dir}"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
-dev_socket="$config_home/herdr-dev/herdr.sock"
-main_socket="$config_home/herdr/herdr.sock"
+dev_socket="$config_home/orbix-dev/orbix.sock"
+main_socket="$config_home/orbix/orbix.sock"
 export ORBIX_SOCKET_PATH="${ORBIX_NAV_SOCKET_PATH:-$dev_socket}"
 
 if [[ "$allow_main" != 1 && "$ORBIX_SOCKET_PATH" == "$main_socket" ]]; then

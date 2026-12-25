@@ -47,24 +47,24 @@ run_herdr() {
 session_dir() {
   local session="$1"
   if [[ "$session" == "default" ]]; then
-    printf '%s/herdr-dev' "$CONFIG_HOME"
+    printf '%s/orbix-dev' "$CONFIG_HOME"
   else
-    printf '%s/herdr-dev/sessions/%s' "$CONFIG_HOME" "$session"
+    printf '%s/orbix-dev/sessions/%s' "$CONFIG_HOME" "$session"
   fi
 }
 
 api_socket() {
-  printf '%s/herdr.sock' "$(session_dir "$1")"
+  printf '%s/orbix.sock' "$(session_dir "$1")"
 }
 
 client_socket() {
-  printf '%s/herdr-client.sock' "$(session_dir "$1")"
+  printf '%s/orbix-client.sock' "$(session_dir "$1")"
 }
 
 assert_smoke_socket() {
   local socket="$1"
   case "$socket" in
-    "$CONFIG_HOME"/herdr-dev/herdr.sock | "$CONFIG_HOME"/herdr-dev/sessions/*/herdr.sock)
+    "$CONFIG_HOME"/orbix-dev/orbix.sock | "$CONFIG_HOME"/orbix-dev/sessions/*/orbix.sock)
       ;;
     *)
       echo "refusing to use non-smoke socket: $socket" >&2
@@ -182,8 +182,8 @@ echo "using herdr: $ORBIX_BIN"
 echo "smoke base: $BASE"
 
 cargo build --locked --manifest-path "$ROOT/Cargo.toml" >/dev/null
-mkdir -p "$CONFIG_HOME/herdr-dev" "$RUNTIME_DIR" "$STATE_DIR"
-printf 'onboarding = false\n' > "$CONFIG_HOME/herdr-dev/config.toml"
+mkdir -p "$CONFIG_HOME/orbix-dev" "$RUNTIME_DIR" "$STATE_DIR"
+printf 'onboarding = false\n' > "$CONFIG_HOME/orbix-dev/config.toml"
 
 for session in "${sessions[@]}"; do
   echo "starting smoke session $session at $(api_socket "$session")"

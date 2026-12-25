@@ -529,10 +529,10 @@ mod tests {
     fn session_fixture(name: &str) -> &'static str {
         match name {
             "current-herdr" => {
-                include_str!("../../tests/fixtures/session/current-herdr-session.json")
+                include_str!("../../tests/fixtures/session/current-orbix-session.json")
             }
-            "current-herdr-dev" => {
-                include_str!("../../tests/fixtures/session/current-herdr-dev-session.json")
+            "current-orbix-dev" => {
+                include_str!("../../tests/fixtures/session/current-orbix-dev-session.json")
             }
             "legacy-pre-tabs-v2" => {
                 include_str!("../../tests/fixtures/session/legacy-pre-tabs-v2.json")
@@ -634,7 +634,7 @@ mod tests {
     #[test]
     fn layout_fingerprint_survives_json_round_trip() {
         let mut snapshot = parse_snapshot(include_str!(
-            "../../tests/fixtures/session/current-herdr-session.json"
+            "../../tests/fixtures/session/current-orbix-session.json"
         ))
         .unwrap();
         snapshot.collapsed_space_keys = ["z", "a", "m"].map(String::from).into();
@@ -797,7 +797,7 @@ mod tests {
 
     #[test]
     fn current_dev_session_fixture_parses_additive_fields() {
-        let snap = parse_snapshot(session_fixture("current-herdr-dev")).unwrap();
+        let snap = parse_snapshot(session_fixture("current-orbix-dev")).unwrap();
 
         assert_eq!(snap.version, 3);
         assert_eq!(snap.workspaces.len(), 2);

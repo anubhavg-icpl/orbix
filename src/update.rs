@@ -841,7 +841,7 @@ fn windows_installed_herdr_exe_path() -> Result<PathBuf, String> {
         .ok_or("LOCALAPPDATA is not set; cannot locate Herdr install")?;
     Ok(PathBuf::from(local_app_data)
         .join("Programs")
-        .join("Herdr")
+        .join("Orbix")
         .join("bin")
         .join("orbix.exe"))
 }
@@ -2887,7 +2887,7 @@ mod tests {
         assert!(kept_server_notice_lines(&[], "0.10.0").is_empty());
 
         let socket_override = KeptServer {
-            label: "/tmp/herdr.sock",
+            label: "/tmp/orbix.sock",
             version: "0.9.1",
             stop_command: "herdr server stop",
             attach_command: None,
@@ -3473,7 +3473,7 @@ mod tests {
     fn explicit_session_update_targets_only_that_session() {
         let _guard = env_lock().lock().unwrap();
         let config_home = set_test_config_home("explicit-session");
-        std::env::set_var(crate::api::SOCKET_PATH_ENV_VAR, "/tmp/ignored-herdr.sock");
+        std::env::set_var(crate::api::SOCKET_PATH_ENV_VAR, "/tmp/ignored-orbix.sock");
         std::env::remove_var(crate::session::SESSION_ENV_VAR);
         crate::session::clear_explicit_session_for_test();
         let args = vec![
@@ -3502,7 +3502,7 @@ mod tests {
     #[test]
     fn socket_override_update_targets_socket_not_env_session() {
         let _guard = env_lock().lock().unwrap();
-        std::env::set_var(crate::api::SOCKET_PATH_ENV_VAR, "/tmp/custom-herdr.sock");
+        std::env::set_var(crate::api::SOCKET_PATH_ENV_VAR, "/tmp/custom-orbix.sock");
         std::env::set_var(crate::session::SESSION_ENV_VAR, "work");
         crate::session::clear_explicit_session_for_test();
 
@@ -3516,7 +3516,7 @@ mod tests {
         assert_eq!(targets[0].name, None);
         assert_eq!(
             targets[0].socket_path,
-            PathBuf::from("/tmp/custom-herdr.sock")
+            PathBuf::from("/tmp/custom-orbix.sock")
         );
         assert!(targets[0]
             .stop_command

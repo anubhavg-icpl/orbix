@@ -101,7 +101,7 @@ fn server_integrity_requires_startup_consent_on_both_endpoints() {
         directory,
     };
     let app_dir = if cfg!(debug_assertions) {
-        "herdr-dev"
+        "orbix-dev"
     } else {
         "herdr"
     };
@@ -111,8 +111,8 @@ fn server_integrity_requires_startup_consent_on_both_endpoints() {
         .join("sessions")
         .join("integrity-test");
     let endpoints = [
-        session_dir.join("herdr.sock"),
-        session_dir.join("herdr-client.sock"),
+        session_dir.join("orbix.sock"),
+        session_dir.join("orbix-client.sock"),
     ];
 
     // Reuse the named session after stopping, proving consent is process-local.

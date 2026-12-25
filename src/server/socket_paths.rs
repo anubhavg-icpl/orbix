@@ -16,7 +16,7 @@ const SOCKET_PERMISSION_MODE: u32 = 0o600;
 /// Contract-aligned override behavior:
 /// 1. If CLI `--session <name>` is active, use that session's client socket.
 /// 2. If `ORBIX_SOCKET_PATH` is set, derive the client socket path from it by
-///    inserting `-client` before `.sock` (e.g. `herdr.sock` -> `herdr-client.sock`).
+///    inserting `-client` before `.sock` (e.g. `orbix.sock` -> `orbix-client.sock`).
 ///    This keeps JSON API and client socket overrides consistent.
 /// 3. Otherwise, honor `ORBIX_CLIENT_SOCKET_PATH` (legacy/testing fallback).
 /// 4. Otherwise, use the active session data directory.
@@ -83,23 +83,23 @@ mod tests {
 
     #[test]
     fn client_socket_path_derived_from_api_socket_override() {
-        let path = client_socket_path_from_overrides(Some("/tmp/test-herdr.sock"), None);
-        assert_eq!(path, PathBuf::from("/tmp/test-herdr-client.sock"));
+        let path = client_socket_path_from_overrides(Some("/tmp/test-orbix.sock"), None);
+        assert_eq!(path, PathBuf::from("/tmp/test-orbix-client.sock"));
     }
 
     #[test]
     fn client_socket_path_api_override_takes_precedence_over_legacy_client_override() {
         let path = client_socket_path_from_overrides(
-            Some("/tmp/test-herdr.sock"),
+            Some("/tmp/test-orbix.sock"),
             Some("/tmp/legacy-client.sock"),
         );
-        assert_eq!(path, PathBuf::from("/tmp/test-herdr-client.sock"));
+        assert_eq!(path, PathBuf::from("/tmp/test-orbix-client.sock"));
     }
 
     #[test]
     fn client_socket_path_respects_legacy_client_override_without_api_override() {
-        let path = client_socket_path_from_overrides(None, Some("/tmp/test-herdr-client.sock"));
-        assert_eq!(path, PathBuf::from("/tmp/test-herdr-client.sock"));
+        let path = client_socket_path_from_overrides(None, Some("/tmp/test-orbix-client.sock"));
+        assert_eq!(path, PathBuf::from("/tmp/test-orbix-client.sock"));
     }
 
     #[test]
@@ -107,7 +107,7 @@ mod tests {
         std::env::remove_var(crate::session::SESSION_ENV_VAR);
         crate::session::clear_explicit_session_for_test();
         let path = client_socket_path_from_overrides(None, None);
-        assert_eq!(path, crate::config::config_dir().join("herdr-client.sock"));
+        assert_eq!(path, crate::config::config_dir().join("orbix-client.sock"));
     }
 
     #[test]

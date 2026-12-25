@@ -1436,7 +1436,7 @@ mod tests {
     async fn failed_cold_restore_preserves_panes_and_saved_directories() {
         for missing_shell in [false, true] {
             let mut snapshot: SessionSnapshot = serde_json::from_str(include_str!(
-                "../../tests/fixtures/session/current-herdr-session.json"
+                "../../tests/fixtures/session/current-orbix-session.json"
             ))
             .unwrap();
             let cwd = std::env::current_dir().unwrap();

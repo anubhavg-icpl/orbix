@@ -4294,7 +4294,7 @@ fn letta_session_hook_is_silent_and_encodes_default_conversation() {
         .arg("session")
         .env("ORBIX_ENV", "1")
         .env("ORBIX_PANE_ID", "w1:p2")
-        .env("ORBIX_SOCKET_PATH", "/tmp/herdr.sock")
+        .env("ORBIX_SOCKET_PATH", "/tmp/orbix.sock")
         .env("ORBIX_BIN_PATH", &fake_herdr)
         .stdin(Stdio::piped())
         .stdout(Stdio::piped())
