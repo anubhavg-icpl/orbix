@@ -892,14 +892,14 @@ mod tests {
     #[test]
     fn prioritize_active_relays_places_home_relay_first() {
         let relays = vec![
-            chain::RelayEndpoint { url: "https://relay-eu1.herdr.dev".into(), qad_port: None, ca_sha256: None },
-            chain::RelayEndpoint { url: "https://relay-us1.herdr.dev".into(), qad_port: Some(7842), ca_sha256: None },
+            chain::RelayEndpoint { url: "https://relay-eu1.example.com".into(), qad_port: None, ca_sha256: None },
+            chain::RelayEndpoint { url: "https://relay-us1.example.com".into(), qad_port: Some(7842), ca_sha256: None },
         ];
-        let active = vec![net::relay_url("https://relay-us1.herdr.dev/").unwrap()];
+        let active = vec![net::relay_url("https://relay-us1.example.com/").unwrap()];
         let ordered = prioritize_active_relays(relays, &active);
         assert_eq!(ordered.len(), 2);
-        assert_eq!(ordered[0].url, "https://relay-us1.herdr.dev");
+        assert_eq!(ordered[0].url, "https://relay-us1.example.com");
         assert_eq!(ordered[0].qad_port, Some(7842));
-        assert_eq!(ordered[1].url, "https://relay-eu1.herdr.dev");
+        assert_eq!(ordered[1].url, "https://relay-eu1.example.com");
     }
 }

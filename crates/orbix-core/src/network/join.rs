@@ -629,9 +629,9 @@ mod tests {
             v: 1,
             network_id: "aa".repeat(32),
             mode: InviteMode::Hosted,
-            cloud_url: Some("https://cloud.herdr.dev".into()),
+            cloud_url: Some("https://cloud.example.com".into()),
             relays: vec![
-                RelayEndpoint { url: "https://relay-us1.herdr.dev".into(), qad_port: None, ca_sha256: None },
+                RelayEndpoint { url: "https://relay-us1.example.com".into(), qad_port: None, ca_sha256: None },
                 RelayEndpoint { url: "https://untrusted.example".into(), qad_port: None, ca_sha256: None },
             ],
             admin_key: SecretKey::from_bytes(&[1; 32]).public(),
@@ -640,10 +640,10 @@ mod tests {
             bootstrap_secret: Some("cc".repeat(32)),
             admin_bootstrap: None,
         };
-        let boot = vec!["https://relay-eu1.herdr.dev".into(), "https://relay-us1.herdr.dev".into()];
+        let boot = vec!["https://relay-eu1.example.com".into(), "https://relay-us1.example.com".into()];
         assert_eq!(
             ordered_hosted_join_relays(&invite, &boot),
-            vec!["https://relay-us1.herdr.dev", "https://relay-eu1.herdr.dev"]
+            vec!["https://relay-us1.example.com", "https://relay-eu1.example.com"]
         );
 
         let mapped = map_self_hosted_bootstrap_err(io::Error::other("bootstrap nonce already used"), true);

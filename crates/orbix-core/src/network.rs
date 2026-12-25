@@ -841,10 +841,10 @@ mod tests {
 
         let hosted = store::NetworkMode::Hosted {
             cloud_url: "https://cloud.example.com".into(),
-            relays: vec!["https://relay-eu1.herdr.dev".into()],
+            relays: vec!["https://relay-eu1.example.com".into()],
         };
         let hosted_eps = relay_endpoints_for(&hosted, &state);
-        assert_eq!(hosted_eps[0].url, "https://relay-eu1.herdr.dev");
+        assert_eq!(hosted_eps[0].url, "https://relay-eu1.example.com");
         assert_eq!(hosted_eps[0].qad_port, Some(443));
         assert_eq!(hosted_qad_port("http://127.0.0.1:8080"), None);
         assert_eq!(hosted_qad_port("https://[::1]:8443"), Some(8443));

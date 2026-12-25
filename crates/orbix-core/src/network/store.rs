@@ -458,7 +458,7 @@ mod tests {
                 created_at: 1_700_000_000,
                 founding_admin: founder.public(),
                 relays: vec![RelayEndpoint {
-                    url: "https://relay-eu1.herdr.dev".into(),
+                    url: "https://relay-eu1.example.com".into(),
                     qad_port: None,
                     ca_sha256: None,
                 }],
@@ -474,8 +474,8 @@ mod tests {
             key: founder.to_bytes(),
             network_id: state.network_id,
             mode: NetworkMode::Hosted {
-                cloud_url: "https://cloud.herdr.dev".into(),
-                relays: vec!["https://relay-eu1.herdr.dev".into()],
+                cloud_url: "https://cloud.example.com".into(),
+                relays: vec!["https://relay-eu1.example.com".into()],
             },
             entries: vec![genesis],
             seen_removed: BTreeSet::new(),
@@ -509,7 +509,7 @@ mod tests {
             admin_key: founder.public(),
             invite_hash: "aa".repeat(32),
             bootstrap_ticket: Some(CachedTicket { token: "boot".into(), exp: 999 }),
-            relays: vec!["https://relay-eu1.herdr.dev".into(), "https://relay-us1.herdr.dev".into()],
+            relays: vec!["https://relay-eu1.example.com".into(), "https://relay-us1.example.com".into()],
             created_at: 100,
         };
         let join_path = pending_join_path(&tmp.paths);
@@ -519,7 +519,7 @@ mod tests {
 
         let pending_login = PendingLogin {
             key: founder.to_bytes(),
-            cloud_url: "https://cloud.herdr.dev".into(),
+            cloud_url: "https://cloud.example.com".into(),
             genesis: local.entries[0].clone(),
             created_at: 100,
         };

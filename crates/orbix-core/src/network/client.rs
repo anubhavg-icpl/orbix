@@ -866,8 +866,8 @@ mod tests {
     #[test]
     fn url_validation_enforces_https_loopback_only_http_and_no_credentials() {
         for ok in [
-            "https://cloud.herdr.dev",
-            "https://relay-eu1.herdr.dev:8443",
+            "https://cloud.example.com",
+            "https://relay-eu1.example.com:8443",
             "https://[::1]:8443",
             "http://127.0.0.1:8787",
             "http://[::1]:8787",
@@ -876,15 +876,15 @@ mod tests {
             assert!(BaseUrl::parse(ok).is_ok(), "{ok} should be accepted");
         }
         for bad in [
-            "https://user:pass@cloud.herdr.dev",
-            "https://user@cloud.herdr.dev",
-            "http://cloud.herdr.dev",
+            "https://user:pass@cloud.example.com",
+            "https://user@cloud.example.com",
+            "http://cloud.example.com",
             "http://192.168.1.5:8080",
-            "ftp://cloud.herdr.dev",
-            "https://cloud.herdr.dev?foo=bar",
-            "https://cloud.herdr.dev#frag",
-            "https://cloud.herdr.dev:0",
-            " https://cloud.herdr.dev",
+            "ftp://cloud.example.com",
+            "https://cloud.example.com?foo=bar",
+            "https://cloud.example.com#frag",
+            "https://cloud.example.com:0",
+            " https://cloud.example.com",
             "",
         ] {
             assert!(BaseUrl::parse(bad).is_err(), "{bad} should be rejected");
@@ -960,7 +960,7 @@ mod tests {
     fn member_ticket_and_self_hosted_conflict_deserialize_exact_wire_shapes() {
         // Real herdr-cloud POST /api/v1/ticket omits network_id.
         let ticket: MemberTicketResponse = serde_json::from_slice(
-            br#"{"ticket":"abc.def","exp":1750086400,"relays":["https://relay-eu1.herdr.dev"]}"#,
+            br#"{"ticket":"abc.def","exp":1750086400,"relays":["https://relay-eu1.example.com"]}"#,
         )
         .unwrap();
         assert_eq!(ticket.network_id, "");
@@ -1015,12 +1015,12 @@ mod tests {
         use tokio::io::{AsyncReadExt, AsyncWriteExt};
         use tokio::net::TcpListener;
 
-        let root = HttpClient::cloud("https://cloud.herdr.dev").unwrap();
+        let root = HttpClient::cloud("https://cloud.example.com").unwrap();
         assert_eq!(
             root.signed_action(&Method::GET, "/api/v1/net/aa/chain?since=0&limit=10"),
             "GET /api/v1/net/aa/chain?since=0&limit=10"
         );
-        let prefixed = HttpClient::cloud("https://cloud.herdr.dev/staging/").unwrap();
+        let prefixed = HttpClient::cloud("https://cloud.example.com/staging/").unwrap();
         assert_eq!(
             prefixed.signed_action(&Method::GET, "/api/v1/net/aa/chain?since=0&limit=10"),
             "GET /staging/api/v1/net/aa/chain?since=0&limit=10"

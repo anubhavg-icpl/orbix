@@ -99,7 +99,7 @@ fn select_hello_peers_skips_offline_in_hosted_connected_and_rotates_when_offline
             created_at: 1_700_000_000,
             founding_admin: founder.public(),
             relays: vec![crate::network::chain::RelayEndpoint {
-                url: "https://relay-eu1.herdr.dev".into(),
+                url: "https://relay-eu1.example.com".into(),
                 qad_port: None,
                 ca_sha256: None,
             }],
@@ -137,8 +137,8 @@ fn select_hello_peers_skips_offline_in_hosted_connected_and_rotates_when_offline
         key: founder.to_bytes(),
         network_id: net_id,
         mode: NetworkMode::Hosted {
-            cloud_url: "https://cloud.herdr.dev".into(),
-            relays: vec!["https://relay-eu1.herdr.dev".into()],
+            cloud_url: "https://cloud.example.com".into(),
+            relays: vec!["https://relay-eu1.example.com".into()],
         },
         entries,
         seen_removed: BTreeSet::new(),
@@ -223,7 +223,7 @@ fn hosted_fixture() -> (LocalNetwork, NetworkState) {
             created_at: 1_700_000_000,
             founding_admin: founder.public(),
             relays: vec![crate::network::chain::RelayEndpoint {
-                url: "https://relay-eu1.herdr.dev".into(),
+                url: "https://relay-eu1.example.com".into(),
                 qad_port: None,
                 ca_sha256: None,
             }],
@@ -239,8 +239,8 @@ fn hosted_fixture() -> (LocalNetwork, NetworkState) {
         key: founder.to_bytes(),
         network_id: state.network_id,
         mode: NetworkMode::Hosted {
-            cloud_url: "https://cloud.herdr.dev".into(),
-            relays: vec!["https://relay-eu1.herdr.dev".into()],
+            cloud_url: "https://cloud.example.com".into(),
+            relays: vec!["https://relay-eu1.example.com".into()],
         },
         entries: vec![g],
         seen_removed: BTreeSet::new(),
@@ -270,7 +270,7 @@ fn build_relay_specs_parks_hosted_without_valid_ticket() {
     assert_eq!(specs[0].auth_token.as_deref(), Some("fresh"));
 
     // Self-hosted never requires a cloud ticket.
-    local.mode = NetworkMode::SelfHosted { mirror_url: "https://relay-eu1.herdr.dev".into(), ca_sha256: None };
+    local.mode = NetworkMode::SelfHosted { mirror_url: "https://relay-eu1.example.com".into(), ca_sha256: None };
     local.ticket = None;
     assert_eq!(build_relay_specs_at(&local, &state, now).unwrap().len(), 1);
 }

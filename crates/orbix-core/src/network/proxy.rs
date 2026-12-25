@@ -281,7 +281,7 @@ mod tests {
             "NO_PROXY" => Some("localhost,.corp.local,skip.example.com:8443".into()),
             _ => None,
         };
-        let p = for_target_with_env(true, "cloud.herdr.dev", 443, env).unwrap().unwrap();
+        let p = for_target_with_env(true, "cloud.example.com", 443, env).unwrap().unwrap();
         assert_eq!(p.host, "proxy.internal");
         assert_eq!(p.port, 8080);
         assert_eq!(p.basic_auth.as_deref(), Some(STANDARD.encode("user@x:p:ss").as_str()));
@@ -295,7 +295,7 @@ mod tests {
 
         let bad_env = |k: &str| (k == "HTTPS_PROXY").then(|| "socks5://proxy.internal:1080".into());
         assert_eq!(
-            for_target_with_env(true, "cloud.herdr.dev", 443, bad_env).unwrap_err().kind(),
+            for_target_with_env(true, "cloud.example.com", 443, bad_env).unwrap_err().kind(),
             io::ErrorKind::InvalidInput
         );
     }
@@ -313,13 +313,13 @@ mod tests {
                 req.push(b[0]);
             }
             let text = String::from_utf8(req).unwrap();
-            assert!(text.starts_with("CONNECT cloud.herdr.dev:443 HTTP/1.1\r\n"));
+            assert!(text.starts_with("CONNECT cloud.example.com:443 HTTP/1.1\r\n"));
             assert!(text.contains(&format!("Proxy-Authorization: Basic {}\r\n", STANDARD.encode("u:p"))));
             sock.write_all(b"HTTP/1.1 200 Connection Established\r\n\r\nhello-tunnel").await.unwrap();
         });
 
         let spec = parse_proxy_url(&format!("http://u:p@127.0.0.1:{port}")).unwrap();
-        let mut stream = connect_tunnel(&spec, "cloud.herdr.dev", 443).await.unwrap();
+        let mut stream = connect_tunnel(&spec, "cloud.example.com", 443).await.unwrap();
         let mut inner = [0u8; 12];
         stream.read_exact(&mut inner).await.unwrap();
         assert_eq!(&inner, b"hello-tunnel");

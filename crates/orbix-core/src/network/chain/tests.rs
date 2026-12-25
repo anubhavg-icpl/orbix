@@ -219,7 +219,7 @@ fn invite_roundtrip_and_invariants() {
 
     // Legacy v1 JSON invites remain decodable for compatibility (frozen wire JSON, not re-serialized).
     let legacy_json = format!(
-        r#"{{"v":1,"network_id":"{}","mode":"hosted","cloud_url":"http://127.0.0.1:8787","relays":[{{"url":"https://relay-eu1.herdr.dev","qad_port":7842}}],"admin_key":"{}","admin_hints":["10.0.0.5:41234"],"join_token":"{}","bootstrap_secret":"{}"}}"#,
+        r#"{{"v":1,"network_id":"{}","mode":"hosted","cloud_url":"http://127.0.0.1:8787","relays":[{{"url":"https://relay-eu1.example.com","qad_port":7842}}],"admin_key":"{}","admin_hints":["10.0.0.5:41234"],"join_token":"{}","bootstrap_secret":"{}"}}"#,
         hosted.network_id,
         admin.public(),
         hosted.join_token,
@@ -229,7 +229,7 @@ fn invite_roundtrip_and_invariants() {
     let expected_v1 = Invite {
         v: 1,
         cloud_url: Some("http://127.0.0.1:8787".into()),
-        relays: vec![relay("https://relay-eu1.herdr.dev")],
+        relays: vec![relay("https://relay-eu1.example.com")],
         admin_hints: vec!["10.0.0.5:41234".parse().unwrap()],
         ..hosted.clone()
     };

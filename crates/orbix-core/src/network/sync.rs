@@ -1050,8 +1050,8 @@ mod tests {
 
     #[test]
     fn select_peer_relays_targets_saved_or_own_home_and_rejects_untrusted() {
-        let eu = net::relay_url("https://relay-eu1.herdr.dev").unwrap();
-        let us = net::relay_url("https://relay-us1.herdr.dev").unwrap();
+        let eu = net::relay_url("https://relay-eu1.example.com").unwrap();
+        let us = net::relay_url("https://relay-us1.example.com").unwrap();
         let urls = vec![eu.clone(), us.clone()];
 
         // Known allowlisted peer home relay is targeted exclusively.
