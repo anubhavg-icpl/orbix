@@ -22,12 +22,9 @@
 
 ### New
 - **A new look for the Orbix layout.** Tab, header and program are one surface, and its color follows the program you run. Pane headers show the folder and branch, and full-screen apps go edge to edge. The status row is gone; agent counts sit in the Agents heading.
-![Switching from btop to Vim in the new layout](https://media.orbix.dev/0.1.19/layout.webp)
 - **Spaces keep their color dots, or show letters.** Switch in Settings › Look › Space marks.
-![Spaces with color dots, and the same spaces with letters](https://media.orbix.dev/0.1.19/space-marks.webp)
 - **Run your terminals in WSL.** Pick a distro under Settings › Machines and restart. Your terminals, agents and files live on Linux, and Orbix stays a Windows app. (#872, thanks @hayatosc)
 <!-- only windows -->
-![Picking Ubuntu under Settings, then a shell running in WSL](https://media.orbix.dev/0.1.19/wsl.webp)
 - Hebrew and Arabic read in the right order in terminals when you set terminal_rtl to true in settings.json. (#1199, thanks @barnuri)
 - Settings › Look also sets pane gaps, what the sidebar button does (fold to a rail or hide), and whether an agent's helpers start folded.
 - **For layout and mod authors.** Layouts can declare their own options in Settings › Look, round corners and pane frames, and embed a bare Files or Changes. Mods can read terminal rows, select exact ranges, send keys and see when an agent's state changed.
@@ -403,9 +400,7 @@
 
 ### New
 - **Drag panes where you want them.** Hover the top of a pane and grab the dots. Drop it on another pane to swap them, or near an edge to put it beside. A highlight shows where it lands.
-  ![Dragging a pane beside another](https://media.orbix.dev/0.1.5/pane-drag.webp)
 - **Ctrl-click a terminal to peek at it.** When an agent mentions another terminal, like t2, Ctrl-click (Cmd on macOS) its address to see it over your tab. Go to jumps there.
-  ![Peeking at a terminal an agent mentioned](https://media.orbix.dev/0.1.5/peek.webp)
 - **Agents can see the window.** `orbix-app shot` saves a picture of Orbix as it looks right now, so an agent building a mod can check its work. `orbix-app --skill` and `oc --skill` teach an agent the rest.
 - **What changed, after every update.** Release notes like these, in Settings → Updates, including versions you skipped.
 
