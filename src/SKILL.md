@@ -4,7 +4,7 @@ Herdr shows spaces, tabs and panes. herdr-core (`oc`) runs their terminals
 and keeps them alive when the window closes. Use `orbix-app` only to change
 what the person sees. For starting, reading, messaging, waiting on or cleaning
 up agents and programs, read `oc --skill` and use oc.
-Your terminal address is `$HC_TERMINAL_ID`; it is not a pane ID.
+Your terminal address is `$OC_TERMINAL_ID`; it is not a pane ID.
 
 ## Inspect before acting
 

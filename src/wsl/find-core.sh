@@ -21,7 +21,7 @@ EOF
     done
 }
 if [ "$mode" = installed ]; then
-    check "${HC_INSTALL_DIR:-$HOME/.local/bin}/herdr-core"
+    check "${OC_INSTALL_DIR:-$HOME/.local/bin}/herdr-core"
     exit 3
 fi
 case "$1" in [a-zA-Z]:*|\\\\*) set -- "$(wslpath -u "$1" 2>/dev/null)" ;; esac

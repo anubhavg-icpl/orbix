@@ -946,9 +946,9 @@ mod tests {
     }
 
     #[test]
-    #[ignore = "requires an isolated HC_SESSION=test-* and a running oc on PATH"]
+    #[ignore = "requires an isolated OC_SESSION=test-* and a running oc on PATH"]
     fn two_app_viewers_answer_queries_without_idle_size_theft() {
-        assert!(std::env::var("HC_SESSION").unwrap().starts_with("test-"));
+        assert!(std::env::var("OC_SESSION").unwrap().starts_with("test-"));
         let root = std::path::PathBuf::from(std::env::var_os("XDG_STATE_HOME").unwrap());
         std::fs::create_dir_all(&root).unwrap();
         let core = Core::connect().unwrap();

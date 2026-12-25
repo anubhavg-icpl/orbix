@@ -2094,7 +2094,7 @@ mod tests {
 
     #[test]
     fn oc_runs_the_core_the_app_uses_even_without_an_oc_link() {
-        const CHILD: &str = "HERDR_TEST_HC_IS_THE_CORE";
+        const CHILD: &str = "HERDR_TEST_OC_IS_THE_CORE";
         if std::env::var_os(CHILD).is_none() {
             let output = std::process::Command::new(std::env::current_exe().unwrap())
                 .args(["--exact", "mods::tests::oc_runs_the_core_the_app_uses_even_without_an_oc_link", "--nocapture"])

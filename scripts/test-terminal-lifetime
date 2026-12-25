@@ -5,7 +5,7 @@ cd "$(dirname "$0")/.."
 export HERDR_APP_SANDBOX="${HERDR_APP_SANDBOX:-lifetime-$$}"
 root="/var/tmp/orbix-app-$HERDR_APP_SANDBOX"
 export HERDR_APP_HOME="$root/home" XDG_CONFIG_HOME="$root/config"
-unset HC_SOCKET HC_TERMINAL_ID HC_TERMINAL_SOCKET HC_SCOPE
+unset OC_SOCKET OC_TERMINAL_ID OC_TERMINAL_SOCKET OC_SCOPE
 app=${HERDR_APP_BIN:-./target/debug/orbix-app}
 sandbox() { scripts/sandbox "$@"; }
 trap 'sandbox down' EXIT

@@ -439,7 +439,7 @@ pub fn command(program: impl AsRef<OsStr>, cwd: Option<&str>) -> Command {
     }
     // WSL does not inherit arbitrary host variables. Preserve the core session
     // explicitly, without replacing the guest's HOME or other Linux settings.
-    append_session(&mut c, std::env::var_os("HC_SESSION"));
+    append_session(&mut c, std::env::var_os("OC_SESSION"));
     if let Some(dir) = cwd.filter(|d| !d.is_empty()) {
         let dir = guest_path(Path::new(dir), distro).unwrap_or_else(|| dir.to_owned());
         c.args(["/bin/sh", "-c", EXEC_IN_DIR, "sh", &dir]);
@@ -450,7 +450,7 @@ pub fn command(program: impl AsRef<OsStr>, cwd: Option<&str>) -> Command {
 
 fn append_session(command: &mut Command, session: Option<std::ffi::OsString>) {
     if let Some(session) = session {
-        let mut assignment = std::ffi::OsString::from("HC_SESSION=");
+        let mut assignment = std::ffi::OsString::from("OC_SESSION=");
         assignment.push(session);
         command.arg(assignment);
     }
@@ -736,7 +736,7 @@ mod tests {
         append_session(&mut cmd, None);
         assert_eq!(cmd.get_args().count(), 0);
         append_session(&mut cmd, Some("session 日本語 $HOME; x".into()));
-        assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["HC_SESSION=session 日本語 $HOME; x"]);
+        assert_eq!(cmd.get_args().collect::<Vec<_>>(), ["OC_SESSION=session 日本語 $HOME; x"]);
     }
 
     #[cfg(target_os = "linux")]
@@ -1087,7 +1087,7 @@ mod tests {
         let installed = root.join("herdr-core");
         std::os::unix::fs::symlink(&core, &installed).unwrap();
         let out = Command::new("/bin/sh").args(["-c", find_core_script(), "sh", "", "installed"])
-            .env("HC_INSTALL_DIR", &root).env("PATH", &bin).output().unwrap();
+            .env("OC_INSTALL_DIR", &root).env("PATH", &bin).output().unwrap();
         assert!(out.status.success());
         assert_eq!(String::from_utf8(out.stdout).unwrap().trim_end(), installed.to_str().unwrap());
         std::fs::remove_dir_all(root).unwrap();

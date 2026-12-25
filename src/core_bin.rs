@@ -233,7 +233,7 @@ fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
 }
 
 /// Installs the core's latest release with its own installer (into
-/// ~/.local/bin, or HC_INSTALL_DIR), then finds it. Err: what went wrong.
+/// ~/.local/bin, or OC_INSTALL_DIR), then finds it. Err: what went wrong.
 pub fn install() -> Result<PathBuf, String> {
     let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.herdr.dev".into());
     if crate::wsl::active().is_some() {
@@ -254,7 +254,7 @@ pub fn install() -> Result<PathBuf, String> {
         return Err(if err.is_empty() { "the installer failed".into() } else { err });
     }
     let home = crate::mods::home();
-    let dir = std::env::var_os("HC_INSTALL_DIR").map(PathBuf::from).unwrap_or_else(|| {
+    let dir = std::env::var_os("OC_INSTALL_DIR").map(PathBuf::from).unwrap_or_else(|| {
         if cfg!(windows) {
             usual_dirs(&home).remove(0)
         } else {
@@ -294,7 +294,7 @@ pub fn update_to(at_least: Option<&str>) -> Result<String, String> {
 }
 
 #[cfg(any(target_os = "macos", all(test, unix)))]
-const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh\") && case \"$installer\" in *HC_BUNDLE_ONLY*) printf '%s\\n' \"$installer\" | sh ;; *) exit 0 ;; esac";
+const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh\") && case \"$installer\" in *OC_BUNDLE_ONLY*) printf '%s\\n' \"$installer\" | sh ;; *) exit 0 ;; esac";
 
 #[cfg(any(target_os = "macos", all(test, unix)))]
 fn bundle_completion_path(bin: &Path, home: &Path) -> bool {
@@ -335,14 +335,14 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
         "sh",
         &releases,
     ]);
-    cmd.env("HC_BUNDLE_ONLY", "1");
+    cmd.env("OC_BUNDLE_ONLY", "1");
     if let Some(v) = version.strip_prefix("oc ") {
-        cmd.env("HC_VERSION", v);
+        cmd.env("OC_VERSION", v);
     }
     if resolved.is_absolute()
         && let Some(dir) = resolved.parent()
     {
-        cmd.env("HC_INSTALL_DIR", dir);
+        cmd.env("OC_INSTALL_DIR", dir);
     }
     let out = cmd
         .stdin(Stdio::null())
@@ -455,7 +455,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn bundle_completion_does_not_run_a_legacy_installer() {
-        for (installer, expected) in [("echo restarted", ""), ("# HC_BUNDLE_ONLY\necho bundled", "bundled\n")] {
+        for (installer, expected) in [("echo restarted", ""), ("# OC_BUNDLE_ONLY\necho bundled", "bundled\n")] {
             let out = Command::new("sh")
                 .args(["-c", &format!("curl() {{ printf '%s\\n' \"$INSTALLER\"; }}; {BUNDLE_INSTALL_SCRIPT}")])
                 .env("INSTALLER", installer)
