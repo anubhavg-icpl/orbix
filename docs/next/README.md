@@ -44,6 +44,18 @@ run your agents, split panes, walk away. `ctrl+b q` detaches, `orbix` reattaches
 
 the documentation sources live in [`docs/next/website/src/content/docs/`](docs/next/website/src/content/docs/).
 
+## repository layout
+
+three independent projects share this repository. each builds from its own directory with its own `Cargo.toml` and `Cargo.lock`; none is part of another's cargo workspace.
+
+| path | project | build |
+| --- | --- | --- |
+| repo root | **orbix**: the terminal workspace manager (cli and server) | `cargo build --release` |
+| [`orbix-core/`](orbix-core/README.md) | **orbix-core**: headless terminal runtime that keeps programs running | `cd orbix-core && cargo build --locked -p orbix-core` |
+| [`orbix-app/`](orbix-app/README.md) | **orbix-app**: desktop app for terminals and coding agents | `cd orbix-app && just build` |
+
+read the `AGENTS.md` of the directory you are changing; the root one describes the main project only.
+
 ## agent instructions
 
 if you are an ai agent helping with this repository, read [`AGENTS.md`](./AGENTS.md) before making changes and read [`CONTRIBUTING.md`](./CONTRIBUTING.md) before opening issues or PRs.

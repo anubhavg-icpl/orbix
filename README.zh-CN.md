@@ -43,6 +43,18 @@ orbix
 
 文档源文件位于 [`docs/next/website/src/content/docs/`](docs/next/website/src/content/docs/)。
 
+## 仓库布局
+
+三个相互独立的项目共用本仓库。每个项目都在自己的目录中构建，拥有各自的 `Cargo.toml` 和 `Cargo.lock`；它们互不属于对方的 cargo workspace。
+
+| 路径 | 项目 | 构建 |
+| --- | --- | --- |
+| 仓库根目录 | **orbix**：终端工作区管理器（cli 与 server） | `cargo build --release` |
+| [`orbix-core/`](orbix-core/README.md) | **orbix-core**：让程序持续运行的无界面终端运行时 | `cd orbix-core && cargo build --locked -p orbix-core` |
+| [`orbix-app/`](orbix-app/README.md) | **orbix-app**：面向终端和编程智能体的桌面应用 | `cd orbix-app && just build` |
+
+修改哪个目录，就先阅读该目录下的 `AGENTS.md`；根目录的这份只描述主项目。
+
 ## 智能体须知
 
 如果你是协助本仓库的 AI 智能体：在改动代码前阅读 [`AGENTS.md`](./AGENTS.md)，在创建 issue 或 PR 前阅读 [`CONTRIBUTING.md`](./CONTRIBUTING.md)。
