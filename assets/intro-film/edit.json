@@ -1,0 +1,77 @@
+[
+  {
+    "frame": 0,
+    "kind": "effect",
+    "label": "Razor crimson horizon slices obsidian; wet blood droplet strikes and triggers linear-light spill",
+    "line": "Agents keep running.",
+    "role": "promise",
+    "motion": "roll-and-spill",
+    "carry": "the shared baseline prefix 'Agents '",
+    "readable": 14,
+    "read_until": 124,
+    "sample": 32
+  },
+  {
+    "frame": 52,
+    "kind": "action",
+    "label": "Shared baseline rolls into 'Agents flag blockers.' and 'Agents prove states.' at 60 fps",
+    "line": "Agents flag blockers. Agents prove states.",
+    "role": "claim",
+    "motion": "kinetic-roll",
+    "carry": "the locked HarfBuzz baseline",
+    "readable": 58,
+    "read_until": 124,
+    "sample": 72
+  },
+  {
+    "frame": 126,
+    "kind": "product",
+    "label": "Seam splits open into dual-depth passing Orbix v1.0.0 surface tiles braking on BLOCKED (+2 sub)",
+    "line": "One Bloodhound runtime.",
+    "role": "proof",
+    "motion": "split-and-stamp",
+    "carry": "motion-blurred Orbix tiles braking on codex BLOCKED",
+    "feature": "Persistent workspace & blocker detection",
+    "readable": 150,
+    "read_until": 288,
+    "sample": 216
+  },
+  {
+    "frame": 294,
+    "kind": "product",
+    "label": "Advancing blood matte floods from BLOCKED contour into 19.8 GB/s SIMD and 714-state BFS telemetry",
+    "line": "19.8 GB/s SIMD. 714 states PROVED.",
+    "role": "proof",
+    "motion": "advancing-matte-and-rack",
+    "carry": "the expanding crimson wavefront into Blood verification metrics",
+    "feature": "Blood formal proofs & C-ABI SIMD kernels",
+    "readable": 330,
+    "read_until": 462,
+    "sample": 396
+  },
+  {
+    "frame": 468,
+    "kind": "product",
+    "label": "Staggered moving bands slice into the 3x3 wall of all 15 Linux and WASM v1.0.0 builds, collapsing on core",
+    "line": "15 verified Linux & WASM builds.",
+    "role": "proof",
+    "motion": "moving-bands-and-coarse-cut",
+    "carry": "the 3x3 moving wall collapsing toward center",
+    "feature": "Linux x86_64, aarch64 & WebAssembly release",
+    "readable": 496,
+    "read_until": 574,
+    "sample": 534
+  },
+  {
+    "frame": 594,
+    "kind": "brand",
+    "label": "5,200 arterial ink droplets condense into the dripping Bloodhound Red Orbix v1.0.0 emblem",
+    "line": "orbix v1.0.0 — the runtime your coding agents live on.",
+    "role": "signature",
+    "motion": "ink-transfer",
+    "carry": "5,200 crimson droplets locking into the Orbix orbital ring",
+    "readable": 666,
+    "read_until": 840,
+    "sample": 780
+  }
+]

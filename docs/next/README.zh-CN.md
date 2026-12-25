@@ -11,13 +11,15 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b1060f?labelColor=1a0306" alt="Apache 2.0 license" /></a>
-  <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-d90429?labelColor=1a0306" alt="观看 Orbix 发布影片" /></a>
-  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-ff1a2d?labelColor=1a0306" alt="观看 Orbix 动态影片" /></a>
+  <a href="assets/orbix-intro.mp4"><img src="https://img.shields.io/badge/watch-intro%20film-ff1a2d?labelColor=1a0306" alt="观看 Orbix 开场影片" /></a>
+  <a href="assets/orbix-blood-showcase.mp4"><img src="https://img.shields.io/badge/watch-blood%20showcase-d90429?labelColor=1a0306" alt="观看 Orbix Blood 与 GPUI 演示" /></a>
+  <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-b1060f?labelColor=1a0306" alt="观看 Orbix 发布影片" /></a>
+  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-7a0210?labelColor=1a0306" alt="观看 Orbix 动态影片" /></a>
 </p>
 
 <p align="center">
-  <a href="assets/orbix-motion.mp4">
-    <img src="assets/orbix-motion.gif" alt="观看 Orbix v1.0.0 Bloodhound Red 动态影片" width="768" />
+  <a href="assets/orbix-intro.mp4">
+    <img src="assets/orbix-intro.gif" alt="观看 Orbix v1.0.0 Bloodhound Red 开场影片" width="768" />
   </a>
 </p>
 
@@ -37,7 +39,12 @@
 
 ## 动态影片
 
-点击观看完整的 1080p 立体声配乐项目动态影片 [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4)（基于 [`nakkash`](https://github.com/lefinehq/nakkash) `v1.1.0` 由 JSON 场景原生渲染，可编辑场景与程序化配乐位于 [`assets/motion-film/`](assets/motion-film/README.md)），以及 1080p60 发布影片 [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4)。
+观看完整的 Bloodhound Red 1080p 立体声配乐影片系列（含可编辑源码）：
+
+- **开场影片（1080p60，Cinetic Studio v3）**：[`assets/orbix-intro.mp4`](assets/orbix-intro.mp4) — 源码位于 [`assets/intro-film/`](assets/intro-film/CREDITS.md)
+- **桌面端、网格与 Blood 演示（1080p60，Cinetic Studio v3）**：[`assets/orbix-blood-showcase.mp4`](assets/orbix-blood-showcase.mp4) — 源码位于 [`assets/showcase-film/`](assets/showcase-film/CREDITS.md)
+- **发布影片（1080p60，Cinetic Studio v3）**：[`assets/orbix-launch.mp4`](assets/orbix-launch.mp4) — 源码位于 [`assets/launch-film/`](assets/launch-film/CREDITS.md)
+- **JSON 动态影片（1080p30，Nakkash v1.1.0）**：[`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) — 可编辑 JSON 场景位于 [`assets/motion-film/`](assets/motion-film/README.md)
 
 ## 安装
 

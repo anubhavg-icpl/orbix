@@ -1,0 +1,66 @@
+[
+  {
+    "frame": 0,
+    "kind": "product",
+    "label": "orbix-app Linux GPUI desktop shows live .blood syntax highlighting and QuickJS JIT mod status",
+    "line": "Native GPUI desktop on Linux.",
+    "role": "promise",
+    "motion": "gpui-live-edit",
+    "carry": "the Bloodhound Red orbix-app window frame",
+    "feature": "orbix-app + orbix-shell",
+    "readable": 16,
+    "read_until": 144,
+    "sample": 72
+  },
+  {
+    "frame": 144,
+    "kind": "effect",
+    "label": "Advancing crimson matte morphs orbix-app into the Bloodhound Red Win98 Desktop Mod",
+    "line": "Bloodhound Red — all the way to Win98.",
+    "role": "claim",
+    "motion": "advancing-matte",
+    "carry": "the window chrome transforming into #3b070e Win98 crimson",
+    "feature": "Bloodhound Win98 mod & 269/269 mod tests",
+    "readable": 176,
+    "read_until": 266,
+    "sample": 216
+  },
+  {
+    "frame": 270,
+    "kind": "product",
+    "label": "Seam splits open onto orbix-core (oc 1.0.0) SSH and Iroh TLS mesh linking linux-x86_64 and linux-aarch64",
+    "line": "Static x86_64 & ARM64 mesh daemon.",
+    "role": "proof",
+    "motion": "seam-split",
+    "carry": "live encrypted relay packets between x86_64 and aarch64 nodes",
+    "feature": "orbix-core multi-arch static musl",
+    "readable": 300,
+    "read_until": 534,
+    "sample": 410
+  },
+  {
+    "frame": 540,
+    "kind": "product",
+    "label": "Moving bands reveal Blood v0.0.23 formal BFS proofs, 19.8 GB/s C-ABI SIMD race, and 9.6 KB WASM meniscus",
+    "line": "Proved in Blood. Compiled to 9.6 KB WASM.",
+    "role": "proof",
+    "motion": "moving-bands",
+    "carry": "BFS state exploration + 19.8 GB/s u8x32 race + WASM meniscus wave",
+    "feature": "orbix-verify, orbix-kernels, orbix-tools, orbix-client, orbix-wasm",
+    "readable": 576,
+    "read_until": 894,
+    "sample": 740
+  },
+  {
+    "frame": 900,
+    "kind": "brand",
+    "label": "Coarse resolution collapse and 4,800-particle arterial transfer lock into Orbix v1.0.0 signature",
+    "line": "orbix v1.0.0 — 15 Linux & WASM builds shipped.",
+    "role": "signature",
+    "motion": "coarse-cut-and-transfer",
+    "carry": "4,800 crimson droplets condensing into the dripping Orbix mark",
+    "readable": 1004,
+    "read_until": 1200,
+    "sample": 1140
+  }
+]

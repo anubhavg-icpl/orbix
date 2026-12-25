@@ -11,13 +11,15 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-b1060f?labelColor=1a0306" alt="Apache 2.0 license" /></a>
-  <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-d90429?labelColor=1a0306" alt="Watch the Orbix launch film" /></a>
-  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-ff1a2d?labelColor=1a0306" alt="Watch the Orbix motion video" /></a>
+  <a href="assets/orbix-intro.mp4"><img src="https://img.shields.io/badge/watch-intro%20film-ff1a2d?labelColor=1a0306" alt="Watch the Orbix intro film" /></a>
+  <a href="assets/orbix-blood-showcase.mp4"><img src="https://img.shields.io/badge/watch-blood%20showcase-d90429?labelColor=1a0306" alt="Watch the Orbix Blood & GPUI showcase" /></a>
+  <a href="assets/orbix-launch.mp4"><img src="https://img.shields.io/badge/watch-launch%20film-b1060f?labelColor=1a0306" alt="Watch the Orbix launch film" /></a>
+  <a href="assets/orbix-motion.mp4"><img src="https://img.shields.io/badge/watch-motion%20video-7a0210?labelColor=1a0306" alt="Watch the Orbix Nakkash motion video" /></a>
 </p>
 
 <p align="center">
-  <a href="assets/orbix-motion.mp4">
-    <img src="assets/orbix-motion.gif" alt="Watch the Orbix v1.0.0 Bloodhound Red motion video" width="768" />
+  <a href="assets/orbix-intro.mp4">
+    <img src="assets/orbix-intro.gif" alt="Watch the Orbix v1.0.0 Bloodhound Red intro film" width="768" />
   </a>
 </p>
 
@@ -38,7 +40,12 @@
 
 ## motion film
 
-watch the full 1080p stereo-scored project motion video at [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) (rendered natively from JSON with [`nakkash`](https://github.com/lefinehq/nakkash) `v1.1.0`; editable scene and procedural soundtrack in [`assets/motion-film/`](assets/motion-film/README.md)), alongside the 1080p60 launch film at [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4).
+watch the Bloodhound Red film suite (1080p stereo-scored masters with editable source code):
+
+- **hero intro (1080p60, Cinetic Studio v3)**: [`assets/orbix-intro.mp4`](assets/orbix-intro.mp4) — source in [`assets/intro-film/`](assets/intro-film/CREDITS.md)
+- **desktop, mesh & blood showcase (1080p60, Cinetic Studio v3)**: [`assets/orbix-blood-showcase.mp4`](assets/orbix-blood-showcase.mp4) — source in [`assets/showcase-film/`](assets/showcase-film/CREDITS.md)
+- **launch film (1080p60, Cinetic Studio v3)**: [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4) — source in [`assets/launch-film/`](assets/launch-film/CREDITS.md)
+- **json motion video (1080p30, Nakkash v1.1.0)**: [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) — editable JSON scene in [`assets/motion-film/`](assets/motion-film/README.md)
 
 ## install
 
