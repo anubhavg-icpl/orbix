@@ -12,7 +12,7 @@ use std::process::{Child, Command, ExitStatus, Stdio};
 use std::sync::atomic::{AtomicI32, Ordering};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const SENTINEL: &str = "--herdr-check-job";
+const SENTINEL: &str = "--orbix-check-job";
 const DIRECT: &str = "HERDR_CHECK_DIRECT";
 static INTERRUPTED: AtomicI32 = AtomicI32::new(0);
 
@@ -285,7 +285,7 @@ fn submit(args: &[String]) -> io::Result<i32> {
     let stamp = SystemTime::now().duration_since(UNIX_EPOCH).map_err(io::Error::other)?.as_nanos();
     let label = format!("dev.herdr.check.{}.{stamp}", std::process::id());
     let domain = format!("gui/{}", unsafe { libc::getuid() });
-    let dir = PathBuf::from(format!("/tmp/herdr-check-{}-{stamp}", std::process::id()));
+    let dir = PathBuf::from(format!("/tmp/orbix-check-{}-{stamp}", std::process::id()));
     fs::DirBuilder::new().mode(0o700).create(&dir)?;
     let mut job = Job { dir, target: format!("{domain}/{label}"), loaded: false, handed_off: false };
     let invocation = Invocation {
@@ -414,7 +414,7 @@ mod tests {
     #[test]
     fn connection_wait_observes_a_client_and_bounds_a_missing_client() {
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
-        let path = PathBuf::from(format!("/tmp/herdr-connect-{stamp}"));
+        let path = PathBuf::from(format!("/tmp/orbix-connect-{stamp}"));
         let listener = UnixListener::bind(&path).unwrap();
         let start = Instant::now();
         let error = wait_for_connection(&listener, start + Duration::from_millis(30)).unwrap_err();
@@ -434,7 +434,7 @@ mod tests {
         }
         let stamp = SystemTime::now().duration_since(UNIX_EPOCH).unwrap().as_nanos();
         let label = format!("dev.herdr.check.test.{}.{stamp}", std::process::id());
-        let dir = crate::test_tmp().join(format!("herdr-check-test-{stamp}"));
+        let dir = crate::test_tmp().join(format!("orbix-check-test-{stamp}"));
         fs::DirBuilder::new().mode(0o700).create(&dir).unwrap();
         let mut job = Job { dir, target: format!("{domain}/{label}"), loaded: false, handed_off: false };
         let path = job.dir.join("job.plist");

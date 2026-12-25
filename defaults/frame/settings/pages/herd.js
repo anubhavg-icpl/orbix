@@ -1,7 +1,7 @@
 import { div, svg } from "gpui-kit";
 import { v_flex, h_flex, InputState, Input, Popup } from "gpui-base";
 import { MONO } from "../ui.js";
-import { oc, exec, run, updates, settings, shared, openOverlay, window } from "herdr";
+import { oc, exec, run, updates, settings, shared, openOverlay, window } from "orbix";
 
 async function herdCommand(args) {
   const r = await oc(["--json", ...args]);
@@ -242,7 +242,7 @@ export const herdPage = {
             this.copyHerdText(command, cx);
           }))));
     }
-    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("Copying this computer's herdr-core. Its terminals keep running."));
+    if (busy === "update") row.child(div().text_size(12.5).text_color(t.dim).child("Copying this computer's orbix-core. Its terminals keep running."));
     if (edit && !busy) {
       const cancelEdit = (_e, cx) => { this.machineEdit = null; this.handle.focus(); cx.notify(); };
       if (edit.action === "rm") row.child(this.confirmStrip(t, `st-m-rm-${m.name}-strip`,
@@ -357,8 +357,8 @@ export const herdPage = {
     let paused = false;
     if (status?.error) {
       const unsupported = ["usage", "unknown_method", "method_not_found"].includes(status.error.kind);
-      title = unsupported ? "Update herdr-core" : "Herd status unavailable";
-      subtitle = unsupported ? "Install the latest herdr-core to use Your herd." : status.error.message;
+      title = unsupported ? "Update orbix-core" : "Herd status unavailable";
+      subtitle = unsupported ? "Install the latest orbix-core to use Your herd." : status.error.message;
     } else if (status?.sync_state === "removed") {
       title = "Removed";
       subtitle = "This computer was removed from the herd and needs a new invite to rejoin.";
@@ -377,7 +377,7 @@ export const herdPage = {
       } else if (status.sync_state === "kx_mismatch") {
         title = "Update needed";
         color = t.working;
-        subtitle = "Update herdr-core to sync.";
+        subtitle = "Update orbix-core to sync.";
       } else if (status.sync_state === "connected") {
         title = "Connected";
         color = t.ansi2;
@@ -398,8 +398,8 @@ export const herdPage = {
       .when(cloud, el => el
         .when(Boolean(subtitle), r => r.child(div().text_size(12).text_color(t.dim).child("·")))
         .child(div().id("st-herd-cloud").text_size(12).text_color(t.accent).cursor_pointer()
-          .hover(s => s.opacity(0.8)).on_click((_e, cx) => cx.open_url("https://cloud.herdr.dev"))
-          .child("cloud.herdr.dev ↗")));
+          .hover(s => s.opacity(0.8)).on_click((_e, cx) => cx.open_url("https://cloud.orbix.dev"))
+          .child("cloud.orbix.dev ↗")));
     return v_flex().gap(5).rounded(11).border_1().border_color(paused ? t.working + "60" : t.subtleBorder)
       .bg(t.card)
       .child(h_flex().w_full().px(16).py(14).gap(12).items_center().justify_between()

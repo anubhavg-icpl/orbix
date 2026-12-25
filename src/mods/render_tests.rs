@@ -86,7 +86,7 @@ impl Staged {
     fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let path = crate::test_tmp().join(format!(
-            "herdr-render-{}-{}",
+            "orbix-render-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -190,7 +190,7 @@ fn fixture(populated: bool, props: Value, update: Value) -> BTreeMap<String, Val
 
 fn module(values: BTreeMap<String, Value>, calls: Rc<RefCell<Calls>>) -> HostModule {
     let settings_frame = values.contains_key("unavailableLayoutOptions");
-    let mut module = HostModule::new("herdr");
+    let mut module = HostModule::new("orbix");
     for (name, value) in values {
         module = module.function(name, move |_| Ok(to_host(&value)));
     }
@@ -392,7 +392,7 @@ fn changes_retries_when_the_files_copy_owning_its_git_scan_closes_or_reloads(cx:
             let reads = preview_reads.clone();
             let mut values = fixture(true, Value::Null, updates("current", "current"));
             values.insert("focused".into(), Value::Null);
-            let herdr = module(values, Rc::new(RefCell::new(Calls::default())))
+            let orbix = module(values, Rc::new(RefCell::new(Calls::default())))
                 .async_function("exec", move |a| {
                     let args = strings(a.get(1));
                     let (output, blocked) = if a.string(0)? == "sh" {
@@ -423,7 +423,7 @@ fn changes_retries_when_the_files_copy_owning_its_git_scan_closes_or_reloads(cx:
                 Ok((executor.now().duration_since(epoch).as_millis() as f64).into())
             });
             let policy = Policy::new()
-                .with_host_module(herdr).unwrap()
+                .with_host_module(orbix).unwrap()
                 .with_host_module(clock).unwrap();
             orbix_shell::policy::set_default(policy);
 
@@ -638,7 +638,7 @@ fn shipped_initial_descriptions(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn herdr_sidebar_renders_its_lists_and_menus(cx: &mut TestAppContext) {
+fn orbix_sidebar_renders_its_lists_and_menus(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let staged = Staged::new();
     for (props, expected) in [
@@ -715,7 +715,7 @@ fn tabs_leave_room_for_macos_traffic_lights(cx: &mut TestAppContext) {
 }
 
 #[gpui::test]
-fn herdr_tabs_keep_window_controls_and_the_active_tab_in_narrow_windows(cx: &mut TestAppContext) {
+fn orbix_tabs_keep_window_controls_and_the_active_tab_in_narrow_windows(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let staged = Staged::new();
     for platform in ["linux", "windows"] {
@@ -737,7 +737,7 @@ fn herdr_tabs_keep_window_controls_and_the_active_tab_in_narrow_windows(cx: &mut
 }
 
 #[gpui::test]
-fn herdr_tabs_clear_the_native_traffic_lights_on_a_rail(cx: &mut TestAppContext) {
+fn orbix_tabs_clear_the_native_traffic_lights_on_a_rail(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let staged = Staged::new();
     for (fullscreen, sidebar, inset) in [(false, 44, 32), (false, 268, 11), (true, 44, 11)] {
@@ -1252,8 +1252,8 @@ fn long_space_names_use_the_sidebar_width(cx: &mut TestAppContext) {
     // A worktree of the first space's repo, drawn nested under it.
     spaces.insert(1, json!({"id":"s3","index":2,"name":"portal rewrite","folder":"/fixture/portal","machine":null,"branch":null,"active":false,"status":"idle","tabs":[]}));
     // The remote space is on main in a repo named after it: its tail has nothing to show.
-    let git = "this.git[JSON.stringify([null, '/fixture/project'])] = { name: 'herdr', branch: 'feature/rate-limiting', ahead: 0, behind: 0, repo: JSON.stringify([null, '/fixture/project/.git']), linked: false };
-        this.git[JSON.stringify([null, '/fixture/portal'])] = { name: 'herdr', branch: 'portal-rewrite', ahead: 0, behind: 0, repo: JSON.stringify([null, '/fixture/project/.git']), linked: true };
+    let git = "this.git[JSON.stringify([null, '/fixture/project'])] = { name: 'orbix', branch: 'feature/rate-limiting', ahead: 0, behind: 0, repo: JSON.stringify([null, '/fixture/project/.git']), linked: false };
+        this.git[JSON.stringify([null, '/fixture/portal'])] = { name: 'orbix', branch: 'portal-rewrite', ahead: 0, behind: 0, repo: JSON.stringify([null, '/fixture/project/.git']), linked: true };
         this.git[JSON.stringify(['remote', '/remote/project'])] = { name: 'remote', branch: 'main', ahead: 0, behind: 0, repo: JSON.stringify(['remote', '/remote/project/.git']), linked: false };";
     let tree = describe_with_values(cx, &staged, "mods/spaces", values, Some(git)).unwrap();
     let lines: Vec<&str> = tree.lines().collect();
@@ -1465,7 +1465,7 @@ fn settings_can_check_again_when_both_updates_are_available(cx: &mut TestAppCont
     let mut update = updates("available", "ready");
     update["mode"] = json!("off");
     let tree = describe(cx, &staged, "frame/settings", true, json!({"section":"updates"}), update, None).unwrap();
-    for label in ["Download", "Update herdr-core", "Check now"] {
+    for label in ["Download", "Update orbix-core", "Check now"] {
         assert!(tree.contains(label), "{label}: {tree}");
     }
     assert_eq!(tree.matches("st-check-updates").count(), 1, "{tree}");

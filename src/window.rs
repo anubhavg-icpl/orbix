@@ -567,7 +567,7 @@ pub struct AppWindow {
     reply: Option<Value>,
     /// The `where` label last written per terminal address.
     written_where: HashMap<String, String>,
-    /// `herdr.seen` turns written but not yet back from the core.
+    /// `orbix.seen` turns written but not yet back from the core.
     written_seen: HashMap<String, u64>,
     /// Agents the person is looking at, and the turn they were shared as seen at.
     looked: HashMap<String, u64>,
@@ -1973,7 +1973,7 @@ impl AppWindow {
         cx.notify();
     }
 
-    /// Shares what the person looks at as `herdr.seen` (docs/labels.md): an
+    /// Shares what the person looks at as `orbix.seen` (docs/labels.md): an
     /// agent on screen in the active window, once per turn while it stays
     /// there, so a phone marking it unread isn't undone by a screen nobody
     /// watches. Only ever raises it. True when a status changed.
@@ -1996,7 +1996,7 @@ impl AppWindow {
             self.written_seen.insert(addr.clone(), turn);
             let core = self.core.clone();
             cx.spawn(async move |this, cx| {
-                let params = json!({ "terminal": addr, "labels": { "herdr.seen": turn.to_string() } });
+                let params = json!({ "terminal": addr, "labels": { "orbix.seen": turn.to_string() } });
                 let Err(e) = cx.background_executor().spawn(async move { core.call("terminal.label", params) }).await else { return };
                 tracing::warn!("seen label for {addr}: {e:#}");
                 let _ = this.update(cx, |this, _| {
@@ -2263,7 +2263,7 @@ impl AppWindow {
                         "status": status, "app": a.and_then(|a| a.app.clone()), "program": self.program(addr), "title": title.unwrap_or_default(),
                         "seq": a.map(|a| a.seq).unwrap_or(0),
                         "since": self.live.get(addr).and_then(crate::oc::agent_since),
-                        "pinned": self.live.get(addr).and_then(|r| r.pointer("/labels/herdr.pinned")).and_then(Value::as_str).is_some_and(|v| !v.is_empty()),
+                        "pinned": self.live.get(addr).and_then(|r| r.pointer("/labels/orbix.pinned")).and_then(Value::as_str).is_some_and(|v| !v.is_empty()),
                         "focused": m.active.as_deref() == Some(pr.id.as_str()) && focused_pane.as_deref() == Some(p.id.as_str()),
                     }));
                 }
@@ -2298,8 +2298,8 @@ impl AppWindow {
 
     /// Tells the core where each terminal lives, in words: the `where` label,
     /// `<space> / <tab>`, which oc shows in its picker and `ls`.
-    /// Sub-agents get their parent's. The ids (`herdr.space`,
-    /// `herdr.tab`) are what the app groups by; only this follows renames
+    /// Sub-agents get their parent's. The ids (`orbix.space`,
+    /// `orbix.tab`) are what the app groups by; only this follows renames
     /// and moves. Written only when it changes.
     fn write_where(&mut self, cx: &mut Context<Self>) {
         let m = &self.model;
@@ -2580,7 +2580,7 @@ impl AppWindow {
     fn tell_term(&self, view: &Entity<TerminalView>, addr: &str, cx: &mut Context<Self>) {
         let cwd = self.cwds.get(addr).map(std::path::PathBuf::from);
         let record = self.live.get(addr);
-        let to_program = record.and_then(|r| r.pointer("/labels/herdr.right-click")).and_then(Value::as_str) == Some("program");
+        let to_program = record.and_then(|r| r.pointer("/labels/orbix.right-click")).and_then(Value::as_str) == Some("program");
         view.update(cx, |v, _| {
             v.cwd = cwd;
             v.link_handlers = self.link_handlers.clone();
@@ -2638,7 +2638,7 @@ impl AppWindow {
             }
             changed |= self.model.set_word(addr, word, app, looking);
             let turn = rec.get("turn").and_then(Value::as_u64).unwrap_or(0);
-            let label = rec.pointer("/labels/herdr.seen").and_then(Value::as_str).and_then(|s| s.parse::<u64>().ok());
+            let label = rec.pointer("/labels/orbix.seen").and_then(Value::as_str).and_then(|s| s.parse::<u64>().ok());
             changed |= self.model.set_turn(addr, turn, label.max(self.written_seen.get(addr).copied()));
         }
         self.written_seen.retain(|a, _| self.live.contains_key(a));
@@ -2705,7 +2705,7 @@ impl AppWindow {
 
     /// Keeps the model true to core, on every listing: drops panes whose terminal
     /// is gone (ended while hidden, or while the app was closed) and places
-    /// terminals labeled `herdr.space` that aren't shown (started by an
+    /// terminals labeled `orbix.space` that aren't shown (started by an
     /// agent, a script, or before a restart). Returns whether anything changed.
     fn reconcile(&mut self, window: &mut Window, cx: &mut Context<Self>) -> bool {
         // No fresh shells while quitting: the next start brings them back.
@@ -2731,8 +2731,8 @@ impl AppWindow {
             {
                 continue;
             }
-            let Some(space) = record.pointer("/labels/herdr.space").and_then(Value::as_str).filter(|s| !s.is_empty()) else { continue; };
-            let tab = record.pointer("/labels/herdr.tab").and_then(Value::as_str).filter(|s| !s.is_empty());
+            let Some(space) = record.pointer("/labels/orbix.space").and_then(Value::as_str).filter(|s| !s.is_empty()) else { continue; };
+            let tab = record.pointer("/labels/orbix.tab").and_then(Value::as_str).filter(|s| !s.is_empty());
             orphans.entry(key.to_owned()).or_default().push((
                 addr.clone(), crate::mirror::qualify(space, machine), tab.map(|t| crate::mirror::qualify(t, machine)),
             ));
@@ -2956,7 +2956,7 @@ impl AppWindow {
     }
 
     fn launch_pending(&self, record: &Value) -> bool {
-        record.pointer("/labels/herdr.launch").and_then(Value::as_str)
+        record.pointer("/labels/orbix.launch").and_then(Value::as_str)
             .is_some_and(|id| self.pending_launches.contains(id))
     }
 
@@ -2975,10 +2975,10 @@ impl AppWindow {
             let on = launch.machine.as_deref();
             let argv = launch.argv.as_deref().unwrap_or_default();
             let labels = json!({
-                "herdr.space": crate::mirror::local(&launch.space, on),
-                "herdr.tab": crate::mirror::local(&launch.tab, on),
-                "herdr.seen": "0",
-                "herdr.launch": launch.pane,
+                "orbix.space": crate::mirror::local(&launch.space, on),
+                "orbix.tab": crate::mirror::local(&launch.tab, on),
+                "orbix.seen": "0",
+                "orbix.launch": launch.pane,
             });
             let result = run_following_folder(launch.cwd.clone(), launch.follow, on, |cwd| {
                 let run = |argv, cwd| core.run(argv, cwd, labels.clone(), on, launch.size, display.clone());
@@ -3311,9 +3311,9 @@ impl AppWindow {
         let machine = address.split_once('/').map(|(m, _)| m);
         let (keep, labels) = match &change {
             TerminalChange::Keep { space, tab, .. } => (true, json!({
-                "herdr.space":crate::mirror::local(space, machine), "herdr.tab":crate::mirror::local(tab, machine),
+                "orbix.space":crate::mirror::local(space, machine), "orbix.tab":crate::mirror::local(tab, machine),
             })),
-            TerminalChange::Park => (false, json!({"herdr.space":"","herdr.tab":""})),
+            TerminalChange::Park => (false, json!({"orbix.space":"","orbix.tab":""})),
         };
         let (tx, rx) = std::sync::mpsc::channel();
         self.changing_terminals.insert(address.clone());
@@ -3890,7 +3890,7 @@ impl AppWindow {
                 let Some(t) = t.filter(|t| self.live.contains_key(t)) else { return self.fail("no such running terminal") };
                 // Off the UI thread: a terminal on a slow machine answers late.
                 let core = self.core.clone();
-                let params = json!({ "terminal": t, "labels": { "herdr.right-click": to } });
+                let params = json!({ "terminal": t, "labels": { "orbix.right-click": to } });
                 cx.background_executor()
                     .spawn(async move {
                         if let Err(e) = core.call("terminal.label", params) {
@@ -3906,7 +3906,7 @@ impl AppWindow {
                     return self.fail(format!("no running terminal {t:?}"));
                 }
                 let core = self.core.clone();
-                let params = json!({ "terminal": t, "labels": { "herdr.pinned": if pinned { "1" } else { "" } } });
+                let params = json!({ "terminal": t, "labels": { "orbix.pinned": if pinned { "1" } else { "" } } });
                 cx.background_executor()
                     .spawn(async move {
                         if let Err(e) = core.call("terminal.label", params) {
@@ -4249,7 +4249,7 @@ impl AppWindow {
                     return self.fail("updates are disabled by ORBIX_APP_NO_UPDATE");
                 }
                 if crate::update::core().ready.is_none() && crate::update::core().error.is_none() {
-                    return self.fail("herdr-core is up to date");
+                    return self.fail("orbix-core is up to date");
                 }
                 crate::update::update_core();
             }
@@ -5788,7 +5788,7 @@ impl AppWindow {
                 .occlude().flex().items_center().gap(settings::z(8.0))
                 .child(div().id("core-update-error").flex_1().min_w_0().cursor_pointer()
                     .on_click(cx.listener(|this, _, w, cx| this.run("app.settings", json!({ "section": "updates" }), w, cx)))
-                    .child(format!("herdr-core update failed: {error} · Open Updates")))
+                    .child(format!("orbix-core update failed: {error} · Open Updates")))
                 .child(div().id("core-update-error-dismiss").size(settings::z(24.0)).flex_none()
                     .flex().items_center().justify_center().rounded_full().cursor_pointer()
                     .text_color(c("dim")).hover(|s| s.bg(c("raised")).text_color(c("foreground"))).child("×")
@@ -5906,11 +5906,11 @@ impl AppWindow {
         let ready = crate::update::ready();
         let available = crate::update::available_for_notification();
         match (ready, available, core) {
-            (Some(a), _, Some(c)) => Some(format!("Herdr {a} is ready · herdr-core {c} is available")),
+            (Some(a), _, Some(c)) => Some(format!("Herdr {a} is ready · orbix-core {c} is available")),
             (Some(a), _, None) => Some(format!("Herdr {a} is ready")),
-            (None, Some(a), Some(c)) => Some(format!("Herdr {a} and herdr-core {c} are available")),
+            (None, Some(a), Some(c)) => Some(format!("Herdr {a} and orbix-core {c} are available")),
             (None, Some(a), None) => Some(format!("Herdr {a} is available")),
-            (None, None, Some(c)) => Some(format!("herdr-core {c} is available")),
+            (None, None, Some(c)) => Some(format!("orbix-core {c} is available")),
             (None, None, None) => None,
         }
     }
@@ -6321,7 +6321,7 @@ fn kill_targets(mut doomed: Vec<String>, model: &Model, live: &HashMap<String, V
                 && walk(addr)
                 && !doomed.contains(addr)
                 && model.pane_of(addr).is_none()
-                && !rec.pointer("/labels/herdr.space").and_then(Value::as_str).is_some_and(|space| !space.is_empty())
+                && !rec.pointer("/labels/orbix.space").and_then(Value::as_str).is_some_and(|space| !space.is_empty())
             {
                 doomed.push(addr.clone());
             }
@@ -6385,8 +6385,8 @@ fn adopt_layout(model: &mut Model, addr: &str, space: &str, ctx: Option<&str>, f
 /// it still runs. A listing taken just before it ended still shows it running,
 /// and labels outlive the program: putting it back would show a dead pane.
 fn adoptable(record: &Value, space: &str, tab: Option<&str>, machine: Option<&str>) -> bool {
-    let label = record.pointer("/labels/herdr.space").and_then(Value::as_str);
-    let labeled_tab = record.pointer("/labels/herdr.tab").and_then(Value::as_str).filter(|s| !s.is_empty());
+    let label = record.pointer("/labels/orbix.space").and_then(Value::as_str);
+    let labeled_tab = record.pointer("/labels/orbix.tab").and_then(Value::as_str).filter(|s| !s.is_empty());
     record["state"] == "live"
         && label == Some(crate::mirror::local(space, machine))
         && labeled_tab == tab.map(|t| crate::mirror::local(t, machine))
@@ -6503,7 +6503,7 @@ impl Render for AppWindow {
         let win_tracker = self.window_tracker(cx);
         let pane_drag = self.pane_drag_layer(cx);
         div()
-            .id("herdr")
+            .id("orbix")
             .track_focus(&self.focus)
             // `layout:<name>` key sections apply while that layout shows.
             .key_context(key_context("Herdr", "layout", &self.layout_name))
@@ -6664,7 +6664,7 @@ mod tests {
             ("old/t3", json!({"parent": "old/t2"})),
             ("old/t4", json!({"parent": "old/t1"})),
             ("old/t5", json!({"parent": "old/t4"})),
-            ("old/t6", json!({"parent": "old/t1", "labels": {"herdr.space": "other"}})),
+            ("old/t6", json!({"parent": "old/t1", "labels": {"orbix.space": "other"}})),
             ("new/t2", json!({"parent": "new/t1", "die_with_parent": false})),
             ("new/t3", json!({"parent": "old/t1", "die_with_parent": false})),
         ].into_iter().map(|(address, record)| (address.to_owned(), record)).collect();
@@ -6798,7 +6798,7 @@ mod tests {
     fn image_invalidation_drops_cached_atlas_tiles_without_loading_missing_assets(cx: &mut TestAppContext) {
         use gpui::{ImgResourceLoader, Resource};
         let temp = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let home = temp.join(format!("herdr-image-atlas-test-{}", std::process::id()));
+        let home = temp.join(format!("orbix-image-atlas-test-{}", std::process::id()));
         std::fs::create_dir_all(&home).unwrap();
         let file = home.join("image.gif");
         let mut encoder = image::codecs::gif::GifEncoder::new(std::fs::File::create(&file).unwrap());
@@ -6886,7 +6886,7 @@ mod tests {
             }
         }
         let temp = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = temp.join(format!("herdr-many-images-{}", std::process::id()));
+        let dir = temp.join(format!("orbix-many-images-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let sources: Vec<_> = (0..24).map(|id| {
             let path = dir.join(format!("{id}.gif"));
@@ -6979,7 +6979,7 @@ mod tests {
             }
         }
         let temp = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let home = temp.join(format!("herdr-image-release-test-{}", std::process::id()));
+        let home = temp.join(format!("orbix-image-release-test-{}", std::process::id()));
         std::fs::create_dir_all(&home).unwrap();
         let gif = home.join("animated.gif");
         let png = home.join("still.png");
@@ -7046,7 +7046,7 @@ mod tests {
     #[test]
     fn directory_changes_include_nested_assets() {
         let temp = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let home = temp.join(format!("herdr-image-directory-test-{}", std::process::id()));
+        let home = temp.join(format!("orbix-image-directory-test-{}", std::process::id()));
         std::fs::create_dir_all(home.join("mods/probe/nested")).unwrap();
         std::fs::write(home.join("mods/probe/nested/icon.svg"), "svg").unwrap();
         for ignored in ["node_modules/pkg", ".git"] {
@@ -7126,7 +7126,7 @@ mod tests {
     fn other_shells_run_the_command_on_the_app_path_then_return_to_the_shell() {
         use std::os::unix::fs::PermissionsExt;
         let temp = if cfg!(target_os = "linux") { std::path::PathBuf::from("/var/tmp") } else { std::env::temp_dir() };
-        let dir = temp.join(format!("herdr-other-shell-test-{}", std::process::id()));
+        let dir = temp.join(format!("orbix-other-shell-test-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         // Stands in for nushell: it would fail on sh syntax, so it only records how it was started.
         let nu = dir.join("nu");
@@ -7258,7 +7258,7 @@ mod tests {
     }
 
     fn in_own_process_with(name: &str, env: &[(&str, &str)]) {
-        let home = crate::test_tmp().join(format!("herdr-window-test-{name}-{}", std::process::id()));
+        let home = crate::test_tmp().join(format!("orbix-window-test-{name}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         let out = std::process::Command::new(std::env::current_exe().unwrap())
             .args(["--exact", &format!("window::tests::{name}"), "--nocapture", "--test-threads=1"])
@@ -7380,7 +7380,7 @@ mod tests {
         });
         let probe = r#"
 import { View } from "gpui-kit";
-import { keys, layoutOptions, machines, setShared } from "herdr";
+import { keys, layoutOptions, machines, setShared } from "orbix";
 export default class Probe extends View {
   init() {
     setShared("init.inputs", {
@@ -7402,7 +7402,7 @@ export default class Probe extends View {
     #[test]
     fn cloning_copies_choices_or_keeps_a_broken_settings_file() {
         use serde_json::{Value, json};
-        let home = crate::test_tmp().join(format!("herdr-layout-option-clone-{}", std::process::id()));
+        let home = crate::test_tmp().join(format!("orbix-layout-option-clone-{}", std::process::id()));
         let dir = home.join("layouts");
         let path = home.join("settings.json");
         std::fs::create_dir_all(dir.join(".state")).unwrap();
@@ -7470,7 +7470,7 @@ export default class Probe extends View {
         if !running_alone("option_layout_window") { return; }
         let script = r#"
 import { View, div } from "gpui-kit";
-import { layout, layoutOptions, props, setShared } from "herdr";
+import { layout, layoutOptions, props, setShared } from "orbix";
 export default class Probe extends View {
   init() {
     const shown = layout();
@@ -7586,7 +7586,7 @@ export default class Probe extends View {
         if !running_alone("layout_set_uses_clicked_tree") { return; }
         let script = r#"
 import { View, div } from "gpui-kit";
-import { layout, nextCommand, run, setShared } from "herdr";
+import { layout, nextCommand, run, setShared } from "orbix";
 export default class Probe extends View {
   init(_, cx) {
     cx.spawn(async () => {
@@ -7766,7 +7766,7 @@ export default class Probe extends View {
         std::fs::write(&state, r#"{"floats":{"float":{"hidden":false}}}"#).unwrap();
         let script = r#"
 import { View, div } from "gpui-kit";
-import { layout, setShared } from "herdr";
+import { layout, setShared } from "orbix";
 export default class Probe extends View {
   init() { setShared("float.hidden", layout().children[0].floating[0].hidden === true); }
   render() { return div(); }
@@ -7829,7 +7829,7 @@ export default class Probe extends View {
         }
         let probe = r#"
 import { View, div } from "gpui-kit";
-import { layout, layoutOptions, nextCommand, run, setShared } from "herdr";
+import { layout, layoutOptions, nextCommand, run, setShared } from "orbix";
 export default class Probe extends View {
   init(_, cx) {
     this.initial = layoutOptions().compact;
@@ -8411,7 +8411,7 @@ export default class TestSettings extends Settings {
         let click = |tag: &str| SystemNotificationResponse { tag: tag.to_owned().into(), action_id: None };
         let main_js = r#"
 import { View, div } from "gpui-kit";
-import { systemNotify, withdrawSystemNotification, nextSystemNotificationClick, props, shared, setShared } from "herdr";
+import { systemNotify, withdrawSystemNotification, nextSystemNotificationClick, props, shared, setShared } from "orbix";
 export default class extends View {
   init(_props, cx) {
     if (!props()?.listens) return;
@@ -8434,8 +8434,8 @@ export default class extends View {
             super::follow_notification_clicks(cx);
         });
         // Clicked in Notification Center while Herdr wasn't running.
-        cx.simulate_system_notification_response(click("herdr-mod/notes/t0"));
-        cx.simulate_system_notification_response(click("herdr-mod/other/x"));
+        cx.simulate_system_notification_response(click("orbix-mod/notes/t0"));
+        cx.simulate_system_notification_response(click("orbix-mod/other/x"));
         let (view, cx) = open_window(cx, "notes", main_js, json!({ "id": "notes", "type": "block", "content": { "mod": "notes" } }));
         cx.run_until_parked();
         let clicks = || crate::mods::shared("clicks").unwrap_or(json!([]));
@@ -8447,17 +8447,17 @@ export default class extends View {
         assert_eq!(clicks(), json!(["t0"]), "only the listening copy takes the held click");
 
         let delivered: Vec<(String, String, String)> = cx.delivered_system_notifications().iter().map(|n| (n.tag.to_string(), n.title.to_string(), n.body.to_string())).collect();
-        assert_eq!(delivered, [("herdr-mod/notes/t1".to_owned(), "Claude needs you".to_owned(), "approve Bash: make".to_owned())], "the same tag replaces, a withdrawn one goes");
-        assert!(cx.dismissed_system_notifications().iter().any(|t| t.as_ref() == "herdr-mod/notes/t2"));
+        assert_eq!(delivered, [("orbix-mod/notes/t1".to_owned(), "Claude needs you".to_owned(), "approve Bash: make".to_owned())], "the same tag replaces, a withdrawn one goes");
+        assert!(cx.dismissed_system_notifications().iter().any(|t| t.as_ref() == "orbix-mod/notes/t2"));
 
-        cx.simulate_system_notification_response(click("herdr-mod/notes/t1"));
+        cx.simulate_system_notification_response(click("orbix-mod/notes/t1"));
         cx.run_until_parked();
         assert_eq!(clicks(), json!(["t0", "t1"]));
 
         // Settings' test button posts with its own tag; a click on it reaches no mod.
         cx.update(|window, cx| view.update(cx, |this, cx| this.run("app.test_notification", serde_json::Value::Null, window, cx)));
-        assert_eq!(cx.shown_system_notifications().last().map(|n| n.tag.to_string()), Some("herdr-test".into()));
-        cx.simulate_system_notification_response(click("herdr-test"));
+        assert_eq!(cx.shown_system_notifications().last().map(|n| n.tag.to_string()), Some("orbix-test".into()));
+        cx.simulate_system_notification_response(click("orbix-test"));
         cx.run_until_parked();
         assert_eq!(clicks(), json!(["t0", "t1"]));
 
@@ -8596,7 +8596,7 @@ export default class extends View {
         }
         let (view, cx) = open_window(cx, "order", r#"
             import { View, div } from "gpui-kit";
-            import { setAgentOrder } from "herdr";
+            import { setAgentOrder } from "orbix";
             export default class Order extends View {
                 render() {
                     setAgentOrder(["t2", "t1"]);
@@ -8865,7 +8865,7 @@ export default class extends View {
         // The same sync restores an old pane and creates an unpainted tab.
         view.update_in(cx, |this, window, cx| {
             this.terms.remove(&pane);
-            this.live.insert("t1".into(), json!({"labels":{"herdr.launch":pane},"cols":85,"rows":25}));
+            this.live.insert("t1".into(), json!({"labels":{"orbix.launch":pane},"cols":85,"rows":25}));
             let mut launch = this.prepare_tab(None, "two", None, None, None, false, window).unwrap();
             launch.size = Some((93, 27));
             this.start_launch(launch, "tab.new", None, window, cx);
@@ -8917,7 +8917,7 @@ export default class extends View {
             let result = launch(this, "pane.split", json!({"direction":"right","argv":["split"]}), window, cx);
             let pending = this.pending_launches.iter().next().unwrap();
             this.live.insert("t-split".into(), json!({
-                "state":"live", "labels":{"herdr.space":"s1","herdr.tab":"a","herdr.launch":pending}
+                "state":"live", "labels":{"orbix.space":"s1","orbix.tab":"a","orbix.launch":pending}
             }));
             this.reconcile(window, cx);
             assert!(!this.checking_adoptions.contains(""), "the new terminal is owned by its pending launch");
@@ -9111,7 +9111,7 @@ export default class extends View {
         }
         let probe = r#"import { View, div } from "gpui-kit";
 import { Input, InputState } from "gpui-base";
-import { nextCommand, setShared } from "herdr";
+import { nextCommand, setShared } from "orbix";
 
 export default class Probe extends View {
   init(_, cx) {
@@ -9188,7 +9188,7 @@ export default class Probe extends View {
         }
         let probe = r#"
 import { View, div } from "gpui-kit";
-import { panes, props, setShared } from "herdr";
+import { panes, props, setShared } from "orbix";
 export default class Probe extends View {
   render() {
     setShared("probe.color", panes().find(p => p.pane === props().pane).program_background);
@@ -9308,7 +9308,7 @@ export default class Probe extends View {
             return;
         }
         let probe = r#"import { View, div } from "gpui-kit";
-import { window, shared, setShared } from "herdr";
+import { window, shared, setShared } from "orbix";
 
 export default class Probe extends View {
   render() {
@@ -9354,7 +9354,7 @@ export default class Probe extends View {
             return;
         }
         let probe = r#"import { View, div } from "gpui-kit";
-import { window, setShared } from "herdr";
+import { window, setShared } from "orbix";
 
 export default class Probe extends View {
   init(_props, cx) {
@@ -9395,7 +9395,7 @@ export default class Probe extends View {
             return;
         }
         let probe = r#"import { View, div } from "gpui-kit";
-import { focused, setShared } from "herdr";
+import { focused, setShared } from "orbix";
 export default class Probe extends View {
   render() {
     const value = focused();
@@ -9458,7 +9458,7 @@ export default class Probe extends View {
             return;
         }
         let probe = r#"import { View, div } from "gpui-kit";
-import { nextCommand, setShared, terminalRows } from "herdr";
+import { nextCommand, setShared, terminalRows } from "orbix";
 
 export default class Probe extends View {
   init(_, cx) {
@@ -9589,7 +9589,7 @@ export default class Probe extends View {
             return;
         }
         let probe = r#"import { View, div } from "gpui-kit";
-import { setWindowTitle, shared } from "herdr";
+import { setWindowTitle, shared } from "orbix";
 
 export default class Probe extends View {
   render() {
@@ -9917,7 +9917,7 @@ export default class Probe extends View {
             return;
         }
         let forward = r#"import { View, div } from "gpui-kit";
-import { props, closeOverlay, shared, setShared } from "herdr";
+import { props, closeOverlay, shared, setShared } from "orbix";
 
 export default class SystemToast extends View {
   render() {
@@ -9970,7 +9970,7 @@ export default class SystemToast extends View {
             return;
         }
         let fixture = r#"import { View, div } from "gpui-kit";
-import { closeOverlay, props } from "herdr";
+import { closeOverlay, props } from "orbix";
 export default class Fixture extends View {
   render() {
     return div().id("fixture").size_full().on_click(() => closeOverlay(props().overlay));
@@ -10583,7 +10583,7 @@ export default class Probe extends View { render() { return div().child("probe")
 
     #[test]
     fn a_finished_terminal_is_not_put_back_in_its_tab() {
-        let record = |state: &str| serde_json::json!({ "state": state, "labels": { "herdr.space": "sp1", "herdr.tab": "tb1" } });
+        let record = |state: &str| serde_json::json!({ "state": state, "labels": { "orbix.space": "sp1", "orbix.tab": "tb1" } });
         assert!(super::adoptable(&record("live"), "sp1", Some("tb1"), None));
         assert!(!super::adoptable(&record("finished"), "sp1", Some("tb1"), None));
         assert!(!super::adoptable(&record("live"), "sp2", Some("tb1"), None));

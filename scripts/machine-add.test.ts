@@ -21,7 +21,7 @@ function setup(result: any) {
     openOverlay: (...args: unknown[]) => overlays.push(args),
     exec: async (_cmd: string, _args: string[], options: any) => {
       probes.push(options.on);
-      return { stdout: "Darwin\n/remote/herdr-core\n" };
+      return { stdout: "Darwin\n/remote/orbix-core\n" };
     },
     oc: async (args: string[]) => {
       calls.push(args);
@@ -100,7 +100,7 @@ test("pending guidance clears when another terminal adds the host and checks Mac
   expect(s.view.state["my-host"]).toBeUndefined();
   expect(s.view.pending.size).toBe(0);
   expect(s.view.typed).toBe("");
-  expect(s.view.macs["my-host"]).toEqual({ name: "remote", core: "/remote/herdr-core" });
+  expect(s.view.macs["my-host"]).toEqual({ name: "remote", core: "/remote/orbix-core" });
   expect(s.probes).toEqual(["remote"]);
   const count = s.calls.length;
   await s.poll();
@@ -156,11 +156,11 @@ async function hostsUnder(prefix: string) {
 }
 
 test("every file a wildcard Include matches is listed", async () => {
-  expect(await hostsUnder("herdr-ssh-")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
+  expect(await hostsUnder("orbix-ssh-")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
 });
 
 test("a wildcard Include is listed under a home with a space", async () => {
-  expect(await hostsUnder("herdr ssh ")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
+  expect(await hostsUnder("orbix ssh ")).toEqual([["work", "10.0.0.1"], ["lab", null], ["direct", null]]);
 });
 
 const herdSource = await readFile(new URL("../defaults/mods/machine-add/herd.js", import.meta.url), "utf8");
@@ -227,7 +227,7 @@ function herdSetup(respond: (args: string[], options: { on?: string }) => unknow
   };
 }
 
-const fullInvite = { id: "full", token: "herdr-invite/2:full", expires_at: 4_000_000_000, admin: true };
+const fullInvite = { id: "full", token: "orbix-invite/2:full", expires_at: 4_000_000_000, admin: true };
 const herdTheme = { muted: "#ccc", accent: "#abc", foreground: "#eee" };
 
 test("dismissing waits for a slow invite to be created and cancels it before closing", async () => {
@@ -288,7 +288,7 @@ test("failed SSH joining removes the temporary route and retains a copyable fall
   let copied = "";
   screen.cx.write_to_clipboard = (value: string) => { copied = value; };
   screen.buttons.get("herd-copy")?.();
-  expect(copied).toBe("oc join herdr-invite/2:full --name lab");
+  expect(copied).toBe("oc join orbix-invite/2:full --name lab");
 });
 
 test("a limited invite replaces the old code and pauses polling while hidden", async () => {

@@ -169,7 +169,7 @@ Pin an agent to the top of the agent lists (pinned true) or unpin it (false). Pi
 
 ## `terminal.kill`
 
-End a terminal and its sub-agents. Spare branches whose first sub-agent has a pane or a herdr.space label. Core still applies parent-lifetime rules.
+End a terminal and its sub-agents. Spare branches whose first sub-agent has a pane or an orbix.space label. Core still applies parent-lifetime rules.
 
 | Argument | Required |
 |---|---|
@@ -556,7 +556,7 @@ Open Settings. Sections are look, machines, alerts, updates, privacy, and keyboa
 
 ## `app.check_updates`
 
-Look for a newer Herdr and herdr-core now, even when automatic checks are off.
+Look for a newer Herdr and orbix-core now, even when automatic checks are off.
 
 No arguments.
 
@@ -574,7 +574,7 @@ No arguments.
 
 ## `app.update_core`
 
-Update herdr-core to its latest release of this generation; terminals keep running.
+Update orbix-core to its latest release of this generation; terminals keep running.
 
 No arguments.
 

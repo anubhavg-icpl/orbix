@@ -1,6 +1,6 @@
 # orbix-app: drive the person's window
 
-Herdr shows spaces, tabs and panes. herdr-core (`oc`) runs their terminals
+Herdr shows spaces, tabs and panes. orbix-core (`oc`) runs their terminals
 and keeps them alive when the window closes. Use `orbix-app` only to change
 what the person sees. For starting, reading, messaging, waiting on or cleaning
 up agents and programs, read `oc --skill` and use oc.
@@ -140,15 +140,15 @@ the exit code and last output lines.
 On Windows, Settings → Machines can run "This computer" inside a WSL
 distribution. Choose Restart or run `app.restart` to apply a selection; until
 then the current environment stays active. If the selected distribution lacks
-herdr-core, Setup offers to install it there. Herdr keeps WSL running after
+orbix-core, Setup offers to install it there. Herdr keeps WSL running after
 closing the window. Switching environments lets the old distro stop.
 `app.restart` saves layout
 documents before relaunching and keeps terminals running; `app.update` requires
 a downloaded update. Local folders, shells, and commands use that distribution,
 while the app home stays on Windows.
 
-A terminal started with oc opts into the window with `herdr.space=<id>`.
-`herdr.tab=<id>` chooses its tab; without it, Herdr creates a tab in that space.
+A terminal started with oc opts into the window with `orbix.space=<id>`.
+`orbix.tab=<id>` chooses its tab; without it, Herdr creates a tab in that space.
 Workers without a label or a pane stay hidden. Do not add labels just to run a
 background worker. Use app commands when the user wants to see a new tab or
 split, oc for orchestration that need not change the screen.
@@ -157,7 +157,7 @@ Closing a pane, tab or space ends the terminals in it. Core ends their dependent
 children and keeps children started with `--outlive-parent` running. On cores
 older than 0.1.13, Herdr also ends hidden children when closing. `terminal.kill`
 always follows the sub-agent tree. Both walks stop at children with a pane or a
-`herdr.space` label. Core still applies parent-lifetime rules to every exit.
+`orbix.space` label. Core still applies parent-lifetime rules to every exit.
 
 ## Customize layouts, keys, or mods
 
@@ -199,7 +199,7 @@ those files or the generated guide. The app rewrites them on start.
 - Home defaults to `~/.config/orbix-app`; `ORBIX_APP_HOME` selects another.
 - `worktrees.directory` in settings.json sets the shipped New worktree destination,
   e.g. `{"worktrees":{"directory":"~/Developer/worktrees"}}`. Default:
-  `~/.herdr/worktrees`; checkouts use `<directory>/<repo>/<branch>` (slashes in
+  `~/.orbix/worktrees`; checkouts use `<directory>/<repo>/<branch>` (slashes in
   branches become dashes). Use an absolute path or `~` / `~/...`, resolved on the
   space's machine. Read on dialog open; existing checkouts stay put. No clones
   needed, and the app does not read the TUI's config.toml.
@@ -223,7 +223,7 @@ those files or the generated guide. The app rewrites them on start.
 - To pause streaming or polling while the window is hidden, check
   `window()?.visible` in the timer and stop when false (`window()` is null
   during `orbix-app check`). Read it in `render` and restart when true. See
-  `herdr.d.ts` for platform differences.
+  `orbix.d.ts` for platform differences.
 - Use theme colors. Do not retain a mod's `cx` across callbacks; each
   callback receives its own. Native animations, not redraw timers, keep
   the window cheap to run. Root `on_size_change((size, cx) => …)` reports
@@ -248,7 +248,7 @@ For mods with link rules and standalone link mods, it checks the `handleLink`
 export in `link.js` without running the module.
 It exits nonzero with the exact error. Its shared state starts empty and stays
 in memory, leaving shared.json untouched. Its `init()` still runs: import
-`checking` from `"herdr"` and guard
+`checking` from `"orbix"` and guard
 process side effects with `if (checking()) return;`. It is true throughout a
 check and false in a live window; `exec`, `oc` and `writeTextFile` still run
 and warn during checks. Never call a mod done without a passing check.
@@ -256,7 +256,7 @@ Then confirm it is shown correctly in the running window with `shot`; don't clai
 check you haven't made.
 
 `orbix-app shot [file.png]` saves the window's current frame and prints its
-absolute path (default: `herdr-shot.png` in your current folder). It is the
+absolute path (default: `orbix-shot.png` in your current folder). It is the
 app's own rendering at full pixel size: terminals, images, overlays and
 floats included, even when the window is covered or minimized. No screen
 capture or permissions. It needs a running window that has drawn a frame;

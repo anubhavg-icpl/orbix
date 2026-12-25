@@ -78,7 +78,7 @@ fn play_file(path: &Path) -> Result<(), String> {
     use windows_sys::Win32::Media::Multimedia::mciSendStringW;
     static NEXT: AtomicU32 = AtomicU32::new(0);
     // Its own alias, so two sounds can overlap.
-    let alias = format!("herdr{}", NEXT.fetch_add(1, Ordering::Relaxed));
+    let alias = format!("orbix{}", NEXT.fetch_add(1, Ordering::Relaxed));
     let mci = |cmd: String| {
         let wide: Vec<u16> = cmd.encode_utf16().chain([0]).collect();
         match unsafe { mciSendStringW(wide.as_ptr(), std::ptr::null_mut(), 0, std::ptr::null_mut()) } {

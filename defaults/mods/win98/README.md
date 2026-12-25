@@ -17,12 +17,12 @@ Keys (`keys.json`, section `layout:win98`): `win98.start` (Ctrl+Esc),
 `bin`, `datetime`, `logoff`, `small_fonts`, `large_fonts`.
 
 `art/` holds the icon, image and sound generators. Run with Bun and an
-optional output root (default: `/var/tmp/herdr98`):
+optional output root (default: `/var/tmp/orbix98`):
 
 ```sh
-bun defaults/mods/win98/art/generate.ts /var/tmp/herdr98
-bun defaults/mods/win98/art/sheet.ts /var/tmp/herdr98
-bun defaults/mods/win98/art/sounds.ts /var/tmp/herdr98
+bun defaults/mods/win98/art/generate.ts /var/tmp/orbix98
+bun defaults/mods/win98/art/sheet.ts /var/tmp/orbix98
+bun defaults/mods/win98/art/sounds.ts /var/tmp/orbix98
 ```
 
 Images and the contact sheet need ImageMagick (`magick`); sounds need

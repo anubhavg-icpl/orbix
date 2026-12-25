@@ -26,19 +26,19 @@ test("legacy pins migrate once listed, retaining offline pins until their labels
   agents.migratePins([local]);
   expect(writes).toEqual([["terminal.pin", { terminal: "t1", pinned: true }]]);
   expect(JSON.parse(data.get("pins")!)).toEqual(["t1", "offline/t2"]);
-  agents.migratePins([{ ...local, labels: { "herdr.pinned": "1" } }]);
+  agents.migratePins([{ ...local, labels: { "orbix.pinned": "1" } }]);
   expect(JSON.parse(data.get("pins")!)).toEqual(["offline/t2"]);
   const remote = { address: "offline/t2", state: "live", labels: {} };
   agents.migratePins([remote]);
   expect(writes).toHaveLength(2);
-  agents.migratePins([{ ...remote, labels: { "herdr.pinned": "1" } }]);
+  agents.migratePins([{ ...remote, labels: { "orbix.pinned": "1" } }]);
   expect(data.has("pins")).toBe(false);
 });
 
 test("already shared pins need no write and pending writes survive restart", () => {
   expect(harness([]).data.has("pins")).toBe(false);
   const { agents, data, writes } = harness(["t1"]);
-  agents.migratePins([{ address: "t1", state: "live", labels: { "herdr.pinned": "1" } }]);
+  agents.migratePins([{ address: "t1", state: "live", labels: { "orbix.pinned": "1" } }]);
   expect(writes).toHaveLength(0);
   expect(data.has("pins")).toBe(false);
   const retry = harness(["t2"]);
@@ -309,20 +309,20 @@ test("a title that opens with a bracket keeps it; each agent's own prefix still 
   const title = new Function("View", "localStorage", "props", "run", `${source}; return title;`)(class {}, {}, () => ({}), () => {});
   const clean = new Function("View", "localStorage", "props", "run", `${source}; return clean;`)(class {}, {}, () => ({}), () => {});
   const claude = { program: { name: "claude", key: "claude" }, title: "" };
-  // The reported bug: a Claude Code session renamed "[herdr] config" showed as "herdr] config".
-  expect(title({ name: "3", named: false }, { ...claude, title: "[herdr] config" })).toBe("[herdr] config");
+  // The reported bug: a Claude Code session renamed "[orbix] config" showed as "orbix] config".
+  expect(title({ name: "3", named: false }, { ...claude, title: "[orbix] config" })).toBe("[orbix] config");
   // Titles as each agent writes them (from its source).
   const titles: [string, string][] = [
-    ["[herdr] config", "[herdr] config"], // Claude Code: the session name
-    ["⠋ [herdr] config | orbix-app", "[herdr] config | orbix-app"], // Codex working
-    ["[ ! ] Action Required | [herdr] config | orbix-app", "Action Required | [herdr] config | orbix-app"], // Codex needs you
-    ["[ . ] Action Required | [herdr] config | orbix-app", "Action Required | [herdr] config | orbix-app"], // ... its other blink phase
+    ["[orbix] config", "[orbix] config"], // Claude Code: the session name
+    ["⠋ [orbix] config | orbix-app", "[orbix] config | orbix-app"], // Codex working
+    ["[ ! ] Action Required | [orbix] config | orbix-app", "Action Required | [orbix] config | orbix-app"], // Codex needs you
+    ["[ . ] Action Required | [orbix] config | orbix-app", "Action Required | [orbix] config | orbix-app"], // ... its other blink phase
     ["● [ ! ] Action Required | orbix-app", "Action Required | orbix-app"], // ... with the microphone on
-    ["✦  [herdr] config (orbix-app)", "[herdr] config (orbix-app)"], // Gemini working
+    ["✦  [orbix] config (orbix-app)", "[orbix] config (orbix-app)"], // Gemini working
     ["◇  Ready (orbix-app)", "Ready (orbix-app)"], // Gemini idle
-    ["OC | [herdr] config", "OC | [herdr] config"], // OpenCode
-    ["π - [herdr] config - orbix-app", "π - [herdr] config - orbix-app"], // Pi
-    ["⠋ - Thinking - [herdr] config - grok", "Thinking - [herdr] config - grok"], // Grok: the spinner's " - " goes too
+    ["OC | [orbix] config", "OC | [orbix] config"], // OpenCode
+    ["π - [orbix] config - orbix-app", "π - [orbix] config - orbix-app"], // Pi
+    ["⠋ - Thinking - [orbix] config - grok", "Thinking - [orbix] config - grok"], // Grok: the spinner's " - " goes too
   ];
   for (const [raw, shown] of titles) expect(clean(raw)).toBe(shown);
 });

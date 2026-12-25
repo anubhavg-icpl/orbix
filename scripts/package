@@ -65,7 +65,7 @@ if [[ $os == linux || $os == windows ]]; then
   else
     cp "$bin/orbix-app" "$dir/"
   fi
-  cp assets/icons/herdr-ui-icon-clean.svg "$dir/orbix-app.svg"
+  cp assets/icons/orbix-ui-icon-clean.svg "$dir/orbix-app.svg"
   cp LICENSE THIRD-PARTY-NOTICES "$dir/"
   notices_path=orbix-app/THIRD-PARTY-NOTICES
   tar -czf "$out" -C "$work" orbix-app

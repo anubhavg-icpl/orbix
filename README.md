@@ -7,7 +7,7 @@ Herdr is a desktop app for terminals and coding agents. Keep work in spaces, see
 ### Linux and macOS
 
 ```sh
-curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+curl -fsSL https://releases.orbix.dev/app/install.sh | sh
 ```
 
 Linux needs a desktop session and a working Vulkan driver. macOS builds are available for Apple Silicon; Intel Mac users can [build from source](#build-from-source). Linux builds are x86-64 and ARM64.
@@ -15,7 +15,7 @@ Linux needs a desktop session and a working Vulkan driver. macOS builds are avai
 The installer adds Herdr to your apps and puts the command in `~/.local/bin`.
 Add that folder to your PATH if the installer asks.
 On macOS the app lives in `~/Applications/Herdr.app`.
-For drag-and-drop installation on Apple Silicon, download [Herdr.dmg](https://releases.herdr.dev/app/Herdr.dmg) and drag Herdr to Applications.
+For drag-and-drop installation on Apple Silicon, download [Herdr.dmg](https://releases.orbix.dev/app/Herdr.dmg) and drag Herdr to Applications.
 
 On macOS (Apple Silicon), you can also install with [Homebrew](https://brew.sh/):
 
@@ -28,17 +28,17 @@ brew install --cask orbix-app
 Run in PowerShell on x64 Windows with curl and tar installed (Windows 10 1803 or newer):
 
 ```powershell
-irm https://releases.herdr.dev/app/install.ps1 | iex
+irm https://releases.orbix.dev/app/install.ps1 | iex
 ```
 
 Herdr appears in the Start menu. The installer adds `%LOCALAPPDATA%\Programs\orbix-app` to your user PATH. Open a new terminal to pick it up.
 
 The shell and PowerShell installers download and run code. Read the [shell installer](distribution/install.sh) or [PowerShell installer](distribution/install.ps1) first if you prefer.
-They also install [herdr-core](https://github.com/herdrdev/herdr-core) if it is missing.
+They also install [orbix-core](https://github.com/herdrdev/orbix-core) if it is missing.
 The app can help install or update a core it cannot use.
 
 On Windows, uninstall Herdr from **Settings → Apps → Installed apps**.
-Your settings, mods, and herdr-core are kept (to remove herdr-core too, close your terminals and delete `%LOCALAPPDATA%\Programs\herdr-core`).
+Your settings, mods, and orbix-core are kept (to remove orbix-core too, close your terminals and delete `%LOCALAPPDATA%\Programs\orbix-core`).
 
 ## Find your work
 
@@ -109,8 +109,8 @@ Mods are trusted code, not sandboxed extensions. Read [security and privacy](doc
 orbix-app --skill
 ```
 
-This prints the agent guide for driving the window. The herdr-core skill points agents here.
-Use herdr-core for running and coordinating programs; use the app to change what you see.
+This prints the agent guide for driving the window. The orbix-core skill points agents here.
+Use orbix-core for running and coordinating programs; use the app to change what you see.
 
 ```sh
 orbix-app ls
@@ -129,7 +129,7 @@ Clone this repo with its submodules. Use Rust 1.95.0 and Zig 0.16.0, the version
 Linux needs the development packages listed in that workflow.
 
 ```sh
-git clone --recurse-submodules https://github.com/herdrdev/herdr-app.git
+git clone --recurse-submodules https://github.com/herdrdev/orbix-app.git
 cd orbix-app
 just build
 just test

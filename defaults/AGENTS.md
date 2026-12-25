@@ -21,12 +21,12 @@ from the same parts you have.
 ## Two programs
 
 - **`orbix-app`**, the window: spaces, tabs, layouts, panels.
-- **herdr-core (`oc`)**, which runs every terminal and agent. They keep
+- **orbix-core (`oc`)**, which runs every terminal and agent. They keep
   running when the window closes or updates. You can use `oc` yourself:
   start a terminal, read its screen, send it text, wait for an agent
   (`oc --help`). The Herdr app is one client of it.
 
-`orbix-app` controls this app; `oc` controls herdr-core.
+`orbix-app` controls this app; `oc` controls orbix-core.
 
 ## What you can and can't do
 
@@ -47,7 +47,7 @@ elements, a native GPU UI (`div()`, flex, children,
 `.on_click`). There's no DOM: the script describes, Rust draws. Background:
 https://gpui-kit.com. The Herdr app carries its own copy with additions
 (`frames`, `loop`), so **the type files here are the truth**:
-`gpui-kit.d.ts` for elements and `herdr.d.ts` for the app's data and
+`gpui-kit.d.ts` for elements and `orbix.d.ts` for the app's data and
 commands. They're rewritten on every start to match this version.
 
 ## Changing things safely
@@ -67,7 +67,7 @@ commands. They're rewritten on every start to match this version.
 ## Seeing the window
 
 `orbix-app shot [file.png]` saves the current window frame as a PNG
-and prints its absolute path (default: `herdr-shot.png` in your current
+and prints its absolute path (default: `orbix-shot.png` in your current
 folder). Use it when debugging mod UIs: inspect spacing, colors, terminal
 images, overlays, popups and floats. It captures the app, not the desktop,
 at the window’s physical pixel size, even when covered or minimized. No
@@ -144,9 +144,9 @@ the highlighted line shows where it will land.
   and mod panes stay. An exited or killed terminal is closed, not restarted.
   Focus, zoom, recent spaces, settled tabs and seen attention stay on this screen.
 - Every terminal is a core terminal. Herdr labels the ones it starts with
-  `herdr.space=<id>` and `herdr.tab=<id>`. **A terminal with those
+  `orbix.space=<id>` and `orbix.tab=<id>`. **A terminal with those
   labels shows up there**, even one you start yourself:
-  `oc run --keep --label herdr.space=<id> --label herdr.tab=<id> -- claude`.
+  `oc run --keep --label orbix.space=<id> --label orbix.tab=<id> -- claude`.
   Labels use ids local to that machine; remote ids shown by the app have a
   `<machine>/` prefix (strip it when writing labels on that machine). Adoption
   also enables core keep; `terminal.park` removes the pane and disables keep.
@@ -361,7 +361,7 @@ there, as the shipped menu does. For example:
 
 ```js
 import { View, div } from "gpui-kit";
-import { props, run, closeOverlay } from "herdr";
+import { props, run, closeOverlay } from "orbix";
 export default class MyMenu extends View {
   render() {
     return div().id("split-target").child("Split this pane").on_click(() => {
@@ -654,13 +654,13 @@ the tabs also leave room for the window buttons when the sidebar is narrower.
 
 ### Layouts and mods other people made
 
-People share layouts at herdr.dev/layouts and mods at herdr.dev/mods. Each
+People share layouts at orbix.dev/layouts and mods at orbix.dev/mods. Each
 is a folder laid out like this home: a layout has `layouts/<name>.json` and
 the `mods/<name>/` it needs; a mod is a piece for the person's own window,
 so it has only `mods/<name>/` and maybe a `keys.json` with the keys it
 expects. Both have a `RECIPE.md` (the brief to build it from scratch) and a
 `preview.png`. The files are one build of the recipe. Asked to add one
-(`herdr.dev/layouts/<owner>/<name>`, `herdr.dev/mods/<owner>/<name>`, or a
+(`orbix.dev/layouts/<owner>/<name>`, `orbix.dev/mods/<owner>/<name>`, or a
 folder on GitHub):
 
 1. Read the recipe and every file before writing anything. Before adding,
@@ -682,8 +682,8 @@ folder on GitHub):
 
 To share one: put that folder in a public GitHub repo (one folder each if
 there are several), write its `RECIPE.md`, save a screenshot of it as
-`preview.png` and add the repo topic `herdr-layout` for a layout or
-`herdr-mod` for a mod. It shows up at herdr.dev/layouts or herdr.dev/mods
+`preview.png` and add the repo topic `orbix-layout` for a layout or
+`orbix-mod` for a mod. It shows up at orbix.dev/layouts or orbix.dev/mods
 within the hour.
 
 A `RECIPE.md` is a brief: another agent with an empty folder builds the
@@ -695,7 +695,7 @@ layout or mod from it. Write it from the real files, in this order:
 3. **How it behaves:** every agent status (working, blocked, done, idle)
    and how it looks; what clicks, keys and hovers do; what moves.
 4. **Built from:** the layout's node tree and blocks, each mod and its
-   `props` roles, the shipped mods it uses, the `herdr` functions and
+   `props` roles, the shipped mods it uses, the `orbix` functions and
    commands it calls, any programs it runs, its art.
 5. **Watch out:** what tripped the build up and what a fresh build would
    get wrong; limits (sizes, counts); controls that do nothing yet; what
@@ -826,11 +826,11 @@ The main ones:
   Closing panes, tabs or spaces ends the terminals in them. Core ends dependent
   children and keeps children started with `--outlive-parent` running.
   On cores older than 0.1.13, Herdr ends hidden children too, stopping at
-  children with a pane or `herdr.space` label.
+  children with a pane or `orbix.space` label.
 - Terminals: `terminal.open {argv?, folder?, place?, name?}` (`folder` sets the
   starting directory for tabs and right/down splits, with or without `argv`),
   `terminal.kill {terminal}` (ends the sub-agent tree, stopping at children with a
-  pane or `herdr.space` label; core still applies parent-lifetime rules),
+  pane or `orbix.space` label; core still applies parent-lifetime rules),
   `terminal.keep {terminal, place?}`, `terminal.park {terminal}`,
   `terminal.peek {terminal}` (peek over the tab, with keep-as-tab and close),
   `terminal.show {terminal?, pane?}`, `terminal.search` (screen and scrollback;
@@ -847,7 +847,7 @@ The main ones:
   the focused terminal; requires an attached view and uses the terminal's current
   keyboard mode and typing connection),
   `terminal.right_click {to: "program" | "menu", terminal?}` (where right-clicks go
-  when the program takes the mouse; kept as its label `herdr.right-click=program`;
+  when the program takes the mouse; kept as its label `orbix.right-click=program`;
   Shift+right-click is always Herdr's menu),
   `terminal.scroll {lines | pages | to: "top" | "bottom", terminal?}` (moves Herdr's view of the
   history, not the program: negative lines or pages go up, toward history; pages may be
@@ -870,7 +870,7 @@ The main ones:
   Selection endpoints are inclusive: start is the anchor, end is the moving end, even when reversed.
   Selection is null when absent or when no terminal view is attached.
   `terminal.pin {terminal, pinned}` (pins an agent to the top of the agent lists;
-  kept on the terminal as `herdr.pinned`, so every Herdr client shows it, and
+  kept on the terminal as `orbix.pinned`, so every Herdr client shows it, and
   gone when the terminal ends; read it as `agents()` `pinned`). Copy, paste, paste-image and implicit
   right-click targeting follow keyboard focus, including peek and floating terminals;
   with no terminal holding keyboard focus, they use the focused pane or block.
@@ -889,7 +889,7 @@ The main ones:
   `layout.clone {name, as?}` (duplicate, then switch; default `<name>-copy`).
 - App: `mod.clone {name, as?}` (duplicate; default `<name>-copy`), `mod.open {name}` (again: closes it), `overlay.close {id?}`, `app.help` (again: closes it), `app.palette` (again: closes it), `app.settings {section?}` (open or raise the movable Settings window and optionally select a section)
   (sections: `look`, `machines`, `alerts`, `updates`, `privacy`, and `keyboard` on macOS; Machines lists, updates, renames and removes ssh machines; settings edit the same files you do).
-  `app.check_updates` (check on demand, including when automatic checks are off), `app.download_update` (stage a release reported by `updates().app.available`), `app.update_core` (a newer herdr-core of this generation, terminals kept;
+  `app.check_updates` (check on demand, including when automatic checks are off), `app.download_update` (stage a release reported by `updates().app.available`), `app.update_core` (a newer orbix-core of this generation, terminals kept;
   never one a package manager owns), `app.welcome`, `app.whats_new`, `app.feedback {message?, from?}` (from `"person"` or `"agent"`; opens a review window, where the person can paste up to 3 screenshots; never sends until the person clicks Send), `app.reset`,
   `app.theme {name}`, `app.zoom_in`, `app.zoom_out`, `app.zoom_reset`,
   `app.update` (restart into a downloaded update),
@@ -899,7 +899,7 @@ The main ones:
   invite to join one, or create a one-time QR and join command for another
   device. Closing an open invite cancels its code. The Over SSH tab lists all
   named ssh-config hosts in a scrollable list. Machines
-  that need a password, a new host key or herdr-core installed show what to run
+  that need a password, a new host key or orbix-core installed show what to run
   in your own terminal; the picker updates once it is added. Other machines are
   added quietly. Update remote cores older than 0.1.13 from Settings → Your herd so children started there end with their parent by default.
   If a Linux server reports that programs stop at logout, its
@@ -960,7 +960,7 @@ What's about the user, never a look:
   including the Play buttons in Settings > Alerts.
 - `notifications`: `"in_app"` (default) shows app and agent notifications as
   toasts. `"system"` sends them to the OS. Change this live in Settings > Alerts.
-- `core`: the herdr-core binary to use, when it isn't where Herdr looks
+- `core`: the orbix-core binary to use, when it isn't where Herdr looks
   (PATH, the login shell's PATH, `~/.local/bin`, Homebrew, mise, Nix,
   cargo). Read at start.
 - `wsl`: Windows only. Choose the distro for **This computer** in Settings → Your herd,
@@ -969,7 +969,7 @@ What's about the user, never a look:
   distro running after the window closes and releases it when you switch environments.
 - `worktrees`: `{ "directory": "~/Developer/worktrees" }` sets where the shipped
   New worktree dialog creates checkouts: `<directory>/<repo>/<branch>` (branch
-  slashes become dashes). Default: `~/.herdr/worktrees`. Use an absolute path or
+  slashes become dashes). Default: `~/.orbix/worktrees`. Use an absolute path or
   `~` / `~/...`; Windows paths work too. The setting lives in this app's
   settings.json; the path and `~` refer to the space's machine, including remote
   spaces. Read when New worktree opens; existing checkouts are not moved, and
@@ -997,7 +997,7 @@ What's about the user, never a look:
   with a light and a dark theme shows the matching one.
 - `updates`: `"auto"` (default) checks hourly, downloads and stages app updates,
   and installs them on quit, on Restart to update, or on the next launch after
-  a crash. The first launch after the swap updates herdr-core within the same
+  a crash. The first launch after the swap updates orbix-core within the same
   generation and keeps its terminals running. `"notify"` checks hourly and
   offers Download when an app update is available. `"off"` checks only on
   Check now or `app.check_updates`. In both modes, choose Download and then Restart
@@ -1024,8 +1024,8 @@ What's about the user, never a look:
   objects (`path`, pixel `width`, pixel `height`). Highlights use matching cards:
   edge-to-edge media at its original aspect ratio, then headline and detail.
   For local release-media previews only, launch with
-  `HERDR_NOTES_MEDIA_DIR=/var/tmp/herdr-notes-media`: URLs under
-  `https://media.herdr.dev/<version>/<scene>.webp` use that directory's
+  `HERDR_NOTES_MEDIA_DIR=/var/tmp/orbix-notes-media`: URLs under
+  `https://media.orbix.dev/<version>/<scene>.webp` use that directory's
   `<version>/<scene>.webp` instead of downloading. Without the variable,
   media uses the normal HTTPS cache.
   Mods use `updates().notes` and `presentUpdateNotes([version])` only
@@ -1076,7 +1076,7 @@ What's about the user, never a look:
   version, OS, which known agents ran, how many spaces, tabs and
   terminals, which layouts, shipped mods and commands were used. Never
   terminal content, names of files, folders, spaces or the person's own
-  mods; nothing from herdr-core. `DO_NOT_TRACK=1` or `HERDR_TELEMETRY=0`
+  mods; nothing from orbix-core. `DO_NOT_TRACK=1` or `HERDR_TELEMETRY=0`
   turns it off for one run. A build from source never sends.
 
 ## Programs: `programs.json`
@@ -1179,7 +1179,7 @@ has 124 programs (agents, editors, runtimes, tools, databases, infra);
   space's first terminal is), or with `{branch, tab?, argv?}` to make one at once with
   that first tab; checkouts go to
   `<worktrees.directory>/<repo>/<branch>` on the space's machine (default
-  `~/.herdr/worktrees`; see settings.json above); the
+  `~/.orbix/worktrees`; see settings.json above); the
   default sidebar nests worktree spaces under their repo's and shows each
   space's repo, branch, ahead/behind and uncommitted changes). Shipped mods
   are Herdr's; duplicate with `mod.clone` before editing.
@@ -1201,7 +1201,7 @@ The first time a mod has link rules on a personal layout, Herdr adds it to
 that layout. Edit `link_handlers` to reorder or remove it.
 
 Export `handleLink(click)` from `link.js` (it can be async). It receives
-`{link, source}` and can import the usual functions from `"herdr"`. The source
+`{link, source}` and can import the usual functions from `"orbix"`. The source
 names the clicked terminal and its machine, cwd, pane, tab and space.
 `link.raw` keeps the original text or the OSC 8 destination. `link.path` is
 null for remote, unresolved or non-UTF-8 paths. Plain paths can carry a
@@ -1232,7 +1232,7 @@ For mods with link rules and standalone link mods, it verifies that `link.js`
 exports `handleLink` without running the module or its imports. It exits
 nonzero with the exact error. Run it after every change.
 
-`init()` runs for real during a check. Import `checking` from `"herdr"` and
+`init()` runs for real during a check. Import `checking` from `"orbix"` and
 use `if (checking()) return;` before starting helpers or writing files.
 `checking()` is true throughout a check and false in a live window.
 `exec`, `oc` and `writeTextFile` still run during checks and warn when called.
@@ -1242,7 +1242,7 @@ use `if (checking()) return;` before starting helpers or writing files.
 ```js
 import { View, div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { exec, spaces, theme, run } from "herdr";
+import { exec, spaces, theme, run } from "orbix";
 
 export default class Branches extends View {
   init(_props, cx) {
@@ -1320,7 +1320,7 @@ Rules:
   hidden. To pause a stream or poll, check `window()?.visible` in the timer
   and stop when it turns false. Read it in `render` and restart when true.
   `window()` is null when there is no window (`orbix-app check`), so use `?.`.
-  See `herdr.d.ts` for what each platform reports.
+  See `orbix.d.ts` for what each platform reports.
 
 ### UI
 
@@ -1408,9 +1408,9 @@ Once a file's style is known, call `state.set_tab_size(4, false)`.
 A viewer opens beside the shell as a pane: `pane.split {direction, mod, props: { file }}`.
 The full surface is in `gpui-kit.d.ts` next to this file.
 
-### The `herdr` module
+### The `orbix` module
 
-All of it is in `herdr.d.ts`. In short:
+All of it is in `orbix.d.ts`. In short:
 
 - Live data: `spaces()` (each with its tabs, status, name, named, folder,
   machine, branch), `machines()` (name, null for this computer; layout:
@@ -1517,11 +1517,11 @@ Mods are trusted code: commands and network access (including `fetch`) are unres
 Other built-ins: `localStorage` (shared by mod and props), `console.log`, `fetch`,
 `import * as fs from "fs/promises"` (read in home, write under `~/.config/orbix-app`).
 
-## herdr-core (`oc`)
+## orbix-core (`oc`)
 
 `orbix-app --skill` prints the manual for driving this window;
 `oc --skill` prints the manual for running and coordinating programs and agents,
-including a small herdr-core skill you can install with the user's permission.
+including a small orbix-core skill you can install with the user's permission.
 `orbix-app commands` lists app commands and arguments without needing an open window.
 
 - `oc ls --json`, `oc read t3 --lines 50`, `oc run --json --cwd <dir> --label k=v -- <cmd>`,

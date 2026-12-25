@@ -3,12 +3,12 @@
 use std::io;
 use std::path::Path;
 
-fn herdr_bundle(exe: &Path) -> bool {
+fn orbix_bundle(exe: &Path) -> bool {
     exe.is_absolute() && exe.ends_with("Herdr.app/Contents/MacOS/Herdr")
 }
 
 fn installed_bundle(exe: &Path) -> bool {
-    herdr_bundle(exe)
+    orbix_bundle(exe)
         && !exe.starts_with("/Volumes")
         && !exe.components().any(|c| c.as_os_str() == "AppTranslocation" || c.as_os_str() == "target")
 }
@@ -25,7 +25,7 @@ pub(super) fn ensure(home: &Path, exe: &Path) -> io::Result<()> {
                 return Ok(());
             }
             let resolved = if target.is_absolute() { target } else { link.parent().unwrap().join(target) };
-            if !herdr_bundle(&resolved) {
+            if !orbix_bundle(&resolved) {
                 return Ok(());
             }
             std::fs::remove_file(&link)?;
@@ -45,7 +45,7 @@ mod tests {
 
     #[test]
     fn repairs_only_our_cli_link() {
-        let home = std::env::temp_dir().join(format!("herdr-cli-link-{}", std::process::id()));
+        let home = std::env::temp_dir().join(format!("orbix-cli-link-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&home);
         std::fs::create_dir_all(&home).unwrap();
         let exe = home.join("Applications/Herdr.app/Contents/MacOS/Herdr");

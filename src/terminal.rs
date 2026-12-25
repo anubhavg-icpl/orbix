@@ -1771,7 +1771,7 @@ fn stage_temporary_screenshot(paths: &[PathBuf]) -> Option<Vec<PathBuf>> {
     if !is_image_bytes(&bytes) {
         return None;
     }
-    let directory = std::env::temp_dir().join("herdr-drops");
+    let directory = std::env::temp_dir().join("orbix-drops");
     std::fs::create_dir_all(&directory).ok()?;
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_millis();
     let name = path.file_name()?.to_str()?;
@@ -1829,7 +1829,7 @@ fn image_file(item: &ClipboardItem) -> Option<std::path::PathBuf> {
         _ => "png",
     };
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).ok()?.as_nanos();
-    let path = std::env::temp_dir().join(format!("herdr-paste-{stamp}.{ext}"));
+    let path = std::env::temp_dir().join(format!("orbix-paste-{stamp}.{ext}"));
     std::fs::write(&path, bytes).ok()?;
     Some(path)
 }
@@ -3803,7 +3803,7 @@ mod tests {
         use crate::{links, mods};
         use gpui::*;
 
-        let cwd = std::env::temp_dir().join(format!("herdr-terminal-link-scan-{}", std::process::id()));
+        let cwd = std::env::temp_dir().join(format!("orbix-terminal-link-scan-{}", std::process::id()));
         let joined = cwd.join("./abc/defg/x.png");
         std::fs::create_dir_all(joined.parent().unwrap()).unwrap();
         std::fs::write(&joined, "").unwrap();
@@ -5558,7 +5558,7 @@ mod tests {
         assert_eq!(shown_title("\u{2733} Fix the tests"), "Fix the tests", "Claude Code's");
         assert_eq!(shown_title("\u{280b} working"), "working", "braille");
         assert_eq!(shown_title("\u{25d0} \u{2733}  two of them"), "two of them");
-        assert_eq!(shown_title("~/Projects/herdr"), "~/Projects/herdr", "a folder keeps its ~");
+        assert_eq!(shown_title("~/Projects/orbix"), "~/Projects/orbix", "a folder keeps its ~");
         assert_eq!(shown_title("\u{03c0} - pi"), "\u{03c0} - pi", "a letter is no spinner");
         assert_eq!(shown_title("\u{2733}"), "\u{2733}", "nothing after it: kept");
         assert_eq!(shown_title("\u{2713} build"), "\u{2713} build", "a status icon stays");
@@ -5575,7 +5575,7 @@ mod tests {
         assert_eq!(shown_title("\u{2733} Fix the tests"), "Fix the tests", "Claude Code's");
         assert_eq!(shown_title("repo \u{00b7} branch"), "repo \u{00b7} branch", "a middle dot between words stays");
         assert_eq!(shown_title("\u{03c0} \u{00b7} task"), "\u{03c0} \u{00b7} task", "only braille after a prefix");
-        assert_eq!(shown_title("herdr \u{2839} task"), "herdr \u{2839} task", "a word is no prefix");
+        assert_eq!(shown_title("orbix \u{2839} task"), "orbix \u{2839} task", "a word is no prefix");
         assert_eq!(shown_title("\u{2839}"), "\u{2839}", "only a spinner: kept");
         assert_eq!(shown_title("\u{2839} \u{2838}"), "\u{2839} \u{2838}");
     }
@@ -5950,14 +5950,14 @@ mod tests {
     #[cfg(not(windows))]
     fn a_screenshot_thumbnail_is_staged_where_a_pane_can_read_it() {
         use super::{is_temporary_screenshot, stage_temporary_screenshot};
-        let root = std::env::temp_dir().join(format!("herdr-drop-test-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-drop-test-{}", std::process::id()));
         let thumbnail = root.join("T/TemporaryItems/NSIRD_screencaptureui_vKTdfp/Screenshot 2026-10-16 at 2.09.54 PM.png");
         std::fs::create_dir_all(thumbnail.parent().unwrap()).unwrap();
         std::fs::write(&thumbnail, b"\x89PNG\r\n\x1a\nrest").unwrap();
         assert!(is_temporary_screenshot(&thumbnail));
         let staged = stage_temporary_screenshot(std::slice::from_ref(&thumbnail)).expect("staged");
         assert_eq!(staged.len(), 1);
-        assert!(staged[0].starts_with(std::env::temp_dir().join("herdr-drops")));
+        assert!(staged[0].starts_with(std::env::temp_dir().join("orbix-drops")));
         assert_ne!(staged[0], thumbnail);
         assert_eq!(std::fs::read(&staged[0]).unwrap(), b"\x89PNG\r\n\x1a\nrest");
         std::fs::remove_dir_all(&root).ok();

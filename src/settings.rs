@@ -216,7 +216,7 @@ fn parse_theme_file(name: &str, text: &str) -> Result<(Palette, BTreeMap<String,
 
 #[test]
 fn shipped_theme_upgrades_preserve_personal_edits() {
-    let root = std::env::temp_dir().join(format!("herdr-theme-upgrades-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("orbix-theme-upgrades-{}", std::process::id()));
     std::fs::create_dir_all(&root).unwrap();
     for (name, previous) in PREVIOUS_THEMES {
         let path = root.join(format!("{name}.json"));
@@ -372,7 +372,7 @@ pub struct Person {
     pub sounds: Sounds,
     #[serde(skip_serializing_if = "NotificationDelivery::is_in_app")]
     pub notifications: NotificationDelivery,
-    /// The herdr-core to use, when it isn't where Herdr looks (core_bin.rs).
+    /// The orbix-core to use, when it isn't where Herdr looks (core_bin.rs).
     #[serde(skip_serializing_if = "Option::is_none")]
     pub core: Option<String>,
     /// Windows only: the WSL distribution that runs "This computer" (wsl.rs).
@@ -560,7 +560,7 @@ pub struct Settings {
     pub theme_dark: String,
     /// Whether the window is dark now (the person's `appearance`, else the system's).
     pub dark: bool,
-    /// Any theme color by name (see `theme()` in herdr.d.ts), `#rrggbb` or `#rrggbbaa`.
+    /// Any theme color by name (see `theme()` in orbix.d.ts), `#rrggbb` or `#rrggbbaa`.
     pub colors: BTreeMap<String, String>,
     /// A draggable scroll position thumb at a terminal pane's right edge.
     pub pane_scrollbars: bool,
@@ -1105,7 +1105,7 @@ mod tests {
 
     #[test]
     fn reload_preserves_update_mode_when_settings_are_malformed() {
-        let root = crate::test_tmp().join(format!("herdr-settings-updates-{}", std::process::id()));
+        let root = crate::test_tmp().join(format!("orbix-settings-updates-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let path = root.join("settings.json");
         assert_eq!(read_updates_setting(&path), Some(UpdateMode::Auto));
@@ -1157,7 +1157,7 @@ mod tests {
 
     #[test]
     fn retrying_a_settings_edit_preserves_an_intervening_change() {
-        let root = crate::test_tmp().join(format!("herdr-settings-cas-{}", std::process::id()));
+        let root = crate::test_tmp().join(format!("orbix-settings-cas-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let path = root.join("settings.json");
         std::fs::write(&path, r#"{"zoom":1}"#).unwrap();
@@ -1396,10 +1396,10 @@ mod tests {
 
     #[test]
     fn invalid_appearance_keeps_connection_choices() {
-        let settings = r#"{"wsl":" Ubuntu ","core":"/opt/herdr/oc","zoom":4}"#;
+        let settings = r#"{"wsl":" Ubuntu ","core":"/opt/orbix/oc","zoom":4}"#;
         assert!(super::parse_person(settings).unwrap_err().contains("zoom 4"));
         let choices = super::parse_connection_choices(settings).unwrap();
         assert_eq!(choices.wsl.as_deref(), Some("Ubuntu"));
-        assert_eq!(choices.core.as_deref(), Some("/opt/herdr/oc"));
+        assert_eq!(choices.core.as_deref(), Some("/opt/orbix/oc"));
     }
 }

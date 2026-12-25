@@ -2,13 +2,13 @@
 
 import { View, div, svg, image } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar } from "gpui-base";
-import { spaces, run, theme, props, closeOverlay, setShared, shared, oc, appHome, readTextFile, writeTextFile, settings, layout, keys, window } from "herdr";
+import { spaces, run, theme, props, closeOverlay, setShared, shared, oc, appHome, readTextFile, writeTextFile, settings, layout, keys, window } from "orbix";
 
 const I = (name) => `frame/welcome/${name}.svg`;
 const W = (name) => `mods/workspace-chrome/${name}.svg`;
 const PAGES = 4;
 const ASK = "Read ~/.config/orbix-app/AGENTS.md, then tell me what you can change in Herdr.";
-const MIGRATE = "Read `orbix-app --skill`, then migrate my keybinds and settings from ~/.config/herdr/config.toml";
+const MIGRATE = "Read `orbix-app --skill`, then migrate my keybinds and settings from ~/.config/orbix/config.toml";
 const APPEARANCES = [
   [null, "System"],
   ["light", "Light"],
@@ -317,9 +317,9 @@ export default class Welcome extends View {
           .gap(10)
           .items_center()
           .child(svg(I("terminal")).size(16).text_color(t.muted))
-          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Coming from herdr?")),
+          .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Coming from orbix?")),
       )
-      .child(this.para(t, "This is a new app on a new core. Your herdr workspaces stay where they are; nothing moves over."))
+      .child(this.para(t, "This is a new app on a new core. Your orbix workspaces stay where they are; nothing moves over."))
       .child(this.para(t, "Same idea as before: spaces, tabs and terminals."))
       .child(this.para(t, "Want your keybinds and settings carried over? Give your agent this line:"))
       .child(this.copyLine(t, MIGRATE, "w-migrate-copy"));
@@ -330,10 +330,10 @@ export default class Welcome extends View {
   pageOne(t) {
     return v_flex()
       .gap(18)
-      .child(this.title(t, "Herdr runs your terminals in the background", "The terminals and agents you open here don't live in this window. They run in herdr-core, a small background program on your computer. Close Herdr, update it, or let it crash, and your agents keep working. Open it again and everything is where you left it, as long as the computer is on."))
+      .child(this.title(t, "Herdr runs your terminals in the background", "The terminals and agents you open here don't live in this window. They run in orbix-core, a small background program on your computer. Close Herdr, update it, or let it crash, and your agents keep working. Open it again and everything is where you left it, as long as the computer is on."))
       .child(this.feature(t, "bot", "Agents tell you when they need you", "A ring while one works, \u201cNeeds you\u201d when it asks something, a sound when it finishes."))
       .child(this.feature(t, "messages", "Agents can start helpers", "They show up under the agent that started them. Click one to watch it."))
-      .child(this.feature(t, "layers", "Your other machines, in the same window", "A server or a Mac mini runs its own herdr-core, so its agents keep going even while this laptop sleeps."))
+      .child(this.feature(t, "layers", "Your other machines, in the same window", "A server or a Mac mini runs its own orbix-core, so its agents keep going even while this laptop sleeps."))
       .child(div().h(1).bg(t.border))
       .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Appearance")).child(this.segment(t, APPEARANCES, this.appearance, (v, cx) => this.setAppearance(v, cx))))
       .child(h_flex().gap(10).items_center().child(div().w(84).text_size(13).text_color(t.muted).child("Size")).child(this.sizeControl(t)))
@@ -360,7 +360,7 @@ export default class Welcome extends View {
       .gap(18)
       .child(this.title(t, "Add your other machines", herd
         ? "Set up Your herd to link your computers and phone with end-to-end encryption, or pick a host from your ssh config."
-        : "Pick a host from your ssh config. Herdr connects, installs herdr-core there if it's missing, and lists that machine in the sidebar with its own spaces."))
+        : "Pick a host from your ssh config. Herdr connects, installs orbix-core there if it's missing, and lists that machine in the sidebar with its own spaces."))
       .child(
         v_flex()
           .rounded(12)
@@ -496,7 +496,7 @@ export default class Welcome extends View {
           .rounded(10)
           .bg(t.raised)
           .child(div().text_size(13.5).font_semibold().text_color(t.foreground).child("Your terminals, outside this window too"))
-          .child(this.para(t, "oc is herdr-core's command line. In any terminal, oc ls lists everything running and oc attach t3 jumps into one. Your agents can use it to start and watch other agents for you. Tell them to read oc's help, or make it a skill.")),
+          .child(this.para(t, "oc is orbix-core's command line. In any terminal, oc ls lists everything running and oc attach t3 jumps into one. Your agents can use it to start and watch other agents for you. Tell them to read oc's help, or make it a skill.")),
       )
       .child(
         v_flex()
@@ -548,7 +548,7 @@ export default class Welcome extends View {
           .items_center()
           .border_b(1)
           .border_color(t.border)
-          .child(image("frame/welcome/herdr.png").w(24).h(24).rounded(6).flex_none())
+          .child(image("frame/welcome/orbix.png").w(24).h(24).rounded(6).flex_none())
           .child(div().text_size(14).font_semibold().text_color(t.foreground).child("Welcome to Herdr"))
           .child(div().px(6).py(0.5).rounded(5).border_1().border_color(t.input).text_color(t.muted).text_size(10.5).font_semibold().child("BETA"))
           .child(div().flex_1())

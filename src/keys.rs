@@ -344,7 +344,7 @@ mod tests {
 
     #[test]
     fn only_byte_identical_shipped_keys_are_upgraded() {
-        let dir = std::env::temp_dir().join(format!("herdr-keys-migration-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("orbix-keys-migration-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("keys.json");
         for (defaults, originals) in [

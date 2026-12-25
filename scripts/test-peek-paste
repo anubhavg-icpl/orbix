@@ -67,11 +67,11 @@ sandbox key C Control_L Shift_L
 [[ $(xsel --clipboard --output) == READY ]]
 sandbox do terminal.right_click '{"to":"program"}'
 for _ in {1..100}; do
-  if [[ $(sandbox oc get "$child" | jq -r '.labels["herdr.right-click"]') == program ]]; then break; fi
+  if [[ $(sandbox oc get "$child" | jq -r '.labels["orbix.right-click"]') == program ]]; then break; fi
   sleep 0.1
 done
-[[ $(sandbox oc get "$child" | jq -r '.labels["herdr.right-click"]') == program ]]
-[[ $(sandbox oc get "$parent" | jq -r '.labels["herdr.right-click"]') == null ]]
+[[ $(sandbox oc get "$child" | jq -r '.labels["orbix.right-click"]') == program ]]
+[[ $(sandbox oc get "$parent" | jq -r '.labels["orbix.right-click"]') == null ]]
 if sandbox oc read "$parent" --lines 30 | grep -Eq 'SENTINEL|PASTE:|CTRL_V'; then
   echo 'input leaked into the parent terminal' >&2
   exit 1

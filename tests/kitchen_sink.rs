@@ -14,8 +14,8 @@
 //!   enforced by the TypeScript compiler in `scripts/api-lock.test.ts`.
 //! - Runtime execution here verifies zero JS/render/shell-WARN diagnostics,
 //!   exact event payloads in the rendered `events:...` line, bounded completion
-//!   of the async `herdr` chain and timers, and execution of every exported
-//!   function in `defaults/herdr.d.ts` (against deterministic in-memory stubs;
+//!   of the async `orbix` chain and timers, and execution of every exported
+//!   function in `defaults/orbix.d.ts` (against deterministic in-memory stubs;
 //!   real `src/mods.rs` handlers are tested separately).
 
 use gpui::{
@@ -129,12 +129,12 @@ struct StubState {
     called: BTreeSet<String>,
 }
 
-/// Deterministic in-memory stub for the `herdr` host module, validated against
-/// `defaults/herdr.d.ts` via `HostModule::declarations`. This exercises the
+/// Deterministic in-memory stub for the `orbix` host module, validated against
+/// `defaults/orbix.d.ts` via `HostModule::declarations`. This exercises the
 /// JS -> host binding path without spawning real processes or touching disk;
 /// production `src/mods.rs` handlers are tested separately by unit tests.
-fn build_herdr_stub(state: Rc<RefCell<StubState>>) -> HostModule {
-    let declarations = include_str!("../defaults/herdr.d.ts");
+fn build_orbix_stub(state: Rc<RefCell<StubState>>) -> HostModule {
+    let declarations = include_str!("../defaults/orbix.d.ts");
     let program = json!({
         "key": "pi",
         "name": "Pi",
@@ -295,7 +295,7 @@ fn build_herdr_stub(state: Rc<RefCell<StubState>>) -> HostModule {
         ("feedbackClearImages", Value::Null),
     ];
 
-    let mut module = HostModule::new("herdr").declarations(declarations);
+    let mut module = HostModule::new("orbix").declarations(declarations);
 
     for (name, value) in sync_values {
         let state = state.clone();
@@ -407,7 +407,7 @@ impl ScratchDir {
         use std::sync::atomic::{AtomicU64, Ordering};
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let dir = std::env::temp_dir().join(format!(
-            "herdr-kitchen-sink-{tag}-{}-{}",
+            "orbix-kitchen-sink-{tag}-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));
@@ -436,8 +436,8 @@ fn parse_events(tree: &str) -> BTreeSet<String> {
     panic!("missing `\"events:...\"` text node in render tree:\n{tree}");
 }
 
-fn declared_herdr_functions() -> BTreeSet<String> {
-    let dts = include_str!("../defaults/herdr.d.ts");
+fn declared_orbix_functions() -> BTreeSet<String> {
+    let dts = include_str!("../defaults/orbix.d.ts");
     let mut names = BTreeSet::new();
     for line in dts.lines() {
         let trimmed = line.trim();
@@ -450,7 +450,7 @@ fn declared_herdr_functions() -> BTreeSet<String> {
     }
     assert!(
         !names.is_empty(),
-        "failed to parse exported functions from defaults/herdr.d.ts"
+        "failed to parse exported functions from defaults/orbix.d.ts"
     );
     names
 }
@@ -475,8 +475,8 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
                 .clipboard_write(true),
         )
         .with_shared_storage_path(scratch.0.join("store.json"))
-        .with_host_module(build_herdr_stub(stub_state.clone()))
-        .expect("herdr stub matches defaults/herdr.d.ts");
+        .with_host_module(build_orbix_stub(stub_state.clone()))
+        .expect("orbix stub matches defaults/orbix.d.ts");
     orbix_shell::policy::set_default(policy);
 
     let fixture_src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/kitchen-sink");
@@ -619,7 +619,7 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
 
     assert_clean(&mut context);
 
-    // Wait (with a bounded virtual-clock timeout) for timers and the async herdr
+    // Wait (with a bounded virtual-clock timeout) for timers and the async orbix
     // chain to finish and re-render `events:...`.
     let mut tree = String::new();
     let mut events = BTreeSet::new();
@@ -640,12 +640,12 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
             break;
         }
     }
-    let expected_herdr_fns = declared_herdr_functions();
+    let expected_orbix_fns = declared_orbix_functions();
     let called_so_far = stub_state.borrow().called.clone();
-    let missing_so_far: Vec<_> = expected_herdr_fns.difference(&called_so_far).cloned().collect();
+    let missing_so_far: Vec<_> = expected_orbix_fns.difference(&called_so_far).cloned().collect();
     assert!(
         async_settled,
-        "timed out waiting for async herdr chain (`async-done`) and timer (`timer-after`) to complete; recorded events: {events:?}; missing herdr calls: {missing_so_far:?}"
+        "timed out waiting for async orbix chain (`async-done`) and timer (`timer-after`) to complete; recorded events: {events:?}; missing orbix calls: {missing_so_far:?}"
     );
 
     // Confirm the previously conditional Select popup content (`aria_selected` /
@@ -698,15 +698,15 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
         "expected async close(cx) to run to completion"
     );
 
-    // Confirm every single exported function in defaults/herdr.d.ts was executed.
-    let expected_herdr_fns = declared_herdr_functions();
+    // Confirm every single exported function in defaults/orbix.d.ts was executed.
+    let expected_orbix_fns = declared_orbix_functions();
     let called = stub_state.borrow().called.clone();
-    let missing: Vec<_> = expected_herdr_fns.difference(&called).cloned().collect();
+    let missing: Vec<_> = expected_orbix_fns.difference(&called).cloned().collect();
     assert!(
         missing.is_empty(),
-        "kitchen-sink did not execute all declared `herdr` functions; missing: {missing:?} (called {}/{})",
+        "kitchen-sink did not execute all declared `orbix` functions; missing: {missing:?} (called {}/{})",
         called.len(),
-        expected_herdr_fns.len()
+        expected_orbix_fns.len()
     );
 
     assert_clean(&mut context);
@@ -728,8 +728,8 @@ fn close_js_error_is_captured_by_harness(cx: &mut TestAppContext) {
     let stub_state = Rc::new(RefCell::new(StubState::default()));
     let policy = Policy::new()
         .with_application("kitchen-sink-close-err")
-        .with_host_module(build_herdr_stub(stub_state.clone()))
-        .expect("herdr stub valid");
+        .with_host_module(build_orbix_stub(stub_state.clone()))
+        .expect("orbix stub valid");
     orbix_shell::policy::set_default(policy);
 
     let scratch = ScratchDir::new("close-err");
@@ -737,7 +737,7 @@ fn close_js_error_is_captured_by_harness(cx: &mut TestAppContext) {
         scratch.0.join("main.js"),
         r#"
 import { View, div } from "gpui-kit";
-import { setShared } from "herdr";
+import { setShared } from "orbix";
 export default class BrokenClose extends View {
   async close() {
     setShared("ks-closed", true);

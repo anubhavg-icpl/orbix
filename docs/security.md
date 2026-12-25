@@ -20,7 +20,7 @@ Mods may store sensitive data here. Herdr does not encrypt this folder.
 The [installed guide's file map](../defaults/AGENTS.md#the-files) explains the files.
 
 Spaces, tabs and splits are stored in each machine's core document, not in the app home.
-Terminals and their output belong to [herdr-core](https://github.com/herdrdev/herdr-core).
+Terminals and their output belong to [orbix-core](https://github.com/herdrdev/orbix-core).
 Removing the app home does not stop the core or erase its data.
 
 The app exposes a local control socket in its home so agents can inspect and drive the window.
@@ -45,7 +45,7 @@ Do not assume every download is notarized or signed.
 
 ## Telemetry
 
-Usage telemetry is **on by default**. Release builds send a small daily report to `https://telemetry.herdr.dev/v1/report` with a random install ID.
+Usage telemetry is **on by default**. Release builds send a small daily report to `https://telemetry.orbix.dev/v1/report` with a random install ID.
 Reports include app and core versions, OS and architecture, bucketed usage time and counts, known agent names, built-in layout names, mod counts, app command names, and fixed event counters.
 Custom layout names become `custom`; custom mod names are not sent.
 Terminal text, prompts, file contents, folder paths and free-text names are not included.

@@ -5556,7 +5556,7 @@ mod tests {
 
 // HERDR: verify settled selection reporting and Markdown source-range highlights.
 #[cfg(test)]
-mod herdr_selection_and_highlights {
+mod orbix_selection_and_highlights {
     use std::{cell::RefCell, rc::Rc};
 
     use gpui::{

@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parent.parent
 
 class DistributionTests(unittest.TestCase):
     def setUp(self):
-        self.work = tempfile.TemporaryDirectory(prefix="herdr-distribution-")
+        self.work = tempfile.TemporaryDirectory(prefix="orbix-distribution-")
         self.addCleanup(self.work.cleanup)
         self.bin = Path(self.work.name)
         self.stub("uname", 'case "$1" in -s) echo "$TEST_OS";; -m) echo "$TEST_ARCH";; esac')
@@ -130,7 +130,7 @@ exit 22''')
     def mac_installer(self, signature, status, verify_status=0):
         home = self.bin / "home"
         (home / ".local/bin").mkdir(parents=True)
-        (home / ".local/bin/herdr-core").touch()
+        (home / ".local/bin/orbix-core").touch()
         source = self.bin / "source/Herdr.app/Contents"
         source.mkdir(parents=True)
         plist = b"signed release plist must stay unchanged"
@@ -239,7 +239,7 @@ printf 'dev PATH added' >> "$3"''')
         checkout = self.bin / "checkout"
         for path in [
             "Cargo.toml", "LICENSE", "THIRD-PARTY-NOTICES", "scripts/package",
-            "assets/icons/herdr-ui-icon-clean.svg", "assets/icons/Herdr.icns",
+            "assets/icons/orbix-ui-icon-clean.svg", "assets/icons/Herdr.icns",
             "distribution/uninstall.ps1",
         ]:
             destination = checkout / path

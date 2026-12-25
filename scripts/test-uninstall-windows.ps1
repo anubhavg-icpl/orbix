@@ -6,7 +6,7 @@ function Assert($Condition, $Message) {
 }
 
 $id = [guid]::NewGuid().ToString('N')
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "herdr uninstall test-$id"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "orbix uninstall test-$id"
 $registry = "Software\HerdrTest-$id"
 $envKey = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey("$registry\Environment")
 try {

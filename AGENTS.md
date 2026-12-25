@@ -1,7 +1,7 @@
 # Herdr app
 
 The Herdr 2 desktop app (`orbix-app`): a native GPUI client of
-[herdr-core](https://github.com/herdrdev/herdr-core). Can (`ogulcancelik`)
+[orbix-core](https://github.com/herdrdev/orbix-core). Can (`ogulcancelik`)
 maintains it.
 
 If AGENTS.local.md exists, read it too: the maintainer's local rules.
@@ -12,7 +12,7 @@ Preserve compatibility with released versions and installed user data.
 Discuss breaking changes and removal of compatibility code with the maintainer
 before changing documented behavior.
 
-The mod API (`gpui-kit.d.ts` and `defaults/herdr.d.ts`) is locked in `api/` and
+The mod API (`gpui-kit.d.ts` and `defaults/orbix.d.ts`) is locked in `api/` and
 `api/released/`. After adding to it, run `just api-update` so the new
 declarations show up in the PR diff; a breaking change fails the TypeScript
 compatibility check and needs Can's OK (`just api-bless`) before landing. Before
@@ -33,7 +33,7 @@ these three, then discuss with Can and wait for his go:
 3. Can mods not do it correctly, even with care?
 
 If all three are no, it belongs in mods (their shared storage, their own
-code), even at the price of some repetition. Same for herdr-core: what the
+code), even at the price of some repetition. Same for orbix-core: what the
 app asks of it goes through Can too.
 
 `orbix-app --skill` prints the window manual in `src/SKILL.md`.
@@ -108,7 +108,7 @@ or a space-separated list such as `<!-- spotlight macos linux -->` to open it
 only on those platforms: `macos`, `linux`, `windows`. Other platforms keep the
 normal corner update note and can still read the full notes manually. Without
 platforms, a spotlight applies everywhere. Keep the marker in CHANGELOG.md:
-the release uploads the file unchanged to `releases.herdr.dev/app/<v>/changelog.md`,
+the release uploads the file unchanged to `releases.orbix.dev/app/<v>/changelog.md`,
 and `scripts/notes-media.ts check <v>` checks images without rewriting notes.
 
 Put `<!-- only windows -->` on the line immediately after an item to show

@@ -6234,7 +6234,7 @@ mod tests {
 
 // HERDR: verify host-surface selection boundary containment.
 #[cfg(test)]
-mod herdr_boundary_tests {
+mod orbix_boundary_tests {
     use gpui::{
         Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
         MouseUpEvent, ParentElement as _, Render, Styled as _, TestAppContext, Window, div, point,
@@ -6331,7 +6331,7 @@ mod herdr_boundary_tests {
 
 // HERDR: verify capture-phase mouse-up ends shared text selection even when a control stops propagation.
 #[cfg(test)]
-mod herdr_mouse_up_tests {
+mod orbix_mouse_up_tests {
     use gpui::{
         Context, InteractiveElement as _, IntoElement, MouseButton, MouseDownEvent, MouseMoveEvent,
         MouseUpEvent, ParentElement as _, Render, Styled as _, TestAppContext, Window, div, point,

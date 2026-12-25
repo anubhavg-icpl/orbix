@@ -1,7 +1,7 @@
 use gpui::*;
 use orbix_shell::action::ShellAction;
 
-actions!(herdr, [Quit, Hide, HideOthers, ShowAll, Settings]);
+actions!(orbix, [Quit, Hide, HideOthers, ShowAll, Settings]);
 
 pub fn init(cx: &mut App) {
     cx.on_action(|_: &Quit, cx| cx.quit());

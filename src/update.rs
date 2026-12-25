@@ -1,5 +1,5 @@
 //! The app's own updates. An installed app (Linux: `~/.local/share/orbix-app`,
-//! macOS: `Herdr.app`) checks `releases.herdr.dev/app/latest.json` a little
+//! macOS: `Herdr.app`) checks `releases.orbix.dev/app/latest.json` a little
 //! after it opens and every hour, downloads a newer build for this
 //! machine, checks its sha256 and unpacks it next to itself (`<install>.new`).
 //! The frame then shows "Restart"; the swap happens on restart or the next
@@ -71,7 +71,7 @@ fn target() -> String {
 }
 
 fn releases() -> String {
-    std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.herdr.dev".into())
+    std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into())
 }
 /// The core the app runs, from its `server.status`, and a newer release waiting.
 #[derive(Clone, Default, serde::Serialize)]
@@ -912,12 +912,12 @@ pub fn after_update(connected: std::sync::Arc<crate::oc::Core>) {
                 if let Some(root) = root() {
                     let _ = std::fs::remove_dir_all(beside(&root, ".old"));
                 }
-                tracing::info!("herdr-core is {now}");
+                tracing::info!("orbix-core is {now}");
                 core.version = Some(now.trim_start_matches("oc ").to_owned());
                 core.error = None;
             }
             Err(e) => {
-                tracing::warn!("herdr-core update: {e}");
+                tracing::warn!("orbix-core update: {e}");
                 core.error = Some(e);
             }
         }
@@ -989,7 +989,7 @@ mod tests {
 
     #[test]
     fn only_automatic_swaps_request_a_core_update() {
-        let path = std::env::temp_dir().join(format!("herdr-update-marker-{}", std::process::id()));
+        let path = std::env::temp_dir().join(format!("orbix-update-marker-{}", std::process::id()));
         for mode in [UpdateMode::Auto, UpdateMode::Notify, UpdateMode::Off] {
             for env_disabled in [false, true] {
                 let automatic = allows_apply(mode, env_disabled, Apply::Automatic);
@@ -1006,7 +1006,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn only_auto_swaps_on_quit_and_explicit_restart_honors_the_env_override() {
-        let work = std::env::temp_dir().join(format!("herdr-update-policy-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-update-policy-{}", std::process::id()));
         let root = work.join(PACKED);
         let staged = beside(&root, ".new");
         let exe = exe_in(&staged);
@@ -1038,7 +1038,7 @@ mod tests {
         use std::net::{TcpListener, TcpStream};
         use std::sync::{Arc, mpsc};
 
-        let work = std::env::temp_dir().join(format!("herdr-update-http-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-update-http-{}", std::process::id()));
         let root = work.join("install");
         let payload = work.join(PACKED);
         std::fs::create_dir_all(&payload).unwrap();
@@ -1153,7 +1153,7 @@ mod tests {
     fn managed_cores_report_new_releases_without_running_updates() {
         const CHILD: &str = "HERDR_TEST_MANAGED_CORE_UPDATE";
         if std::env::var_os(CHILD).is_none() {
-            let root = std::env::temp_dir().join(format!("herdr-managed-release-{}", std::process::id()));
+            let root = std::env::temp_dir().join(format!("orbix-managed-release-{}", std::process::id()));
             std::fs::create_dir_all(root.join("core")).unwrap();
             std::fs::write(root.join("core/latest.json"), r#"{"version":"0.1.20","generation":1}"#).unwrap();
             let output = Command::new(std::env::current_exe().unwrap())
@@ -1165,7 +1165,7 @@ mod tests {
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
             return;
         }
-        crate::core_bin::use_core(PathBuf::from("/nonexistent/herdr-core"));
+        crate::core_bin::use_core(PathBuf::from("/nonexistent/orbix-core"));
         for manager in ["nix", "homebrew", "mise", "system package manager"] {
             CORE.lock().unwrap().error = Some("an earlier update failed".into());
             set_core(Some("0.1.18".into()), Some(manager.into()));
@@ -1236,7 +1236,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn stages_need_a_receipt_and_a_matching_executable() {
-        let work = std::env::temp_dir().join(format!("herdr-update-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-update-{}", std::process::id()));
         let root = work.join(PACKED);
         let staged = beside(&root, ".new");
         let receipt = beside(&root, ".new.json");
@@ -1263,7 +1263,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn failed_swap_keeps_the_download_and_reports_the_os_error() {
-        let work = std::env::temp_dir().join(format!("herdr-update-blocked-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-update-blocked-{}", std::process::id()));
         let root = work.join(PACKED);
         let staged = beside(&root, ".new");
         let receipt = beside(&root, ".new.json");
@@ -1284,7 +1284,7 @@ mod tests {
 
     #[test]
     fn failed_install_restores_the_previous_version() {
-        let work = std::env::temp_dir().join(format!("herdr-update-rollback-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-update-rollback-{}", std::process::id()));
         let root = work.join(PACKED);
         std::fs::create_dir_all(&root).unwrap();
         std::fs::write(root.join("previous"), "keep me").unwrap();
@@ -1313,7 +1313,7 @@ mod tests {
     #[test]
     fn unknown_signature_does_not_modify_the_bundle() {
         use std::os::unix::process::ExitStatusExt;
-        let work = std::env::temp_dir().join(format!("herdr-unknown-signature-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-unknown-signature-{}", std::process::id()));
         let plist = work.join("Contents/Info.plist");
         std::fs::create_dir_all(plist.parent().unwrap()).unwrap();
         std::fs::write(&plist, "unchanged plist").unwrap();
@@ -1334,7 +1334,7 @@ mod tests {
     fn macos_unpack_preserves_release_signature_and_prepares_dev_builds() {
         let version = env!("CARGO_PKG_VERSION");
         let manifest: serde_json::Value = serde_json::from_str(&curl_text(&format!("{}/app/{version}/manifest.json", releases())).unwrap()).unwrap();
-        let work = std::env::temp_dir().join(format!("herdr-signature-test-{}", std::process::id()));
+        let work = std::env::temp_dir().join(format!("orbix-signature-test-{}", std::process::id()));
         let signed = work.join("signed");
         let reference = work.join("reference");
         std::fs::create_dir_all(&signed).unwrap();

@@ -23,7 +23,7 @@ notices:
 pre-release: test docs-check
     #!/usr/bin/env bash
     set -euo pipefail
-    if ! cmp -s api/gpui-kit.d.ts api/released/gpui-kit.d.ts || ! cmp -s api/herdr.d.ts api/released/herdr.d.ts; then
+    if ! cmp -s api/gpui-kit.d.ts api/released/gpui-kit.d.ts || ! cmp -s api/orbix.d.ts api/released/orbix.d.ts; then
       echo "error: api/released/ is behind api/: run \`just api-bless\` before tagging so shipped API additions become part of the compatibility floor." >&2
       exit 1
     fi

@@ -1,4 +1,4 @@
-//! One framed connection to herdr-core through `oc connect`: JSON-RPC on
+//! One framed connection to orbix-core through `oc connect`: JSON-RPC on
 //! channel 0, terminal byte streams on their own channels.
 
 use anyhow::{Context as _, Result, anyhow, bail};
@@ -51,7 +51,7 @@ pub struct EventLines {
     seq: u64,
     /// Every terminal the stream describes, in its order (schema/README.md, Events).
     terminals: Vec<Value>,
-    /// Each terminal's highest `herdr.seen` among the label changes since the
+    /// Each terminal's highest `orbix.seen` among the label changes since the
     /// last `take_seen`: `terminals` keeps only the last, which may hide a
     /// write of ours under a later, lower one (docs/labels.md).
     seen: HashMap<String, u64>,
@@ -74,13 +74,13 @@ impl EventLines {
         EventLines { seq: snapshot["seq"].as_u64().unwrap_or(0), terminals, resynced: true, ..Default::default() }
     }
 
-    /// The `herdr.seen` values that went by, and whether a snapshot replaced everything.
+    /// The `orbix.seen` values that went by, and whether a snapshot replaced everything.
     pub fn take_seen(&mut self) -> (HashMap<String, u64>, bool) {
         (std::mem::take(&mut self.seen), std::mem::take(&mut self.resynced))
     }
 
     fn note_seen(&mut self, address: &Value, labels: &Value) {
-        let (Some(address), Some(seen)) = (address.as_str(), labels["herdr.seen"].as_str().and_then(|s| s.parse::<u64>().ok())) else { return };
+        let (Some(address), Some(seen)) = (address.as_str(), labels["orbix.seen"].as_str().and_then(|s| s.parse::<u64>().ok())) else { return };
         let high = self.seen.entry(address.to_owned()).or_default();
         *high = (*high).max(seen);
     }
@@ -373,7 +373,7 @@ impl Core {
             .stdout(Stdio::piped())
             .stderr(Stdio::piped())
             .spawn()
-            .context("cannot run `oc connect`: is herdr-core installed?")?;
+            .context("cannot run `oc connect`: is orbix-core installed?")?;
         let mut stderr = child.stderr.take().unwrap();
         let (error_tx, errors) = mpsc::channel();
         std::thread::Builder::new().name("oc-stderr".into()).spawn(move || {
@@ -397,7 +397,7 @@ impl Core {
                 Ok(_) => match receive.recv_timeout(WSL_HELLO_TIMEOUT) {
                     Ok(result) => result,
                     Err(mpsc::RecvTimeoutError::Timeout) => Err(ConnectError(format!(
-                        "herdr-core in WSL ({distro}) did not respond within {} seconds. Try again once the distribution is ready.",
+                        "orbix-core in WSL ({distro}) did not respond within {} seconds. Try again once the distribution is ready.",
                         WSL_HELLO_TIMEOUT.as_secs(),
                     )).into()),
                     Err(error) => Err(error.into()),
@@ -528,7 +528,7 @@ impl Core {
     /// Starts a program in a new core terminal and returns its address (`tN`).
     /// Starts a terminal, here or on another machine (`on`: its name in `oc machine ls`).
     pub fn run(&self, argv: Vec<String>, cwd: Option<String>, labels: Value, on: Option<&str>, size: Option<(u16, u16)>, display: Value) -> Result<String> {
-        let env = json!({"TERM": "xterm-256color", "COLORTERM": "truecolor", "TERM_PROGRAM": "herdr"});
+        let env = json!({"TERM": "xterm-256color", "COLORTERM": "truecolor", "TERM_PROGRAM": "orbix"});
         let mut params = json!({"argv": argv, "cwd": cwd, "env": env, "labels": labels, "on": on, "keep": true, "display": display});
         // Released cores ignore unknown parameters, including when forwarding to another machine.
         if let Some((cols, rows)) = size {
@@ -761,11 +761,11 @@ mod tests {
         let observed = agent_since(&lines.terminals[1]).unwrap();
         assert!(observed > 0);
         assert!(lines.apply(&json!({"terminal": "remote/t1", "type": "labels", "data": {
-            "record": {"address": "remote/t1", "state": "live", "status": {"state": "blocked"}, "labels": {"herdr.seen": "1"}}
+            "record": {"address": "remote/t1", "state": "live", "status": {"state": "blocked"}, "labels": {"orbix.seen": "1"}}
         }})));
         assert_eq!(agent_since(&lines.terminals[1]), Some(observed));
         assert!(lines.apply(&json!({"terminal": "t1", "type": "labels", "data": {
-            "record": {"address": "t1", "state": "live", "status": {"state": "idle"}, "status_ms": 455, "labels": {"herdr.seen": "1"}}
+            "record": {"address": "t1", "state": "live", "status": {"state": "idle"}, "status_ms": 455, "labels": {"orbix.seen": "1"}}
         }})));
         assert_eq!(agent_since(&lines.terminals[0]), Some(456));
     }
@@ -773,13 +773,13 @@ mod tests {
     #[test]
     fn a_seen_write_stays_known_under_a_later_lower_one() {
         let labels = |seq: u64, seen: &str| {
-            format!("{}\n", json!({"method": "event", "params": {"seq": seq, "type": "labels", "terminal": "t1", "data": {"labels": {"herdr.seen": seen}}}}))
+            format!("{}\n", json!({"method": "event", "params": {"seq": seq, "type": "labels", "terminal": "t1", "data": {"labels": {"orbix.seen": seen}}}}))
         };
         let mut lines = EventLines::new(&json!({"seq": 1, "terminals": [{"address": "t1", "state": "live", "labels": {}}]}));
         assert_eq!(lines.take_seen(), (HashMap::new(), true), "a snapshot: can't tell");
         // Ours (5), then another client's mark unread (4), in one drain.
         lines.push(format!("{}{}", labels(2, "5"), labels(3, "4")).as_bytes());
-        assert_eq!(lines.live()["terminals"][0]["labels"]["herdr.seen"], "4");
+        assert_eq!(lines.live()["terminals"][0]["labels"]["orbix.seen"], "4");
         assert_eq!(lines.take_seen(), (HashMap::from([("t1".to_owned(), 5)]), false));
         assert_eq!(lines.take_seen(), (HashMap::new(), false));
         lines.push(format!("{}\n", json!({"method": "missed", "params": {"seq": 9, "terminals": []}})).as_bytes());

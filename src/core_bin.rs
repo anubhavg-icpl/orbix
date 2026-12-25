@@ -1,4 +1,4 @@
-//! Finding herdr-core (`oc`) on this machine. The app doesn't carry one: it
+//! Finding orbix-core (`oc`) on this machine. The app doesn't carry one: it
 //! uses the core people installed, or installs the core's own release.
 //!
 //! Where it looks, in order: `core` in settings.json; this process's PATH;
@@ -34,7 +34,7 @@ pub fn path() -> PathBuf {
     BIN.lock().unwrap_or_else(std::sync::PoisonError::into_inner).clone().unwrap_or_else(|| PathBuf::from("oc"))
 }
 
-/// A command that runs the active `herdr-core` (on the host or inside WSL).
+/// A command that runs the active `orbix-core` (on the host or inside WSL).
 pub fn command() -> Command {
     let bin = path();
     if crate::wsl::active().is_some() {
@@ -120,7 +120,7 @@ fn merged_path(login: Option<&std::ffi::OsStr>, usual: &[PathBuf], current: &std
     std::env::join_paths(dirs).ok()
 }
 
-/// `oc X.Y.Z` if this binary is herdr-core and runs.
+/// `oc X.Y.Z` if this binary is orbix-core and runs.
 pub fn version(bin: &Path) -> Option<String> {
     if crate::wsl::active().is_some() {
         return crate::wsl::version(bin).ok().flatten();
@@ -130,7 +130,7 @@ pub fn version(bin: &Path) -> Option<String> {
     (out.status.success() && text.starts_with("oc ")).then_some(text)
 }
 
-/// The first herdr-core found, or None; WSL reachability failures remain errors.
+/// The first orbix-core found, or None; WSL reachability failures remain errors.
 pub fn find(configured: Option<&str>) -> Result<Option<PathBuf>, String> {
     if crate::wsl::active().is_some() {
         return crate::wsl::find_core(configured);
@@ -163,19 +163,19 @@ fn expand(p: &str, home: &Path) -> PathBuf {
 
 fn names(dir: &Path) -> [PathBuf; 2] {
     let exe = std::env::consts::EXE_SUFFIX;
-    [dir.join(format!("herdr-core{exe}")), dir.join(format!("oc{exe}"))]
+    [dir.join(format!("orbix-core{exe}")), dir.join(format!("oc{exe}"))]
 }
 
 fn dirs_on(path: &std::ffi::OsStr) -> impl Iterator<Item = PathBuf> + '_ {
     std::env::split_paths(path)
 }
 
-/// Where herdr-core gets installed: its own installer and Herdr 1.x's
+/// Where orbix-core gets installed: its own installer and Herdr 1.x's
 /// (~/.local/bin), Homebrew, mise, Nix, cargo.
 fn usual_dirs(home: &Path) -> Vec<PathBuf> {
     if cfg!(windows) {
         let local = std::env::var_os("LOCALAPPDATA").map(PathBuf::from).unwrap_or_else(|| home.join("AppData/Local"));
-        return vec![local.join("Programs/herdr-core"), home.join(".cargo/bin")];
+        return vec![local.join("Programs/orbix-core"), home.join(".cargo/bin")];
     }
     let mut dirs = vec![
         home.join(".local/bin"),
@@ -187,9 +187,9 @@ fn usual_dirs(home: &Path) -> Vec<PathBuf> {
         home.join(".cargo/bin"),
     ];
     if cfg!(target_os = "macos") {
-        dirs.push(home.join(".local/share/herdr-core/current/Contents/MacOS"));
-        // Older installers placed the bundle directly in herdr-core.
-        dirs.push(home.join(".local/share/herdr-core/Herdr Core.app/Contents/MacOS"));
+        dirs.push(home.join(".local/share/orbix-core/current/Contents/MacOS"));
+        // Older installers placed the bundle directly in orbix-core.
+        dirs.push(home.join(".local/share/orbix-core/Herdr Core.app/Contents/MacOS"));
     }
     dirs
 }
@@ -201,7 +201,7 @@ fn login_shell_path() -> Option<std::ffi::OsString> {
     }
     let shell = std::env::var("SHELL").unwrap_or_else(|_| "/bin/sh".into());
     let mut child = crate::spawn::detached_command(shell)
-        .args(["-lc", "printf 'herdr-path[%s]herdr-path' \"$PATH\""])
+        .args(["-lc", "printf 'orbix-path[%s]orbix-path' \"$PATH\""])
         .stdin(Stdio::null())
         .stdout(Stdio::piped())
         .stderr(Stdio::null())
@@ -227,15 +227,15 @@ fn login_shell_path() -> Option<std::ffi::OsString> {
 /// The PATH inside the probe's frame: a chatty profile prints around it, and a shell that
 /// doesn't speak sh (nushell) answers an error, nothing, or `$PATH` literally.
 fn login_path_answer(out: &str) -> Option<std::ffi::OsString> {
-    let (_, rest) = out.split_once("herdr-path[")?;
-    let (path, _) = rest.rsplit_once("]herdr-path")?;
+    let (_, rest) = out.split_once("orbix-path[")?;
+    let (path, _) = rest.rsplit_once("]orbix-path")?;
     (!path.is_empty() && path != "$PATH").then(|| path.into())
 }
 
 /// Installs the core's latest release with its own installer (into
 /// ~/.local/bin, or OC_INSTALL_DIR), then finds it. Err: what went wrong.
 pub fn install() -> Result<PathBuf, String> {
-    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.herdr.dev".into());
+    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
     if crate::wsl::active().is_some() {
         return crate::wsl::install_core(&releases);
     }
@@ -261,13 +261,13 @@ pub fn install() -> Result<PathBuf, String> {
             home.join(".local/bin")
         }
     });
-    let bin = dir.join(format!("herdr-core{}", std::env::consts::EXE_SUFFIX));
-    version(&bin).map(|_| bin).ok_or_else(|| "installed, but herdr-core doesn't run".into())
+    let bin = dir.join(format!("orbix-core{}", std::env::consts::EXE_SUFFIX));
+    version(&bin).map(|_| bin).ok_or_else(|| "installed, but orbix-core doesn't run".into())
 }
 
 /// Updates the core to its latest release (`oc update`: same generation only,
 /// terminals kept). Ok: the version it runs now. Err: what it said, e.g.
-/// "belongs to Homebrew: brew upgrade herdr-core".
+/// "belongs to Homebrew: brew upgrade orbix-core".
 pub fn update() -> Result<String, String> {
     update_to(None)
 }
@@ -299,7 +299,7 @@ const BUNDLE_INSTALL_SCRIPT: &str = "installer=$(curl -fsSL \"$1/core/install.sh
 #[cfg(any(target_os = "macos", all(test, unix)))]
 fn bundle_completion_path(bin: &Path, home: &Path) -> bool {
     bin.starts_with(home)
-        && !bin.ends_with("Contents/MacOS/herdr-core")
+        && !bin.ends_with("Contents/MacOS/orbix-core")
         && !["/Cellar/", "/nix/store/", "/mise/installs/"]
             .iter().any(|marker| bin.to_string_lossy().contains(marker))
 }
@@ -327,7 +327,7 @@ fn ensure_core_bundle(version: &str) -> Result<(), String> {
     if !official {
         return Ok(());
     }
-    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.herdr.dev".into());
+    let releases = std::env::var("HERDR_RELEASES_URL").unwrap_or_else(|_| "https://releases.orbix.dev".into());
     let mut cmd = crate::spawn::command("sh");
     cmd.args([
         "-c",
@@ -362,11 +362,11 @@ mod tests {
     #[test]
     fn a_login_shell_answer_is_the_path_inside_the_frame() {
         for path in ["/opt/homebrew/bin:/usr/bin::/bin", ".:/custom/agents/bin:/usr/bin", "~/bin:/opt/$x/bin:bin", ":/usr/bin:", ":"] {
-            let framed = format!("Welcome!\nherdr-path[{path}]herdr-path\nbye\n");
+            let framed = format!("Welcome!\norbix-path[{path}]orbix-path\nbye\n");
             assert_eq!(login_path_answer(&framed).as_deref(), Some(std::ffi::OsStr::new(path)), "{path:?}");
         }
         // What nushell answers, a shell that printed nothing, and an unexpanded PATH.
-        for garbage in ["Error: nu::parser::missing_flag_param", "", "/usr/bin:/bin", "herdr-path[]herdr-path", "herdr-path[$PATH]herdr-path"] {
+        for garbage in ["Error: nu::parser::missing_flag_param", "", "/usr/bin:/bin", "orbix-path[]orbix-path", "orbix-path[$PATH]orbix-path"] {
             assert_eq!(login_path_answer(garbage), None, "{garbage:?}");
         }
     }
@@ -375,11 +375,11 @@ mod tests {
     #[test]
     fn the_independent_core_bundle_is_a_discovery_fallback() {
         let home = Path::new("/Users/test");
-        let dir = home.join(".local/share/herdr-core/current/Contents/MacOS");
-        let legacy = home.join(".local/share/herdr-core/Herdr Core.app/Contents/MacOS");
+        let dir = home.join(".local/share/orbix-core/current/Contents/MacOS");
+        let legacy = home.join(".local/share/orbix-core/Herdr Core.app/Contents/MacOS");
         let dirs = usual_dirs(home);
         assert_eq!(&dirs[dirs.len() - 2..], &[dir.clone(), legacy]);
-        assert_eq!(names(&dir)[0], dir.join("herdr-core"));
+        assert_eq!(names(&dir)[0], dir.join("orbix-core"));
     }
 
     #[cfg(unix)]
@@ -394,7 +394,7 @@ mod tests {
             return;
         }
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("herdr-core-reselect-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-core-reselect-{}", std::process::id()));
         std::fs::create_dir_all(&root).unwrap();
         let bad = root.join("bad-oc");
         std::fs::write(&bad, "#!/bin/sh\nif [ \"$1\" = --version ]; then echo oc 0.1.18; exit; fi\nread hello\necho unusable >&2\nexit 1\n").unwrap();
@@ -429,13 +429,13 @@ mod tests {
     #[test]
     fn bundle_completion_skips_managed_and_system_paths() {
         let home = Path::new("/Users/test");
-        assert!(bundle_completion_path(&home.join(".local/bin/herdr-core"), home));
+        assert!(bundle_completion_path(&home.join(".local/bin/orbix-core"), home));
         for bin in [
-            "/usr/local/bin/herdr-core",
-            "/opt/homebrew/Cellar/herdr-core/1/bin/herdr-core",
-            "/nix/store/abc/bin/herdr-core",
-            "/Users/test/.local/share/mise/installs/herdr-core/1/herdr-core",
-            "/Users/test/.local/share/herdr-core/current/Contents/MacOS/herdr-core",
+            "/usr/local/bin/orbix-core",
+            "/opt/homebrew/Cellar/orbix-core/1/bin/orbix-core",
+            "/nix/store/abc/bin/orbix-core",
+            "/Users/test/.local/share/mise/installs/orbix-core/1/orbix-core",
+            "/Users/test/.local/share/orbix-core/current/Contents/MacOS/orbix-core",
         ] {
             assert!(!bundle_completion_path(Path::new(bin), home), "{bin}");
         }
@@ -444,11 +444,11 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn bundle_completion_skips_unwritable_directories() {
-        assert!(bundle_completion_writable(&std::env::temp_dir().join("herdr-core")));
-        assert!(!bundle_completion_writable(Path::new("/nonexistent/herdr-core")));
+        assert!(bundle_completion_writable(&std::env::temp_dir().join("orbix-core")));
+        assert!(!bundle_completion_writable(Path::new("/nonexistent/orbix-core")));
         let root = Command::new("id").arg("-u").output().unwrap().stdout == b"0\n";
         if !root {
-            assert!(!bundle_completion_writable(Path::new("/usr/bin/herdr-core")));
+            assert!(!bundle_completion_writable(Path::new("/usr/bin/orbix-core")));
         }
     }
 
@@ -472,7 +472,7 @@ mod tests {
         // Runtime writes can leave a writer fd in a parallel fork, causing ETXTBSY.
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/core-bin");
         assert_eq!(version(&dir.join("oc")), None);
-        let real = dir.join("herdr-core");
+        let real = dir.join("orbix-core");
         assert_eq!(version(&real).as_deref(), Some("oc 0.1.1"));
         assert_eq!(find(Some(real.to_str().unwrap())), Ok(Some(real)));
     }
@@ -495,24 +495,24 @@ mod tests {
     }
 
     fn core_in(root: &Path, dir: &str) -> PathBuf {
-        root.join(dir).join(format!("herdr-core{}", std::env::consts::EXE_SUFFIX))
+        root.join(dir).join(format!("orbix-core{}", std::env::consts::EXE_SUFFIX))
     }
 
     #[test]
     fn path_stays_when_the_core_is_already_first() {
-        let root = bin_dirs("first", &[("core", &["herdr-core", "oc"]), ("wrappers", &["sudo"])]);
+        let root = bin_dirs("first", &[("core", &["orbix-core", "oc"]), ("wrappers", &["sudo"])]);
         assert_eq!(path_for_core(&path_of(&root, &["core", "wrappers"]), &core_in(&root, "core"), &oc_names()), None);
     }
 
     #[test]
     fn path_keeps_nixos_wrappers_ahead_of_the_core() {
-        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["herdr-core", "oc", "sudo"])]);
+        let root = bin_dirs("nixos", &[("wrappers", &["sudo"]), ("sw", &["orbix-core", "oc", "sudo"])]);
         assert_eq!(path_for_core(&path_of(&root, &["wrappers", "sw"]), &core_in(&root, "sw"), &oc_names()), None);
     }
 
     #[test]
     fn path_moves_the_core_just_ahead_of_another_oc() {
-        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["oc"]), ("core", &["herdr-core", "oc"])]);
+        let root = bin_dirs("shadow", &[("wrappers", &["sudo"]), ("wm", &["oc"]), ("core", &["orbix-core", "oc"])]);
         let path = path_for_core(&path_of(&root, &["wrappers", "wm", "core"]), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(path_of(&root, &["wrappers", "core", "wm"])));
     }
@@ -525,7 +525,7 @@ mod tests {
 
     #[test]
     fn path_moves_the_core_ahead_of_an_earlier_powershell_script() {
-        let root = bin_dirs("ps1", &[("tools", &[]), ("core", &["herdr-core"])]);
+        let root = bin_dirs("ps1", &[("tools", &[]), ("core", &["orbix-core"])]);
         std::fs::write(root.join("tools/oc.ps1"), "").unwrap();
         std::fs::write(root.join("core/oc.exe"), "").unwrap();
         let path = path_for_core(&path_of(&root, &["tools", "core"]), &core_in(&root, "core"), &pathext_names(""));
@@ -535,7 +535,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn path_stays_when_an_earlier_oc_is_the_same_core() {
-        let root = bin_dirs("link", &[("core", &["herdr-core"]), ("links", &[])]);
+        let root = bin_dirs("link", &[("core", &["orbix-core"]), ("links", &[])]);
         std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/oc")).unwrap();
         assert_eq!(path_for_core(&path_of(&root, &["links", "core"]), &core_in(&root, "core"), &oc_names()), None);
     }
@@ -544,7 +544,7 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn path_moves_the_core_ahead_of_a_link_folder_with_another_oc() {
-        let root = bin_dirs("mixed", &[("core", &["herdr-core"]), ("links", &[])]);
+        let root = bin_dirs("mixed", &[("core", &["orbix-core"]), ("links", &[])]);
         std::os::unix::fs::symlink(core_in(&root, "core"), root.join("links/oc.exe")).unwrap();
         let path = path_of(&root, &["links", "core"]);
         assert_eq!(path_for_core(&path, &core_in(&root, "core"), &pathext_names("")), None);
@@ -555,7 +555,7 @@ mod tests {
     /// `""` and `tools` are a different folder in each pane, so either may hold another `oc`.
     #[test]
     fn path_moves_the_core_ahead_of_relative_entries_and_keeps_them() {
-        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["herdr-core", "oc"])]);
+        let root = bin_dirs("relative", &[("wrappers", &["sudo"]), ("core", &["orbix-core", "oc"])]);
         let path_with = |dirs: [&Path; 4]| std::env::join_paths(dirs).unwrap();
         let (wrappers, core) = (root.join("wrappers"), root.join("core"));
         let path = path_for_core(&path_with([&wrappers, "".as_ref(), "tools".as_ref(), &core]), &core_in(&root, "core"), &oc_names());
@@ -564,14 +564,14 @@ mod tests {
 
     #[test]
     fn path_gets_a_missing_core_first() {
-        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["herdr-core", "oc"])]);
+        let root = bin_dirs("missing", &[("wrappers", &["sudo"]), ("other", &[]), ("core", &["orbix-core", "oc"])]);
         let path = path_for_core(&path_of(&root, &["wrappers", "other"]), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(path_of(&root, &["core", "wrappers", "other"])));
     }
 
     #[test]
     fn path_is_just_the_core_when_empty() {
-        let root = bin_dirs("empty", &[("core", &["herdr-core", "oc"])]);
+        let root = bin_dirs("empty", &[("core", &["orbix-core", "oc"])]);
         let path = path_for_core(std::ffi::OsStr::new(""), &core_in(&root, "core"), &oc_names());
         assert_eq!(path, Some(root.join("core").into_os_string()));
     }

@@ -1,4 +1,4 @@
-import { appHome, notify, readTextFile, writeTextFile } from "herdr";
+import { appHome, notify, readTextFile, writeTextFile } from "orbix";
 
 const path = () => `${appHome()}/settings.json`;
 

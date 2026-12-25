@@ -1,6 +1,6 @@
 import { div, PathBuilder, svg } from "gpui-kit";
 import { h_flex, v_flex, Input, InputState } from "gpui-base";
-import { exec, run, setShared, window } from "herdr";
+import { exec, run, setShared, window } from "orbix";
 
 async function core(args, timeout = 15000) {
   const result = await exec("oc", ["--json", ...args], { timeout });
@@ -67,7 +67,7 @@ export class HerdAdd {
     this.ssh = options?.herdSsh;
     this.startName = InputState.new();
     this.joinName = InputState.new();
-    this.code = InputState.new({ placeholder: "herdr-invite/2:…" });
+    this.code = InputState.new({ placeholder: "orbix-invite/2:…" });
     this.code.on("submit", (_e, cx) => this.join(cx));
     this.code.on("change", (_e, cx) => cx.notify());
     this.scope = new Set();
@@ -191,7 +191,7 @@ export class HerdAdd {
   }
 
   join(cx) {
-    const token = this.code.value().trim().match(/^(?:oc join\s+)?(herdr-invite\/2:[^\s]+)(?:\s+--name\s+.+)?$/)?.[1];
+    const token = this.code.value().trim().match(/^(?:oc join\s+)?(orbix-invite\/2:[^\s]+)(?:\s+--name\s+.+)?$/)?.[1];
     if (!token && this.code.value().trim()) {
       this.error = "Paste the invite code or oc join command from another device.";
       cx.notify();
@@ -318,7 +318,7 @@ export class HerdAdd {
   overview(t) {
     if (this.status?.error) {
       const unsupported = ["usage", "unknown_method", "method_not_found"].includes(this.status.error.kind);
-      return text(t, unsupported ? "Update herdr-core to set up your herd." : this.status.error.message);
+      return text(t, unsupported ? "Update orbix-core to set up your herd." : this.status.error.message);
     }
     if (!this.status) return text(t, "Reading herd status…");
     if (!this.status.joined) return this.setup(t);

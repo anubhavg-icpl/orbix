@@ -4,7 +4,7 @@ import { join, resolve } from "node:path";
 import { mkdir, mkdtemp, readdir, rm } from "node:fs/promises";
 
 const root = resolve(import.meta.dir, "..");
-const mediaDir = process.env.HERDR_NOTES_MEDIA_DIR || "/var/tmp/herdr-notes-media";
+const mediaDir = process.env.HERDR_NOTES_MEDIA_DIR || "/var/tmp/orbix-notes-media";
 const limit = 1_500_000;
 export function version(value: string) {
   if (!/^\d+\.\d+\.\d+(?:-[A-Za-z0-9.-]+)?$/.test(value)) throw new Error("expected a version such as 0.1.7 (without v)");
@@ -52,13 +52,13 @@ export async function uploadFile(s3: S3Client, key: string, file: ReturnType<typ
 }
 async function upload(v: string) {
   // Parse data, never source credentials as shell code or include them in errors.
-  const credentials = await Bun.file(join(homedir(), ".config/herdr-media/env")).text();
+  const credentials = await Bun.file(join(homedir(), ".config/orbix-media/env")).text();
   const values = Object.fromEntries(credentials.split("\n").flatMap(line => {
     const match = line.match(/^(?:export\s+)?(R2_MEDIA_ACCESS_KEY_ID|R2_MEDIA_SECRET_ACCESS_KEY)=(.*)$/);
     return match ? [[match[1], match[2].trim().replace(/^(['"])(.*)\1$/, "$2")]] : [];
   }));
   if (!values.R2_MEDIA_ACCESS_KEY_ID || !values.R2_MEDIA_SECRET_ACCESS_KEY) throw new Error("missing media credentials");
-  const s3 = new S3Client({ bucket: "herdr-media", endpoint: "https://a5347ea585607d822079d0ee4fd5a8aa.r2.cloudflarestorage.com", region: "auto", accessKeyId: values.R2_MEDIA_ACCESS_KEY_ID, secretAccessKey: values.R2_MEDIA_SECRET_ACCESS_KEY });
+  const s3 = new S3Client({ bucket: "orbix-media", endpoint: "https://a5347ea585607d822079d0ee4fd5a8aa.r2.cloudflarestorage.com", region: "auto", accessKeyId: values.R2_MEDIA_ACCESS_KEY_ID, secretAccessKey: values.R2_MEDIA_SECRET_ACCESS_KEY });
   const dir = join(mediaDir, v);
   const names = (await readdir(dir)).filter(n => /^[a-z0-9-]+\.webp$/.test(n)).sort();
   if (!names.length) throw new Error("no WebP clips to upload");
@@ -72,7 +72,7 @@ async function upload(v: string) {
   for (const name of names) {
     const key = `${v}/${name}`;
     await uploadFile(s3, key, Bun.file(join(dir, name)));
-    console.log(`https://media.herdr.dev/${key}`);
+    console.log(`https://media.orbix.dev/${key}`);
   }
 }
 async function clip(scene: string, v: string) {
@@ -82,7 +82,7 @@ async function clip(scene: string, v: string) {
   const name = `notes-clip-${scene}-${process.pid}`;
   const sandboxRoot = `/var/tmp/orbix-app-${name}`;
   const env = { ...process.env, ORBIX_APP_SANDBOX: name, ORBIX_APP_HOME: join(sandboxRoot, "home"), ORBIX_APP_SANDBOX_USER_HOME: join(sandboxRoot, "user") };
-  const frames = await mkdtemp("/var/tmp/herdr-notes-frames-");
+  const frames = await mkdtemp("/var/tmp/orbix-notes-frames-");
   const pointerFile = join(frames, "pointer.json");
   const crop = (await Bun.$`bash ${script} crop`.cwd(root).quiet().text()).trim();
   if (!/^\d+:\d+:\d+:\d+$/.test(crop)) throw new Error("scene crop must be width:height:x:y");

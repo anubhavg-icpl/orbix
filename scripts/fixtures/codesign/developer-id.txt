@@ -1,4 +1,4 @@
-Executable=/private/tmp/herdr-codesign2/Herdr.app/Contents/MacOS/Herdr
+Executable=/private/tmp/orbix-codesign2/Herdr.app/Contents/MacOS/Herdr
 Identifier=dev.herdr.app
 Format=app bundle with Mach-O thin (arm64)
 CodeDirectory v=20500 size=498361 flags=0x10000(runtime) hashes=15563+7 location=embedded

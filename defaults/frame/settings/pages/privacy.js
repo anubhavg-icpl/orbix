@@ -1,6 +1,6 @@
 import { div } from "gpui-kit";
 import { v_flex } from "gpui-base";
-import { telemetry } from "herdr";
+import { telemetry } from "orbix";
 
 import { MONO } from "../ui.js";
 

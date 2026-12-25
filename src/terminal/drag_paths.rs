@@ -153,7 +153,7 @@ mod tests {
             fn drop(&mut self) { let _ = std::fs::remove_dir_all(&self.0); }
         }
         let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-        let root = Scratch(std::env::temp_dir().join(format!("herdr-paths-{}-{stamp}", std::process::id())));
+        let root = Scratch(std::env::temp_dir().join(format!("orbix-paths-{}-{stamp}", std::process::id())));
         std::fs::create_dir(&root.0).unwrap();
         let file = root.0.join("O'Brien 中文.txt");
         std::fs::write(&file, "test").unwrap();

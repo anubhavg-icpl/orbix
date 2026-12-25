@@ -1,5 +1,5 @@
 //! Mods: folders of JavaScript under ~/.config/orbix-app/mods that agents write and
-//! Herdr runs live (gpui-shell), plus the `herdr` module they import.
+//! Herdr runs live (gpui-shell), plus the `orbix` module they import.
 
 use crate::{layout::Node, links};
 use gpui::App;
@@ -43,7 +43,7 @@ thread_local! {
 }
 
 /// True while `orbix-app check` loads a mod: `init()` runs there with live
-/// exec and write capabilities, so mods can see it (`herdr.checking()`) and
+/// exec and write capabilities, so mods can see it (`orbix.checking()`) and
 /// those side effects warn.
 fn checking() -> bool {
     CHECKING.with(|c| c.get())
@@ -105,7 +105,7 @@ pub fn write_workspace() -> std::io::Result<()> {
     if std::fs::read_to_string(dir.join("CLAUDE.md")).is_ok_and(|s| s == "@AGENTS.md\n") {
         let _ = std::fs::remove_file(dir.join("CLAUDE.md"));
     }
-    write_if_changed(&dir.join("herdr.d.ts"), DECLARATIONS)?;
+    write_if_changed(&dir.join("orbix.d.ts"), DECLARATIONS)?;
     let types = orbix_shell::type_declarations(&orbix_shell::FrozenComponentRegistry::default());
     write_if_changed(&dir.join("gpui-kit.d.ts"), &types)?;
     let _ = std::fs::remove_dir_all(frame_dir());
@@ -1090,7 +1090,7 @@ pub fn from_host(v: &HostValue) -> Value {
     }
 }
 
-pub const DECLARATIONS: &str = include_str!("../defaults/herdr.d.ts");
+pub const DECLARATIONS: &str = include_str!("../defaults/orbix.d.ts");
 
 fn strings(v: Option<&HostValue>) -> Vec<String> {
     v.and_then(HostValue::as_array).map(|a| a.iter().filter_map(|s| s.as_str().map(str::to_owned)).collect()).unwrap_or_default()
@@ -1130,7 +1130,7 @@ fn exec_output(bytes: &[u8], wsl_list: bool) -> String {
 pub(crate) fn run_blocking(command: &str, args: &[String], cwd: Option<String>, limit: Duration) -> Result<(i32, String, String), String> {
     use std::io::Read;
     let wsl_host = cfg!(windows) && (command.eq_ignore_ascii_case("wsl.exe") || command.eq_ignore_ascii_case("wsl"));
-    // The core may have no `oc` link beside it (a Windows zip has only herdr-core.exe).
+    // The core may have no `oc` link beside it (a Windows zip has only orbix-core.exe).
     let program = if command == "oc" { crate::core_bin::path() } else { PathBuf::from(command) };
     let mut cmd = if wsl_host {
         wsl_host_command(args, cwd.as_deref())?
@@ -1399,7 +1399,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
     let clicks = std::cell::OnceCell::new();
     let click_mod = inst.name.clone();
     let (notify_as, withdraw_as) = (inst.name.clone(), inst.name.clone());
-    let module = HostModule::new("herdr")
+    let module = HostModule::new("orbix")
         .async_function("exec", |a| {
             let command = a.string(0)?.to_owned();
             if checking() { tracing::warn!("check: mod exec'd `{command}`; the child runs for real"); }
@@ -1748,7 +1748,7 @@ fn capabilities_at(home: PathBuf, app: PathBuf, read_mods: bool) -> Capabilities
 }
 
 /// Checks exercise shared state in memory, without reading or writing the person's
-/// file. A check still loads the mod for real, so mods are told (`herdr.checking()`)
+/// file. A check still loads the mod for real, so mods are told (`orbix.checking()`)
 /// and its exec and write side effects warn.
 pub fn install_check_policy() {
     CHECKING.with(|c| c.set(true));
@@ -1756,19 +1756,19 @@ pub fn install_check_policy() {
     install_policy();
 }
 
-/// What mods may touch, and the `herdr` module they import.
+/// What mods may touch, and the `orbix` module they import.
 pub fn install_policy() -> async_channel::Receiver<Request> {
     orbix_shell::policy::update_default(|p| {
         p.with_capabilities(capabilities())
             .with_host_module(module(Instance { name: String::new(), props: Value::Null }, 0))
-            .expect("herdr module is valid")
+            .expect("orbix module is valid")
     });
     let (tx, rx) = async_channel::unbounded();
     let _ = REQUESTS.set(tx);
     rx
 }
 
-/// Gives the next mod copy to load a policy of its own: its `herdr` module
+/// Gives the next mod copy to load a policy of its own: its `orbix` module
 /// (its props, its identity) and its localStorage file. The shell hands every
 /// view a copy of the default, so each copy needs a fresh policy for its host
 /// module. Persistent storage is shared by path.
@@ -1792,7 +1792,7 @@ fn mod_policy(inst: &Instance) -> (u64, orbix_shell::policy::Policy) {
         .with_capabilities(capabilities_at(home(), app_dir(), inst.name == "frame-palette"))
         .with_shared_storage_path(path)
         .with_host_module(module(inst.clone(), copy))
-        .expect("herdr module is valid");
+        .expect("orbix module is valid");
     (copy, policy)
 }
 
@@ -1870,7 +1870,7 @@ mod tests {
 
     #[test]
     fn link_check_requires_the_named_export_without_running_the_module() {
-        let dir = crate::test_tmp().join(format!("herdr-link-export-{}", std::process::id()));
+        let dir = crate::test_tmp().join(format!("orbix-link-export-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let entry = dir.join("link.js");
         std::fs::write(&entry, "export default function handleLink() {}").unwrap();
@@ -1891,7 +1891,7 @@ mod tests {
 
     #[test]
     fn scan_and_check_reject_a_broken_manifest_when_the_mod_handles_links() {
-        let root = std::env::temp_dir().join(format!("herdr-link-manifest-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-link-manifest-{}", std::process::id()));
         let dir = root.join("example");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.js"), "export default class {}").unwrap();
@@ -1921,7 +1921,7 @@ mod tests {
 
     #[test]
     fn a_nonobject_link_manifest_is_rejected_and_keeps_working_rules() {
-        let root = std::env::temp_dir().join(format!("herdr-link-manifest-object-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-link-manifest-object-{}", std::process::id()));
         let dir = root.join("example");
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("link.js"), "export function handleLink() {}").unwrap();
@@ -2102,19 +2102,19 @@ mod tests {
             assert!(output.status.success(), "{}\n{}", String::from_utf8_lossy(&output.stdout), String::from_utf8_lossy(&output.stderr));
             return;
         }
-        let dir = std::env::temp_dir().join(format!("herdr-oc-is-the-core-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("orbix-oc-is-the-core-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         #[cfg(unix)]
         let core = {
             use std::os::unix::fs::PermissionsExt;
-            let core = dir.join("herdr-core");
+            let core = dir.join("orbix-core");
             std::fs::write(&core, "#!/bin/sh\necho \"the chosen core: $*\"\n").unwrap();
             std::fs::set_permissions(&core, std::fs::Permissions::from_mode(0o755)).unwrap();
             core
         };
         #[cfg(windows)]
         let core = {
-            let core = dir.join("herdr-core.cmd");
+            let core = dir.join("orbix-core.cmd");
             std::fs::write(&core, "@echo the chosen core: %*\r\n").unwrap();
             core
         };
@@ -2184,7 +2184,7 @@ mod tests {
         assert!(matches!(result.get("code"), Some(HostValue::Number(7.0))));
         assert!(matches!(result.get("stdout"), Some(HostValue::Str(s)) if s == "out"));
         assert!(matches!(result.get("stderr"), Some(HostValue::Str(s)) if s == "err"));
-        assert!(exec_future("herdr_test_missing_command_638".into(), vec![], None, None, EXEC_LIMIT).await.is_err());
+        assert!(exec_future("orbix_test_missing_command_638".into(), vec![], None, None, EXEC_LIMIT).await.is_err());
         let error = exec_future("sh".into(), vec!["-c".into(), "sleep 0.15; printf late".into()], None, None, Duration::from_millis(30)).await.unwrap_err();
         assert!(error.to_string().contains("0.03 s"), "{error}");
     }
@@ -2214,7 +2214,7 @@ mod tests {
     #[test]
     fn a_shared_value_redraws_only_the_copies_that_read_it() {
         let root = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = root.join(format!("herdr-shared-reads-{}", std::process::id()));
+        let dir = root.join(format!("orbix-shared-reads-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let _ = std::fs::remove_file(dir.join("shared.json"));
         let shared_path = dir.join("shared.json");
@@ -2344,9 +2344,9 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn known_agents_uses_snapshot_and_refreshes_changed_commands() {
-        let snapshot = vec![json!({"key": "claude", "run": ["herdr_issue57_not_installed"]})];
+        let snapshot = vec![json!({"key": "claude", "run": ["orbix_issue57_not_installed"]})];
         let first = std::thread::spawn(move || known_agents(None, snapshot)).join().unwrap().unwrap();
-        assert_eq!(first[0]["run"], json!(["herdr_issue57_not_installed"]));
+        assert_eq!(first[0]["run"], json!(["orbix_issue57_not_installed"]));
         assert_eq!(first[0]["installed"], false);
         let snapshot = vec![json!({"key": "claude", "run": ["printf"]}), json!({"key": "claude-alt", "run": ["printf"]})];
         let next = std::thread::spawn(move || known_agents(None, snapshot)).join().unwrap().unwrap();
@@ -2359,7 +2359,7 @@ mod tests {
     #[test]
     fn shared_bursts_persist_only_complete_snapshots_and_finish_at_final_state() {
         let root = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = root.join(format!("herdr-shared-stress-{}", std::process::id()));
+        let dir = root.join(format!("orbix-shared-stress-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("shared.json");
         let reading = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
@@ -2400,7 +2400,7 @@ mod tests {
     #[test]
     fn corrupt_shared_file_is_kept_before_starting_empty() {
         let root = if cfg!(target_os = "linux") { crate::test_tmp() } else { std::env::temp_dir() };
-        let dir = root.join(format!("herdr-shared-corrupt-{}", std::process::id()));
+        let dir = root.join(format!("orbix-shared-corrupt-{}", std::process::id()));
         std::fs::create_dir_all(&dir).unwrap();
         let path = dir.join("shared.json");
         let corrupt = b"{\"kept\":true} old snapshot tail";
@@ -2453,7 +2453,7 @@ mod tests {
 
     #[test]
     fn cloned_mods_rewrite_assets_and_self_overlays_and_reject_nonobject_metadata() {
-        let root = std::env::temp_dir().join(format!("herdr-mod-clone-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-mod-clone-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(root.join("original")).unwrap();
         std::fs::write(root.join("original/mod.json"), "{}").unwrap();
@@ -2476,7 +2476,7 @@ mod tests {
     fn layout_formatting_is_not_an_edit_and_rescued_clicks_still_apply() {
         use crate::layout::{Node, Size};
         use crate::layout_sync::State;
-        let root = std::env::temp_dir().join(format!("herdr-layout-click-rescue-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-layout-click-rescue-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         std::fs::create_dir_all(dir.join(".state")).unwrap();
@@ -2518,7 +2518,7 @@ mod tests {
 
     #[test]
     fn oversized_legacy_stores_do_not_create_a_replacement() {
-        let root = std::env::temp_dir().join(format!("herdr-legacy-store-size-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-legacy-store-size-{}", std::process::id()));
         std::fs::create_dir_all(root.join("data/tabs")).unwrap();
         let source = root.join("data/tabs/store.json");
         let destination = Instance { name: "sheet-tabs".into(), props: Value::Null };
@@ -2543,7 +2543,7 @@ mod tests {
 
     #[test]
     fn an_untouched_preview_layout_is_upgraded_without_a_rescue_copy() {
-        let root = std::env::temp_dir().join(format!("herdr-preview-layout-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-preview-layout-{}", std::process::id()));
         let dir = root.join("layouts");
         std::fs::create_dir_all(&dir).unwrap();
         let preview = r#"{"id":"root","type":"block","options":{"z":{"kind":"switch","label":"Z","default":false},"a":{"kind":"switch","label":"A","default":false}}}"#;
@@ -2560,7 +2560,7 @@ mod tests {
 
     #[test]
     fn a_0_1_x_layout_is_kept_aside_quietly_not_rescued() {
-        let root = std::env::temp_dir().join(format!("herdr-layout-0-1-x-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-layout-0-1-x-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         std::fs::create_dir_all(&dir).unwrap();
@@ -2578,7 +2578,7 @@ mod tests {
 
     #[test]
     fn layouts_restore_preserve_edits_clicks_and_drop_only_untouched() {
-        let root = std::env::temp_dir().join(format!("herdr-layout-sync-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-layout-sync-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let dir = root.join("layouts");
         sync_layouts(&root, &[("a", "a1"), ("b", "b1"), ("c", "c1")]).unwrap();

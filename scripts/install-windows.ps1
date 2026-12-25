@@ -50,7 +50,7 @@ try {
     cargo build --release --locked --target-dir target
     if ($LASTEXITCODE) { throw "Herdr build failed (exit $LASTEXITCODE)." }
     $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
-    Install-OrbixAppFiles "target\release\orbix-app.exe" "assets\icons\herdr-ui-icon-clean.svg" $dir
+    Install-OrbixAppFiles "target\release\orbix-app.exe" "assets\icons\orbix-ui-icon-clean.svg" $dir
     $version = cargo pkgid --locked -p orbix-app
     if ($LASTEXITCODE) { throw "Could not read Herdr's package version (exit $LASTEXITCODE)." }
 } finally {

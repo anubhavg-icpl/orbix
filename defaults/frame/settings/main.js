@@ -1,6 +1,6 @@
 import { View, div, image, svg } from "gpui-kit";
 import { v_flex, h_flex, Scrollbar, ScrollHandle } from "gpui-base";
-import { theme, settings, updates, props, run, closeOverlay, nextCommand, window } from "herdr";
+import { theme, settings, updates, props, run, closeOverlay, nextCommand, window } from "orbix";
 import { MONO, palette, ui } from "./ui.js";
 import { store } from "./store.js";
 import { lookPage } from "./pages/look.js";
@@ -131,7 +131,7 @@ export default class Settings extends View {
       .child(h_flex().id("st-brand").h(48).flex_none().px(compact ? 12 : 14).items_center().justify_between().gap(8)
         .on_mouse_down("left", (_e, cx) => this.focus(cx))
         .child(h_flex().gap(7).items_center()
-          .child(image("frame/welcome/herdr.png").size(16).rounded(4).flex_none())
+          .child(image("frame/welcome/orbix.png").size(16).rounded(4).flex_none())
           .child(div().text_size(13).font_semibold().text_color(t.foreground).child("Settings")))
         .when(Boolean(u.app.version), el => el.child(div().text_size(10.5).font_family(MONO).text_color(t.dim).child(u.app.version))))
       .child(div().id("st-nav-scroll").flex_1().min_h(0).overflow_y_scrollbar()

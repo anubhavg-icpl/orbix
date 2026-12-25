@@ -14457,7 +14457,7 @@ impl InputBaseState<crate::input::EditorMode> {
 }
 
 #[cfg(test)]
-mod herdr_input_tests {
+mod orbix_input_tests {
     use std::{cell::Cell, rc::Rc};
 
     use gpui::{ClipboardItem, TestAppContext};

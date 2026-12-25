@@ -3,14 +3,14 @@ use std::process::Command;
 #[test]
 #[ignore = "requires a native desktop; run cargo test --test commands check_keeps_shared_state_transient -- --ignored"]
 fn check_keeps_shared_state_transient() {
-    let root = std::env::temp_dir().join(format!("herdr-check-shared-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("orbix-check-shared-{}", std::process::id()));
     let home = root.join("home");
     let module = root.join("mod");
     std::fs::create_dir_all(&home).unwrap();
     std::fs::create_dir_all(&module).unwrap();
     std::fs::write(module.join("main.js"), r#"
 import { View, div } from "gpui-kit";
-import { shared, setShared } from "herdr";
+import { shared, setShared } from "orbix";
 export default class Probe extends View {
   init() {
     if (shared("sentinel") !== null) throw new Error("read desktop state");
@@ -45,7 +45,7 @@ export default class Probe extends View {
 #[ignore = "requires a Windows desktop and HERDR_TEST_WSL_DISTRO naming an installed distribution"]
 fn check_uses_the_selected_guest_home() {
     let distro = std::env::var("HERDR_TEST_WSL_DISTRO").unwrap();
-    let root = std::env::temp_dir().join(format!("herdr-check-wsl-{}", std::process::id()));
+    let root = std::env::temp_dir().join(format!("orbix-check-wsl-{}", std::process::id()));
     let home = root.join("home");
     let module = root.join("mod");
     std::fs::create_dir_all(&home).unwrap();
@@ -53,7 +53,7 @@ fn check_uses_the_selected_guest_home() {
     std::fs::write(home.join("settings.json"), serde_json::json!({ "wsl": distro }).to_string()).unwrap();
     std::fs::write(module.join("main.js"), r#"
 import { View, div } from "gpui-kit";
-import { home, settings } from "herdr";
+import { home, settings } from "orbix";
 export default class Probe extends View {
   init() {
     if (!settings().wsl || !home().startsWith("/")) throw new Error("check did not enter the selected guest");
@@ -71,7 +71,7 @@ export default class Probe extends View {
 #[cfg(windows)]
 fn check_rejects_wsl(distro: &str) -> String {
     let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos();
-    let home = std::env::temp_dir().join(format!("herdr-check-rejected-{}-{stamp}", std::process::id()));
+    let home = std::env::temp_dir().join(format!("orbix-check-rejected-{}-{stamp}", std::process::id()));
     let module = home.join("mod");
     std::fs::create_dir_all(&module).unwrap();
     std::fs::write(home.join("settings.json"), serde_json::json!({ "wsl": distro }).to_string()).unwrap();
@@ -97,7 +97,7 @@ fn check_stops_before_loading_a_mod_if_its_distro_is_unreachable() {
 #[ignore = "requires HERDR_TEST_WSL_CORELESS_DISTRO naming an installed distribution without a guest core"]
 fn check_stops_before_loading_a_mod_if_no_guest_core_was_validated() {
     let error = check_rejects_wsl(&std::env::var("HERDR_TEST_WSL_CORELESS_DISTRO").unwrap());
-    assert!(error.contains("No guest herdr-core"), "{error}");
+    assert!(error.contains("No guest orbix-core"), "{error}");
 }
 
 #[test]

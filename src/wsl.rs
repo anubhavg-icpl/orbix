@@ -1,6 +1,6 @@
 //! Running "This computer" inside a WSL distribution on Windows.
 //!
-//! When `wsl` is set in `settings.json` on Windows, `herdr-core` (`oc`), local
+//! When `wsl` is set in `settings.json` on Windows, `orbix-core` (`oc`), local
 //! terminals, and local mod commands run inside that distribution via `wsl.exe`
 //! while `orbix-app` itself and `~/.config/orbix-app` stay on the Windows host.
 
@@ -136,7 +136,7 @@ fn env() -> Option<Env> {
 }
 
 fn query_env(distro: &str) -> Result<Env, String> {
-    let script = r#"s=${SHELL:-/bin/sh}; printf '%s\n%s\n' "$HOME" "$s"; "$s" -lic 'printf "\nherdr-path:%s\n" "$PATH"' 2>/dev/null || "$s" -lc 'printf "\nherdr-path:%s\n" "$PATH"' 2>/dev/null || printf '\nherdr-path:%s\n' "$PATH""#;
+    let script = r#"s=${SHELL:-/bin/sh}; printf '%s\n%s\n' "$HOME" "$s"; "$s" -lic 'printf "\norbix-path:%s\n" "$PATH"' 2>/dev/null || "$s" -lc 'printf "\norbix-path:%s\n" "$PATH"' 2>/dev/null || printf '\norbix-path:%s\n' "$PATH""#;
     let mut command = host_command();
     command.args(["-d", distro, "--cd", "~", "-e", "sh", "-c", script]);
     let out = run_wsl_timed(command, WSL_TIMEOUT)?;
@@ -155,7 +155,7 @@ fn query_env(distro: &str) -> Result<Env, String> {
         .unwrap_or("/bin/sh")
         .to_owned();
     let login_path = lines
-        .filter_map(|line| line.strip_prefix("herdr-path:"))
+        .filter_map(|line| line.strip_prefix("orbix-path:"))
         .last()
         .unwrap_or("/usr/local/bin:/usr/bin:/bin");
     let path = merge_linux_path(home, login_path);
@@ -190,7 +190,7 @@ fn run_wsl_input(mut command: Command, timeout: Duration, input: Option<&[u8]>) 
     let io_error = |e: std::io::Error| format!("Cannot run WSL: {e}");
     let capture = |stream| -> Result<OutputFile, String> {
         let path = std::env::temp_dir().join(format!(
-            "herdr-wsl-env-{}-{}-{}-{stream}",
+            "orbix-wsl-env-{}-{}-{}-{stream}",
             std::process::id(),
             std::time::SystemTime::now()
                 .duration_since(std::time::UNIX_EPOCH)
@@ -490,7 +490,7 @@ fn find_core_script() -> &'static str {
     SCRIPT.get_or_init(|| include_str!("wsl/find-core.sh").replace("\r\n", "\n"))
 }
 
-/// Finds `herdr-core` (`oc`) inside the active WSL distribution.
+/// Finds `orbix-core` (`oc`) inside the active WSL distribution.
 pub fn find_core(configured: Option<&str>) -> Result<Option<PathBuf>, String> {
     probe_core(OsStr::new(configured.unwrap_or("")), "find").map(|bin| bin.map(PathBuf::from))
 }
@@ -513,7 +513,7 @@ fn core_probe_result(out: &Output) -> Result<Option<String>, String> {
         .lines()
         .next()
         .filter(|s| !s.is_empty())
-        .ok_or("WSL returned an empty herdr-core probe; check the selected distribution.")?;
+        .ok_or("WSL returned an empty orbix-core probe; check the selected distribution.")?;
     Ok(Some(found.to_owned()))
 }
 
@@ -522,7 +522,7 @@ pub fn version(bin: &Path) -> Result<Option<String>, String> {
     probe_core(bin.as_os_str(), "version")
 }
 
-/// Installs the Linux `herdr-core` release inside the active WSL distribution.
+/// Installs the Linux `orbix-core` release inside the active WSL distribution.
 pub fn install_core(releases: &str) -> Result<PathBuf, String> {
     environment()?;
     let mut cmd = command("sh", None);
@@ -542,7 +542,7 @@ pub fn install_core(releases: &str) -> Result<PathBuf, String> {
         });
     }
     probe_core(OsStr::new(""), "installed")?.map(PathBuf::from)
-        .ok_or_else(|| "installed in WSL, but herdr-core doesn't run".into())
+        .ok_or_else(|| "installed in WSL, but orbix-core doesn't run".into())
 }
 
 /// Decodes output from `wsl.exe`, handling both UTF-8 and UTF-16LE.
@@ -744,7 +744,7 @@ mod tests {
     fn guest_saves_preserve_modes_links_and_reject_stale_content() {
         let _guard = CAPTURE_TESTS.lock().unwrap();
         use std::os::unix::{ffi::OsStrExt, fs::{PermissionsExt, symlink}};
-        let root = std::env::temp_dir().join(format!("herdr-guest-save-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
+        let root = std::env::temp_dir().join(format!("orbix-guest-save-{}-{}", std::process::id(), std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_nanos()));
         std::fs::create_dir_all(&root).unwrap();
         let save = |path: &Path, text: &str, expected| write_text_with(Command::new("sh"), path.to_str().unwrap(), text, expected);
         for mode in [0o600, 0o755] {
@@ -755,7 +755,7 @@ mod tests {
             let xattr = b"project";
             // SAFETY: the path, name and payload remain valid for the call.
             let set = unsafe {
-                libc::setxattr(c_path.as_ptr(), c"user.herdr-test".as_ptr(), xattr.as_ptr().cast(), xattr.len(), 0)
+                libc::setxattr(c_path.as_ptr(), c"user.orbix-test".as_ptr(), xattr.as_ptr().cast(), xattr.len(), 0)
             };
             assert_eq!(set, 0, "{}", std::io::Error::last_os_error());
             let link = root.join(format!("link-{mode}"));
@@ -766,7 +766,7 @@ mod tests {
             let mut copied = [0u8; 7];
             // SAFETY: the output buffer is writable for the size passed.
             let read = unsafe {
-                libc::getxattr(c_path.as_ptr(), c"user.herdr-test".as_ptr(), copied.as_mut_ptr().cast(), copied.len())
+                libc::getxattr(c_path.as_ptr(), c"user.orbix-test".as_ptr(), copied.as_mut_ptr().cast(), copied.len())
             };
             assert_eq!(read, xattr.len() as isize, "{}", std::io::Error::last_os_error());
             assert_eq!(&copied, xattr);
@@ -922,7 +922,7 @@ mod tests {
             .filter(|e| {
                 e.file_name()
                     .to_string_lossy()
-                    .starts_with(&format!("herdr-wsl-env-{}-", std::process::id()))
+                    .starts_with(&format!("orbix-wsl-env-{}-", std::process::id()))
             })
             .map(|e| e.path())
             .collect();
@@ -952,7 +952,7 @@ mod tests {
             .filter(|e| {
                 e.file_name()
                     .to_string_lossy()
-                    .starts_with(&format!("herdr-wsl-env-{}-", std::process::id()))
+                    .starts_with(&format!("orbix-wsl-env-{}-", std::process::id()))
             })
             .map(|e| e.path())
             .collect();
@@ -999,7 +999,7 @@ mod tests {
     #[test]
     fn core_probe_preserves_spaces_quotes_and_globs() {
         use std::os::unix::fs::PermissionsExt;
-        let root = std::env::temp_dir().join(format!("herdr-wsl-probe-{}", std::process::id()));
+        let root = std::env::temp_dir().join(format!("orbix-wsl-probe-{}", std::process::id()));
         let home = root.join("home O'Brien [literal]");
         let bin = home.join(".local/bin");
         std::fs::create_dir_all(&bin).unwrap();
@@ -1084,7 +1084,7 @@ mod tests {
         assert!(!marker.exists());
         assert!(version(&core).status.success(), "guest scripts are valid cores");
         // Install must return the freshly installed binary, not the first oc on PATH.
-        let installed = root.join("herdr-core");
+        let installed = root.join("orbix-core");
         std::os::unix::fs::symlink(&core, &installed).unwrap();
         let out = Command::new("/bin/sh").args(["-c", find_core_script(), "sh", "", "installed"])
             .env("OC_INSTALL_DIR", &root).env("PATH", &bin).output().unwrap();

@@ -1,21 +1,21 @@
 #!/bin/sh
-# Installs the Herdr app, and herdr-core if there's none yet:
+# Installs the Herdr app, and orbix-core if there's none yet:
 #
-#   curl -fsSL https://releases.herdr.dev/app/install.sh | sh
+#   curl -fsSL https://releases.orbix.dev/app/install.sh | sh
 #
 # Linux: the app into ~/.local/share/orbix-app, `orbix-app` in ~/.local/bin,
 # a launcher entry and icon. macOS: Herdr.app into ~/Applications, keeping
 # its release signature intact (ad hoc for unsigned/dev builds). The core, with its
-# own installer, into ~/.local/bin/herdr-core (and `oc`) only if none is
+# own installer, into ~/.local/bin/orbix-core (and `oc`) only if none is
 # there yet; the app
 # keeps it current after that. Running it again updates the app.
 set -eu
 
-releases=${HERDR_RELEASES_URL:-https://releases.herdr.dev}
+releases=${HERDR_RELEASES_URL:-https://releases.orbix.dev}
 bin="$HOME/.local/bin"
 
 say() { printf '%s\n' "$*"; }
-fail() { say "herdr: $*" >&2; exit 1; }
+fail() { say "orbix: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "needs $1"; }
 need curl
 need tar
@@ -136,8 +136,8 @@ fi
 
 # The core: installed only if there's none yet. One that's already there
 # (yours, or from a package manager) is left alone; the app updates it.
-if [ ! -e "$bin/herdr-core" ] && ! command -v herdr-core >/dev/null 2>&1; then
-  curl -fsSL "$releases/core/install.sh" | OC_INSTALL_DIR="$bin" HERDR_RELEASES_URL="$releases" sh || say "herdr-core didn't install; Herdr will offer it when it opens."
+if [ ! -e "$bin/orbix-core" ] && ! command -v orbix-core >/dev/null 2>&1; then
+  curl -fsSL "$releases/core/install.sh" | OC_INSTALL_DIR="$bin" HERDR_RELEASES_URL="$releases" sh || say "orbix-core didn't install; Herdr will offer it when it opens."
 fi
 
 say "Herdr is installed. Open it from your apps, or run: orbix-app"

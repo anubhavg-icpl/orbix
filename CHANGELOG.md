@@ -22,12 +22,12 @@
 
 ### New
 - **A new look for the Herdr layout.** Tab, header and program are one surface, and its color follows the program you run. Pane headers show the folder and branch, and full-screen apps go edge to edge. The status row is gone; agent counts sit in the Agents heading.
-![Switching from btop to Vim in the new layout](https://media.herdr.dev/0.1.19/layout.webp)
+![Switching from btop to Vim in the new layout](https://media.orbix.dev/0.1.19/layout.webp)
 - **Spaces keep their color dots, or show letters.** Switch in Settings › Look › Space marks.
-![Spaces with color dots, and the same spaces with letters](https://media.herdr.dev/0.1.19/space-marks.webp)
+![Spaces with color dots, and the same spaces with letters](https://media.orbix.dev/0.1.19/space-marks.webp)
 - **Run your terminals in WSL.** Pick a distro under Settings › Machines and restart. Your terminals, agents and files live on Linux, and Herdr stays a Windows app. (#872, thanks @hayatosc)
 <!-- only windows -->
-![Picking Ubuntu under Settings, then a shell running in WSL](https://media.herdr.dev/0.1.19/wsl.webp)
+![Picking Ubuntu under Settings, then a shell running in WSL](https://media.orbix.dev/0.1.19/wsl.webp)
 - Hebrew and Arabic read in the right order in terminals when you set terminal_rtl to true in settings.json. (#1199, thanks @barnuri)
 - Settings › Look also sets pane gaps, what the sidebar button does (fold to a rail or hide), and whether an agent's helpers start folded.
 - **For layout and mod authors.** Layouts can declare their own options in Settings › Look, round corners and pane frames, and embed a bare Files or Changes. Mods can read terminal rows, select exact ranges, send keys and see when an agent's state changed.
@@ -35,7 +35,7 @@
 ### Fixed
 - **Agent tabs follow the program that's running,** and go back to the shell's name when it exits. (#1447, thanks @yurii-merker)
 - Two Herdr windows on the same machine arrange new terminals the same way.
-- If your settings file can't be saved, Setup still uses the herdr-core you picked and leaves the file as it was.
+- If your settings file can't be saved, Setup still uses the orbix-core you picked and leaves the file as it was.
 - Full-screen programs fill the pane's edges, and short highlights stay out of the padding.
 - Kitty images honor their placement offsets and stacking.
 - Terminal search results stay on one line, narrow windows keep the tab and window controls visible, and clicking a button dismisses its tooltip.
@@ -103,11 +103,11 @@
 - **Terminal text weight is a setting:** `font_weight`, also in Settings and in a layout. Text looks as before unless you change it; lighter weights look closer to Ghostty. Bold stays bold. (#332, #134, thanks @abhijit-s)
 - **Line height, letter spacing and scroll speed are settings,** also in the Settings window: `terminal_line_height`, `terminal_cell_width` and `terminal_scroll_speed`. (#962, thanks @glappen)
 - **Copy on select can be turned off:** `"copy_on_select": false` in settings.json. (#656, thanks @martintrifunov)
-- **New worktree can put checkouts in a folder you choose:** `worktrees.directory` in settings.json. The default stays `~/.herdr/worktrees`. (#1011, #855, thanks @SabotageAndi)
+- **New worktree can put checkouts in a folder you choose:** `worktrees.directory` in settings.json. The default stays `~/.orbix/worktrees`. (#1011, #855, thanks @SabotageAndi)
 - **A layout can blur the desktop behind a see-through window** with `window_blur`. (#702, thanks @jaklimoff)
 - Mods can make files and folders draggable into a terminal (`drag_paths`), which types their paths there. (#320, thanks @youpele52)
 - **Goose, oh-my-pi (omp) and Cursor's agent** show with their own icon and name and start from the new agent menu. (#544, #730, #728, thanks @jespada, @fang2hou and @yankewei)
-- When a remote Linux machine would stop your agents once you disconnect, Add machine and Settings > Machines say so, with the one command that fixes it (needs herdr-core 0.1.21).
+- When a remote Linux machine would stop your agents once you disconnect, Add machine and Settings > Machines say so, with the one command that fixes it (needs orbix-core 0.1.21).
 - Mods can select terminal text from the keyboard, for a copy mode: `terminal.select`, `terminal.adjust_selection` and the selection in `focused()` and `terminals()`. (#360, thanks @guillaume86)
 - Mods can set the window title, hear a trackpad pinch (`on_pinch`), and read and replace a script editor's selection. (#681, #788, #923, thanks @emma-campbell, @c3nx and @BernardMora)
 - Mods can stop a folder watch they no longer need. (#878)
@@ -124,7 +124,7 @@
 - **A tab Herdr named itself follows its agent's session title,** like the agents list, so a renamed Claude Code or omp session shows in the tab bar. A name you gave the tab stays. (#737, #618, #1031, thanks @chasereyn)
 - **Pane navigation keys work while a pane is zoomed;** the zoom follows you to the next pane. (#968)
 - **Zooming a pane gives it the keyboard.** Zooming a pane from its header or `pane.zoom` used to leave the keyboard on the pane it hid, so closing a pane could close the hidden one. (#1058, #1057, thanks @jaklimoff)
-- **On Windows, agents and terminals start when PowerShell 7 isn't on PATH,** together with herdr-core 0.1.21 or newer (Herdr updates the core for you). (#967)
+- **On Windows, agents and terminals start when PowerShell 7 isn't on PATH,** together with orbix-core 0.1.21 or newer (Herdr updates the core for you). (#967)
 - **Middle-click no longer pastes the clipboard by accident on macOS:** it does nothing there, like Ghostty. On Linux it pastes your last selection, as other Linux terminals do, even with copy on select off. (#1025)
 - **Scrolling over the tab bar moves one tab at a time.** A trackpad flick used to jump several tabs, so you could end up typing to the wrong agent. (#812, thanks @iyansr)
 - Letters sit centered in their cells as in Ghostty. (#881, thanks @abhijit-s)
@@ -160,7 +160,7 @@
 ### Fixed
 - **On macOS, files and screenshots can be dragged into a terminal.** Dropping a file from Finder works right after typing, and the floating screenshot thumbnail (Cmd+Shift+4) attaches to Claude Code and other programs. (#654, #709, thanks @EliaTogni and @rqres)
 - **On macOS, the + menu no longer shows every agent as "not installed" right after login or a restart,** and `orbix-app check` works then too. When Herdr can't check, it says so instead of calling agents missing.
-- **On macOS, reopen older terminals once.** Terminals opened before herdr-core 0.1.20 can still end when Herdr quits, and this update quits Herdr once. Once herdr-core is 0.1.20 or newer (Settings > Updates shows it), close and reopen those terminals, or restart your Mac, and they are safe from then on.
+- **On macOS, reopen older terminals once.** Terminals opened before orbix-core 0.1.20 can still end when Herdr quits, and this update quits Herdr once. Once orbix-core is 0.1.20 or newer (Settings > Updates shows it), close and reopen those terminals, or restart your Mac, and they are safe from then on.
 - **On Linux, Herdr opens on a fresh Ubuntu 26.04 or Fedora 45.** It no longer needs the X11 keyboard library on Wayland. (#839)
 - **A terminal printing a lot of output no longer freezes the whole window.** (#748)
 - **An agent you come back to leaves "done"** in the agents list.
@@ -192,7 +192,7 @@
 ## [0.1.14] - 2026-11-08
 
 ### New
-- Settings > Add machine tells you what to run when a machine needs a password, a new host key or herdr-core installed there, instead of opening a setup terminal. Once you've added it yourself, the list shows it as added.
+- Settings > Add machine tells you what to run when a machine needs a password, a new host key or orbix-core installed there, instead of opening a setup terminal. Once you've added it yourself, the list shows it as added.
 - Mods can swap two panes by id with `pane.swap`. (#665, thanks @sQVe)
 - Kimi Code gets its own icon. (#647, thanks @SuTang-vain)
 - Mods can give `exec` a timeout: `exec(cmd, args, { timeout })` in milliseconds, up to 10 minutes (30 seconds by default). Opening a worktree in a large repository uses it.
@@ -229,7 +229,7 @@
 <!-- spotlight macos -->
 
 ### New
-- **On macOS, programs in your terminals can reach your local network and use the microphone.** Herdr's core is now its own app, Herdr Core: macOS asks once for each (the network prompt may say herdr-core), click Allow. Terminals opened before this update need to be reopened once. Node, Copilot or a model server on another machine connect; voice input works. (herdr-core#100)
+- **On macOS, programs in your terminals can reach your local network and use the microphone.** Herdr's core is now its own app, Herdr Core: macOS asks once for each (the network prompt may say orbix-core), click Allow. Terminals opened before this update need to be reopened once. Node, Copilot or a model server on another machine connect; voice input works. (orbix-core#100)
 - **Find in a terminal.** Cmd+F on macOS, Ctrl+Shift+F on Linux and Windows searches the screen and its history. If you've edited your keys.json, add "cmd-f": "terminal.search" (or "ctrl-shift-f") to its terminal section yourself. (#436, thanks @SOUMITRO-SAHA)
 - Terminal panes show a scroll thumb you can drag. (#428, thanks @msly)
 - Programming ligatures, off by default: set font_ligatures to true in settings. (#244, thanks @ruilopesm)
@@ -268,7 +268,7 @@
 
 ### New
 - **On macOS, your agents now run fully apart from the app.** Close Herdr, quit it, update it: your agents keep running. Agents already running pick this up the next time they start.
-- On macOS, the system may ask once if **herdr-core** can access a folder like Documents. That's Herdr; click Allow.
+- On macOS, the system may ask once if **orbix-core** can access a folder like Documents. That's Herdr; click Allow.
 - On macOS, Settings > Keyboard chooses what Option does: Alt, typing characters like á and €, or left or right Option as Alt.
 - A machine that was rebuilt or replaced shows "rebuilt · Connect" in the sidebar: one click connects to the new one.
 - Seen and pinned agents are shared between Herdr windows and the phone app.
@@ -386,9 +386,9 @@
 ## [0.1.6] - 2026-10-29
 
 ### New
-- **Coming from herdr?** The welcome says what carries over and gives you one line for your agent to bring your keybinds and settings across. Open it again with Show the welcome again in the command palette.
+- **Coming from orbix?** The welcome says what carries over and gives you one line for your agent to bring your keybinds and settings across. Open it again with Show the welcome again in the command palette.
 - **Updates at a glance.** Settings → Updates shows the app and the core on one row each, with What's new a click away.
-- **herdr-core updates with Herdr.** After Herdr updates, its core moves to the latest version too. Your terminals keep running.
+- **orbix-core updates with Herdr.** After Herdr updates, its core moves to the latest version too. Your terminals keep running.
 - **Screenshots in feedback.** Drop images straight onto the feedback form.
 
 ### Fixed
@@ -403,9 +403,9 @@
 
 ### New
 - **Drag panes where you want them.** Hover the top of a pane and grab the dots. Drop it on another pane to swap them, or near an edge to put it beside. A highlight shows where it lands.
-  ![Dragging a pane beside another](https://media.herdr.dev/0.1.5/pane-drag.webp)
+  ![Dragging a pane beside another](https://media.orbix.dev/0.1.5/pane-drag.webp)
 - **Ctrl-click a terminal to peek at it.** When an agent mentions another terminal, like t2, Ctrl-click (Cmd on macOS) its address to see it over your tab. Go to jumps there.
-  ![Peeking at a terminal an agent mentioned](https://media.herdr.dev/0.1.5/peek.webp)
+  ![Peeking at a terminal an agent mentioned](https://media.orbix.dev/0.1.5/peek.webp)
 - **Agents can see the window.** `orbix-app shot` saves a picture of Herdr as it looks right now, so an agent building a mod can check its work. `orbix-app --skill` and `oc --skill` teach an agent the rest.
 - **What changed, after every update.** Release notes like these, in Settings → Updates, including versions you skipped.
 

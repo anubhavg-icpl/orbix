@@ -1,6 +1,6 @@
 import { div } from "gpui-kit";
 import { v_flex, h_flex } from "gpui-base";
-import { run, updates } from "herdr";
+import { run, updates } from "orbix";
 import { MONO } from "../ui.js";
 
 export const updatesPage = {
@@ -78,7 +78,7 @@ export const updatesPage = {
           : c.error
             ? [`The update failed: ${c.error}`, action("st-core-retry", "Try again", () => run("app.update_core"))]
             : c.ready
-              ? [`${c.ready} is available. Your terminals keep running through the update.`, action("st-core-update", "Update herdr-core", () => run("app.update_core"))]
+              ? [`${c.ready} is available. Your terminals keep running through the update.`, action("st-core-update", "Update orbix-core", () => run("app.update_core"))]
               : checks
                 ? [null, null]
                 : ["This build does not check for new core releases.", null];
@@ -106,8 +106,8 @@ export const updatesPage = {
           .when(Boolean(app[1]), (el) => el.child(app[1]))
           .when(Boolean(ready), (el) => el.child(action("st-app-update", "Restart to update", () => run("app.update"))))),
       ]))
-      .child(this.group(t, "herdr-core", [
-        this.row(t, version("herdr-core", c.version), core[0], core[1]),
+      .child(this.group(t, "orbix-core", [
+        this.row(t, version("orbix-core", c.version), core[0], core[1]),
       ]));
   },
 };

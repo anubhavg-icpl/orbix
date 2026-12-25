@@ -1,8 +1,8 @@
 param([switch]$Quiet, [string]$RegisterVersion)
 
-$herdrUninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Herdr'
+$orbixUninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Herdr'
 
-function Register-HerdrUninstall($Destination, $Version, $RegistryPath = $herdrUninstallKey) {
+function Register-HerdrUninstall($Destination, $Version, $RegistryPath = $orbixUninstallKey) {
     $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
     $uninstall = '"' + $shell + '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + (Join-Path $Destination 'uninstall.ps1') + '"'
     $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RegistryPath)
@@ -101,9 +101,9 @@ Set-Location -LiteralPath ([IO.Path]::GetTempPath())
 $programs = [Environment]::GetFolderPath('Programs')
 $menu = if ($programs) { Join-Path $programs 'Herdr.lnk' }
 try {
-    Remove-OrbixApp $dir $menu $herdrUninstallKey 'Environment'
+    Remove-OrbixApp $dir $menu $orbixUninstallKey 'Environment'
     if (-not $Quiet) {
-        Write-Host 'Herdr was uninstalled. herdr-core is still installed so your terminals can keep running. To remove it too, close your terminals and delete %LOCALAPPDATA%\Programs\herdr-core.'
+        Write-Host 'Herdr was uninstalled. orbix-core is still installed so your terminals can keep running. To remove it too, close your terminals and delete %LOCALAPPDATA%\Programs\orbix-core.'
     }
 } catch {
     if (-not $Quiet) {

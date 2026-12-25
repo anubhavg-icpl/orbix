@@ -90,13 +90,13 @@ function createVirtualHost(files: Map<string, string>): ts.CompilerHost {
   };
 }
 
-function wrapHerdrModule(herdrDts: string): string {
-  const body = herdrDts
+function wrapHerdrModule(orbixDts: string): string {
+  const body = orbixDts
     .replace(/\r\n/g, "\n")
     .split("\n")
     .map((line) => (line.length > 0 ? `  ${line}` : ""))
     .join("\n");
-  return `declare module "herdr" {\n${body}\n}\n`;
+  return `declare module "orbix" {\n${body}\n}\n`;
 }
 
 function formatDiagnostic(d: ts.Diagnostic): string {
@@ -105,13 +105,13 @@ function formatDiagnostic(d: ts.Diagnostic): string {
 
 function createStandaloneProgram(
   kitDts: string,
-  herdrDts: string,
+  orbixDts: string,
   oldProgram?: ts.Program,
 ): ts.Program {
   const files = new Map<string, string>([
     ["/runtime-builtins.d.ts", RUNTIME_BUILTINS_DTS],
     ["/gpui-kit.d.ts", kitDts.replace(/\r\n/g, "\n")],
-    ["/herdr.d.ts", wrapHerdrModule(herdrDts)],
+    ["/orbix.d.ts", wrapHerdrModule(orbixDts)],
   ]);
   return ts.createProgram(
     [...files.keys()],
@@ -121,28 +121,28 @@ function createStandaloneProgram(
   );
 }
 
-let cachedOldKey: { kit: string; herdr: string; prog: ts.Program; diags: Set<string> } | null = null;
+let cachedOldKey: { kit: string; orbix: string; prog: ts.Program; diags: Set<string> } | null = null;
 let cachedOldPrep: {
   kit: string;
-  herdr: string;
+  orbix: string;
   handlesSig: string;
   polarities: Map<string, PolarityInfo>;
   oldNs: NamespacedApi;
 } | null = null;
 
-function getOrCreateOldCache(kit: string, herdr: string) {
-  if (cachedOldKey && cachedOldKey.kit === kit && cachedOldKey.herdr === herdr) {
+function getOrCreateOldCache(kit: string, orbix: string) {
+  if (cachedOldKey && cachedOldKey.kit === kit && cachedOldKey.orbix === orbix) {
     return cachedOldKey;
   }
-  const prog = createStandaloneProgram(kit, herdr);
+  const prog = createStandaloneProgram(kit, orbix);
   const diags = collectBundleDiagnostics(prog);
-  cachedOldKey = { kit, herdr, prog, diags };
+  cachedOldKey = { kit, orbix, prog, diags };
   return cachedOldKey;
 }
 
 function collectBundleDiagnostics(prog: ts.Program): Set<string> {
   const out = new Set<string>();
-  for (const fileName of ["/gpui-kit.d.ts", "/herdr.d.ts"]) {
+  for (const fileName of ["/gpui-kit.d.ts", "/orbix.d.ts"]) {
     const sf = prog.getSourceFile(fileName);
     if (!sf) continue;
     for (const d of ts.getPreEmitDiagnostics(prog, sf)) {
@@ -302,12 +302,12 @@ interface NamespacedApi {
  */
 function namespaceDeclarations(
   kitDts: string,
-  herdrDts: string,
+  orbixDts: string,
   prefix: "__old__/" | "__new__/",
   handles: Map<string, Set<string>>,
   emptyHandles: Map<string, Set<string>>,
 ): NamespacedApi {
-  const combined = `${kitDts.replace(/\r\n/g, "\n")}\n${wrapHerdrModule(herdrDts)}`;
+  const combined = `${kitDts.replace(/\r\n/g, "\n")}\n${wrapHerdrModule(orbixDts)}`;
   const sf = ts.createSourceFile("input.d.ts", combined, ts.ScriptTarget.ES2022, true);
 
   const declaredModules = new Set<string>();
@@ -702,7 +702,7 @@ function checkClassVisibilityRegressions(
     prog: ts.Program,
   ): Map<string, Map<string, "public" | "protected" | "private">> => {
     const map = new Map<string, Map<string, "public" | "protected" | "private">>();
-    for (const fileName of ["/gpui-kit.d.ts", "/herdr.d.ts"]) {
+    for (const fileName of ["/gpui-kit.d.ts", "/orbix.d.ts"]) {
       const sf = prog.getSourceFile(fileName);
       if (!sf) continue;
       const walk = (node: ts.Node, scope: string) => {
@@ -1186,7 +1186,7 @@ function checkInputPropertyPreservation(
   // `ShellFetchResponse`, `window`, `localStorage`, etc.).
   const collectGlobalSymbols = (prog: ts.Program, checker: ts.TypeChecker): Map<string, ts.Symbol> => {
     const globals = new Map<string, ts.Symbol>();
-    for (const fileName of ["/gpui-kit.d.ts", "/herdr.d.ts"]) {
+    for (const fileName of ["/gpui-kit.d.ts", "/orbix.d.ts"]) {
       const sf = prog.getSourceFile(fileName);
       if (!sf) continue;
       for (const stmt of sf.statements) {
@@ -1490,7 +1490,7 @@ function getTypeParamsMeta(
  * Known gaps (by design of the TypeScript assignability check):
  * - `any` hides narrowing in both directions (`Props = Record<string, any>` ->
  *   `Record<string, unknown>`, `DockArea.load(state: any)` -> `string`,
- *   `herdr.props(): any` -> `unknown`).
+ *   `orbix.props(): any` -> `unknown`).
  * - Adding a concrete (non-optional) method to `View` fails `_view_sub_` and
  *   cascades through `ViewClass` (optional hooks like `resize?()` pass); adding
  *   a concrete base method can collide with existing mod subclasses, so blessing
@@ -1553,7 +1553,7 @@ export function checkApiCompatibility(
   if (
     cachedOldPrep &&
     cachedOldPrep.kit === oldKit &&
-    cachedOldPrep.herdr === oldHerdr &&
+    cachedOldPrep.orbix === oldHerdr &&
     cachedOldPrep.handlesSig === handlesSig
   ) {
     polarities = cachedOldPrep.polarities;
@@ -1561,7 +1561,7 @@ export function checkApiCompatibility(
   } else {
     polarities = collectTypePolarities(oldProg, handles);
     oldNs = namespaceDeclarations(oldKit, oldHerdr, "__old__/", handles, emptyHandles);
-    cachedOldPrep = { kit: oldKit, herdr: oldHerdr, handlesSig, polarities, oldNs };
+    cachedOldPrep = { kit: oldKit, orbix: oldHerdr, handlesSig, polarities, oldNs };
   }
   const newNs = namespaceDeclarations(newKit, newHerdr, "__new__/", handles, emptyHandles);
 
@@ -2160,7 +2160,7 @@ function emitOverloadProbes(
  * Rule for automatic API inventory:
  * - Every exported runtime value (`function`, `const`, `class`, `var`, plus
  *   `export default` values) in every declared module of `api/gpui-kit.d.ts`
- *   (except the `"gpui"` alias) and `api/herdr.d.ts`, plus every global runtime
+ *   (except the `"gpui"` alias) and `api/orbix.d.ts`, plus every global runtime
  *   declaration (`window`, `console`, `fetch`, `localStorage`, `sessionStorage`,
  *   `process`).
  * - Every static method or constructor on exported classes and object-typed
@@ -2176,7 +2176,7 @@ function emitOverloadProbes(
  *
  * Note: This guard checks statically resolved calls/reads via the TypeScript
  * compiler (receiver-accurate), which ensures new APIs cannot land unreferenced
- * or type-broken. Runtime execution of the fixture (render, events, async herdr
+ * or type-broken. Runtime execution of the fixture (render, events, async orbix
  * chain, close) is verified separately by `tests/kitchen_sink.rs`.
  */
 export interface CoverageReport {
@@ -2192,13 +2192,13 @@ const VIEW_LIFECYCLE_HOOKS = new Set(["init", "update", "close", "render"]);
 
 export function checkKitchenSinkCoverage(
   kitDts: string,
-  herdrDts: string,
+  orbixDts: string,
   fixturePath: string,
   allowlist: ReadonlyMap<string, string>,
 ): CoverageReport {
   return checkKitchenSinkCoverageSource(
     kitDts,
-    herdrDts,
+    orbixDts,
     readFileSync(fixturePath, "utf8"),
     allowlist,
   );
@@ -2208,12 +2208,12 @@ export function checkKitchenSinkCoverage(
  * Static, receiver-accurate API coverage guard via the TypeScript compiler.
  * Verifies the kitchen-sink fixture type-checks (`checkJs: true`) and references
  * every non-style API symbol on its actual declaring receiver. Runtime execution
- * (zero shell warnings, real event payloads, async completion, all 49 `herdr`
+ * (zero shell warnings, real event payloads, async completion, all 49 `orbix`
  * functions) is enforced separately in `tests/kitchen_sink.rs`.
  */
 export function checkKitchenSinkCoverageSource(
   kitDts: string,
-  herdrDts: string,
+  orbixDts: string,
   fixtureSource: string,
   allowlist: ReadonlyMap<string, string>,
 ): CoverageReport {
@@ -2226,14 +2226,14 @@ export function checkKitchenSinkCoverageSource(
   const files = new Map<string, string>([
     ["/runtime-builtins.d.ts", RUNTIME_BUILTINS_DTS],
     ["/gpui-kit.d.ts", normalizedKit],
-    ["/herdr.d.ts", wrapHerdrModule(herdrDts)],
+    ["/orbix.d.ts", wrapHerdrModule(orbixDts)],
     ["/fixture.js", fixtureSource],
   ]);
 
   // Match `typings.rs`'s `EDITOR_CONFIG` (`checkJs: true`, `strict: true`,
   // `strictNullChecks: false`) so `main.js` is checked the same way a mod is.
   const program = ts.createProgram(
-    ["/runtime-builtins.d.ts", "/gpui-kit.d.ts", "/herdr.d.ts", "/fixture.js"],
+    ["/runtime-builtins.d.ts", "/gpui-kit.d.ts", "/orbix.d.ts", "/fixture.js"],
     {
       ...COMPILER_OPTIONS,
       allowJs: true,
@@ -2295,7 +2295,7 @@ export function checkKitchenSinkCoverageSource(
     }
   }
 
-  // Declared modules (gpui-kit, gpui-base, gpui-fps, herdr, buffer, path, ...)
+  // Declared modules (gpui-kit, gpui-base, gpui-fps, orbix, buffer, path, ...)
   for (const modSym of checker.getAmbientModules()) {
     const rawName = modSym.getName();
     const modName = rawName.replace(/^["']|["']$/g, "");
@@ -2549,8 +2549,8 @@ export function loadRepoApi(root = resolve(".")): {
 } {
   return {
     releasedKit: readFileSync(join(root, "api/released/gpui-kit.d.ts"), "utf8"),
-    releasedHerdr: readFileSync(join(root, "api/released/herdr.d.ts"), "utf8"),
+    releasedHerdr: readFileSync(join(root, "api/released/orbix.d.ts"), "utf8"),
     currentKit: readFileSync(join(root, "api/gpui-kit.d.ts"), "utf8"),
-    currentHerdr: readFileSync(join(root, "api/herdr.d.ts"), "utf8"),
+    currentHerdr: readFileSync(join(root, "api/orbix.d.ts"), "utf8"),
   };
 }

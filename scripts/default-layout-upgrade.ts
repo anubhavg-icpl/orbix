@@ -73,7 +73,7 @@ async function hasPanel(id: string) {
 }
 function assertPinned(address: string) {
   const record = JSON.parse(sandbox("oc", "get", address, "--json"));
-  assert.equal(record.labels["herdr.pinned"], "1");
+  assert.equal(record.labels["orbix.pinned"], "1");
 }
 async function stop() {
   run("window.close");
@@ -157,7 +157,7 @@ try {
     assert.deepEqual(await pendingPins(), []);
   });
   run("terminal.pin", { terminal: pendingPin, pinned: false });
-  const pinLabel = () => JSON.parse(sandbox("oc", "get", pendingPin, "--json")).labels?.["herdr.pinned"];
+  const pinLabel = () => JSON.parse(sandbox("oc", "get", pendingPin, "--json")).labels?.["orbix.pinned"];
   await until(async () => assert(!pinLabel()));
   start(candidate);
   await until(async () => assert.equal(shown().space, second.space));
@@ -253,7 +253,7 @@ try {
   await write("mods/startup-probe/mod.json", { place: "none" });
   await Bun.write(file("mods/startup-probe/main.js"), `
     import { View } from "gpui-kit";
-    import { keys, knownAgents, layoutOptions, machines, settings, shared, setShared, theme } from "herdr";
+    import { keys, knownAgents, layoutOptions, machines, settings, shared, setShared, theme } from "orbix";
     export default class StartupProbe extends View {
       init(_props, cx) {
         const initial = {

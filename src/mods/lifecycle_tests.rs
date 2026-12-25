@@ -8,7 +8,7 @@ struct Fixture(PathBuf);
 impl Fixture {
     fn new(source: &str) -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
-        let dir = crate::test_tmp().join(format!("herdr-lifecycle-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
+        let dir = crate::test_tmp().join(format!("orbix-lifecycle-{}-{}", std::process::id(), NEXT.fetch_add(1, Ordering::Relaxed)));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::write(dir.join("main.js"), source).unwrap();
         Self(dir)
@@ -613,7 +613,7 @@ fn mod_run_rejects_unknown_arguments_before_queueing_a_command(cx: &mut TestAppC
     cx.update(orbix_shell::init);
     let fixture = Fixture::new(r#"
 import { View, div } from "gpui-kit";
-import { run } from "herdr";
+import { run } from "orbix";
 import { note } from "fixture";
 export default class extends View {
   init() {
@@ -646,7 +646,7 @@ fn focus_command_lets_a_mod_take_arrow_keys(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let fixture = Fixture::new(r#"
 import { View, div } from "gpui-kit";
-import { nextCommand } from "herdr";
+import { nextCommand } from "orbix";
 import { note } from "fixture";
 export default class extends View {
   init(_props, cx) {
@@ -687,11 +687,11 @@ export default class extends View {
 }
 
 #[gpui::test]
-fn herdr_checking_is_false_in_a_live_load(cx: &mut TestAppContext) {
+fn orbix_checking_is_false_in_a_live_load(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let fixture = Fixture::new(r#"
 import { View, div } from "gpui-kit";
-import { checking } from "herdr";
+import { checking } from "orbix";
 import { note } from "fixture";
 export default class extends View {
   init() { note(String(checking())); }
@@ -712,11 +712,11 @@ export default class extends View {
 }
 
 #[gpui::test]
-fn herdr_checking_is_true_while_a_check_loads_the_mod(cx: &mut TestAppContext) {
+fn orbix_checking_is_true_while_a_check_loads_the_mod(cx: &mut TestAppContext) {
     cx.update(orbix_shell::init);
     let fixture = Fixture::new(r#"
 import { View, div } from "gpui-kit";
-import { checking } from "herdr";
+import { checking } from "orbix";
 import { note } from "fixture";
 export default class extends View {
   init() { note(String(checking())); }
@@ -839,7 +839,7 @@ fn reload_releases_a_pending_tcp_read_without_a_close_hook(cx: &mut TestAppConte
     listener.set_nonblocking(true).unwrap();
     let source = r#"
 import { View, div } from "gpui-kit";
-import { nextCommand } from "herdr";
+import { nextCommand } from "orbix";
 import { connect } from "net";
 import { noteRead } from "fixture";
 export default class extends View {

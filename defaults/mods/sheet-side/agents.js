@@ -1,6 +1,6 @@
 import { div, image, svg } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { agents, terminals, panes, focused, spaces, oc, run, shared, setAgentOrder, window, layoutOptions } from "herdr";
+import { agents, terminals, panes, focused, spaces, oc, run, shared, setAgentOrder, window, layoutOptions } from "orbix";
 
 const rank = { blocked: 4, done: 3, working: 2, idle: 1 };
 const urgency = status => rank[status] ?? 0;
@@ -104,7 +104,7 @@ export class AgentList {
     const pending = pins.filter(address => {
       if (typeof address !== "string" || !address) return false;
       const terminal = live.get(address);
-      if (!terminal || terminal.labels?.["herdr.pinned"]) {
+      if (!terminal || terminal.labels?.["orbix.pinned"]) {
         this.restoringPins.delete(address);
         return !terminal;
       }
@@ -144,7 +144,7 @@ export class AgentList {
         for (let next = this.pendingPins.get(address); next; next = this.pendingPins.get(address)) {
           let accepted = false;
           try {
-            const result = await oc(["label", address, `herdr.pinned=${next.pinned ? "1" : ""}`]);
+            const result = await oc(["label", address, `orbix.pinned=${next.pinned ? "1" : ""}`]);
             accepted = result.code === 0;
           } catch {}
           if (this.pendingPins.get(address) !== next) continue;

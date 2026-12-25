@@ -55,12 +55,12 @@ Usage:
   orbix-app feedback <text>        draft feedback for the person to review and send
   orbix-app commands               every command, its arguments, what it does
   orbix-app status                 what the window shows, and any errors
-  orbix-app shot [file.png]        save the current window frame (default: herdr-shot.png)
+  orbix-app shot [file.png]        save the current window frame (default: orbix-shot.png)
   orbix-app check <mod folder>     load a mod once and report what's wrong
   orbix-app --skill                Agent Skill: driving the window, and where oc fits
   orbix-app --version
 
-The terminals run in herdr-core (`oc`), which keeps them alive when the
+The terminals run in orbix-core (`oc`), which keeps them alive when the
 window closes. `oc --help`: start, read, wait on and talk to terminals and
 agents. The app shows them and arranges them in spaces and tabs.
 
@@ -98,7 +98,7 @@ fn prepare_wsl_check() -> Result<(), String> {
     wsl::init(choices.wsl);
     if let Some(distro) = wsl::active() {
         // A check runs real mod operations. Never fall back to an unvalidated `oc`.
-        let bin = core_bin::find(choices.core.as_deref())?.ok_or_else(|| format!("No guest herdr-core found in WSL ({distro}); install it in Setup before checking mods."))?;
+        let bin = core_bin::find(choices.core.as_deref())?.ok_or_else(|| format!("No guest orbix-core found in WSL ({distro}); install it in Setup before checking mods."))?;
         core_bin::use_core(bin);
     }
     Ok(())

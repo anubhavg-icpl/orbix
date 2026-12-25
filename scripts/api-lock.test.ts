@@ -630,7 +630,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
     expect(report.uncovered).toContain("gpui-kit::Task.cancel");
   });
 
-  test("automatically catches new herdr functions, non-style NativeElement methods, interfaces, default exports, object type aliases, and View methods", () => {
+  test("automatically catches new orbix functions, non-style NativeElement methods, interfaces, default exports, object type aliases, and View methods", () => {
     const source = readFileSync(fixturePath, "utf8");
     const extraHerdr = `${currentHerdr}\nexport function experimentalPing(): boolean;\n`;
     const extraKit = `${currentKit
@@ -652,7 +652,7 @@ describe("kitchen-sink API coverage guard (TypeScript receiver-accurate)", () =>
       source,
       KITCHEN_SINK_ALLOWLIST,
     );
-    expect(report.uncovered).toContain("herdr::experimentalPing");
+    expect(report.uncovered).toContain("orbix::experimentalPing");
     expect(report.uncovered).toContain("gpui-kit::NativeElement.experimental_slot");
     expect(report.uncovered).toContain("gpui-base::ExperimentalState.ping");
     expect(report.uncovered).toContain("gpui-base::AliasState.pong");

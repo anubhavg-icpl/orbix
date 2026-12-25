@@ -5,7 +5,7 @@
 
 import { div, image } from "gpui-kit";
 import { h_flex, v_flex } from "gpui-base";
-import { agents, run, shared, setShared, placement } from "herdr";
+import { agents, run, shared, setShared, placement } from "orbix";
 import { C, ASSETS, unit, root, button, label, sfx, own } from "./kit.js";
 
 const TIPS = [

@@ -1,6 +1,6 @@
-# Installs the Herdr app on Windows, and herdr-core if there's none yet:
+# Installs the Herdr app on Windows, and orbix-core if there's none yet:
 #
-#   powershell -c "irm https://releases.herdr.dev/app/install.ps1 | iex"
+#   powershell -c "irm https://releases.orbix.dev/app/install.ps1 | iex"
 #
 # The app into %LOCALAPPDATA%\Programs\orbix-app (added to your PATH for
 # `orbix-app`), Herdr in the Start menu. The core, with its own installer,
@@ -14,9 +14,9 @@ $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
 # throw, not exit: under `irm | iex`, exit would close the person's window.
-function Fail($why) { throw "herdr: $why" }
+function Fail($why) { throw "orbix: $why" }
 
-$releases = if ($env:HERDR_RELEASES_URL) { $env:HERDR_RELEASES_URL.TrimEnd("/") } else { "https://releases.herdr.dev" }
+$releases = if ($env:HERDR_RELEASES_URL) { $env:HERDR_RELEASES_URL.TrimEnd("/") } else { "https://releases.orbix.dev" }
 $dir = Join-Path $env:LOCALAPPDATA "Programs\orbix-app"
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
@@ -27,7 +27,7 @@ if (-not (Get-Command curl.exe -ErrorAction SilentlyContinue) -or -not (Test-Pat
     Fail "needs curl.exe and tar.exe (Windows 10 1803 or newer)"
 }
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "herdr-install-$PID"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "orbix-install-$PID"
 New-Item -ItemType Directory -Force $tmp | Out-Null
 try {
     curl.exe -fsSL "$releases/app/latest.json" -o "$tmp\latest.json"
@@ -96,13 +96,13 @@ try {
 
     # The core: installed only if there's none yet. One that's already there
     # is left alone; the app updates it.
-    $core = Join-Path $env:LOCALAPPDATA "Programs\herdr-core\herdr-core.exe"
-    if (-not (Test-Path $core) -and -not (Get-Command herdr-core -ErrorAction SilentlyContinue)) {
+    $core = Join-Path $env:LOCALAPPDATA "Programs\orbix-core\orbix-core.exe"
+    if (-not (Test-Path $core) -and -not (Get-Command orbix-core -ErrorAction SilentlyContinue)) {
         try {
             $env:HERDR_RELEASES_URL = $releases
             Invoke-RestMethod "$releases/core/install.ps1" | Invoke-Expression
         } catch {
-            Write-Host "herdr-core didn't install; Herdr will offer it when it opens."
+            Write-Host "orbix-core didn't install; Herdr will offer it when it opens."
         }
     }
 

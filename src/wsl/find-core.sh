@@ -21,7 +21,7 @@ EOF
     done
 }
 if [ "$mode" = installed ]; then
-    check "${OC_INSTALL_DIR:-$HOME/.local/bin}/herdr-core"
+    check "${OC_INSTALL_DIR:-$HOME/.local/bin}/orbix-core"
     exit 3
 fi
 case "$1" in [a-zA-Z]:*|\\\\*) set -- "$(wslpath -u "$1" 2>/dev/null)" ;; esac
@@ -32,9 +32,9 @@ s=${SHELL:-/bin/sh}
 set -f
 IFS='
 '
-for f in $("$s" -lic 'command -v herdr-core; command -v oc' 2>/dev/null) $("$s" -lc 'command -v herdr-core; command -v oc' 2>/dev/null); do check "$f"; done
-for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/bin /usr/bin /home/linuxbrew/.linuxbrew/bin "$HOME/.nix-profile/bin" /run/current-system/sw/bin "$HOME/.local/share/mise/shims"; do check "$d/herdr-core" "$d/oc"; done
+for f in $("$s" -lic 'command -v orbix-core; command -v oc' 2>/dev/null) $("$s" -lc 'command -v orbix-core; command -v oc' 2>/dev/null); do check "$f"; done
+for d in "$HOME/.local/bin" "$HOME/.cargo/bin" /usr/local/bin /usr/bin /home/linuxbrew/.linuxbrew/bin "$HOME/.nix-profile/bin" /run/current-system/sw/bin "$HOME/.local/share/mise/shims"; do check "$d/orbix-core" "$d/oc"; done
 IFS=:
-for d in $PATH; do [ -n "$d" ] && check "$d/herdr-core" "$d/oc"; done
+for d in $PATH; do [ -n "$d" ] && check "$d/orbix-core" "$d/oc"; done
 # Distinguish a completed search with no guest core from a failed WSL launch.
 exit 3

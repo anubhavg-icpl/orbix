@@ -5,7 +5,7 @@ function Assert($Condition, $Message) {
     if (-not $Condition) { throw $Message }
 }
 
-$tmp = Join-Path ([IO.Path]::GetTempPath()) "herdr-install-test-$([guid]::NewGuid().ToString('N'))"
+$tmp = Join-Path ([IO.Path]::GetTempPath()) "orbix-install-test-$([guid]::NewGuid().ToString('N'))"
 New-Item -ItemType Directory -Path $tmp | Out-Null
 try {
     $binary = Join-Path $tmp "build.exe"

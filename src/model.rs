@@ -71,7 +71,7 @@ pub struct Agent {
     pub seen: bool,
     /// Core's turn counter: goes up each time it stops working.
     pub turn: u64,
-    /// The last turn a person looked at on any client (`herdr.seen`, docs/labels.md).
+    /// The last turn a person looked at on any client (`orbix.seen`, docs/labels.md).
     /// None: no client shares it yet, so `seen` decides.
     pub seen_turn: Option<u64>,
     /// Bumped on every state change (for "most recent" ordering).
@@ -718,10 +718,10 @@ mod tests {
     use super::*;
 
     #[test]
-    fn folders_name_as_in_herdr_on_every_system() {
+    fn folders_name_as_in_orbix_on_every_system() {
         assert_eq!(folder_name("/home/can", "/home/can"), "~");
         assert_eq!(folder_name("/home/can/", "/home/can"), "~");
-        assert_eq!(folder_name("/Users/can/Projects/herdr", "/Users/can"), "herdr");
+        assert_eq!(folder_name("/Users/can/Projects/orbix", "/Users/can"), "orbix");
         assert_eq!(folder_name("/", "/home/can"), "/");
         assert_eq!(folder_name("", "/home/can"), "~");
         assert_eq!(folder_name(r"C:\Users\can\src\api", r"C:\Users\can"), "api");
@@ -739,8 +739,8 @@ mod tests {
         assert_eq!(m.space_name(&p, "/home/me"), "~");
         m.pane_folders.insert("x1".into(), "/src/notes".into());
         assert_eq!(m.space_name(&p, "/home/me"), "notes");
-        m.folder_info.insert("t1".into(), FolderInfo { top: "/src/herdr".into(), branch: Some("main".into()) });
-        assert_eq!(m.space_name(&p, "/home/me"), "herdr");
+        m.folder_info.insert("t1".into(), FolderInfo { top: "/src/orbix".into(), branch: Some("main".into()) });
+        assert_eq!(m.space_name(&p, "/home/me"), "orbix");
         let names: Vec<String> = p.tabs.iter().map(|c| Model::tab_name(&p, c)).collect();
         assert_eq!(names.iter().map(String::as_str).collect::<Vec<_>>(), ["1", "review", "3"]);
         m.space_mut("p1").unwrap().name = "api".into();
@@ -748,7 +748,7 @@ mod tests {
     }
 
     #[test]
-    fn alerts_follow_herdr() {
+    fn alerts_follow_orbix() {
         let alert = Model::alert;
         assert_eq!(alert(Some("working"), Some("blocked"), true), Some(Alert::Blocked));
         assert_eq!(alert(Some("blocked"), Some("error"), false), None);

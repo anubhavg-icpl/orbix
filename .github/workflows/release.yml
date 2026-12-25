@@ -222,7 +222,7 @@ jobs:
           certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
           files: ${{ github.workspace }}\dist\orbix-app\orbix-app.exe
           description: Herdr
-          description-url: https://herdr.dev
+          description-url: https://orbix.dev
       - name: Check the signature
         shell: pwsh
         run: |

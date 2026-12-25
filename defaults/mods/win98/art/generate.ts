@@ -2,7 +2,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
-const root=resolve(process.argv[2]??'/var/tmp/herdr98'),base=`${root}/mods/win98`,art=`${root}/art`;
+const root=resolve(process.argv[2]??'/var/tmp/orbix98'),base=`${root}/mods/win98`,art=`${root}/art`;
 mkdirSync(art,{recursive:true});
 for(const d of ['icons','img','sounds']) mkdirSync(`${base}/${d}`,{recursive:true});
 const P: Record<string,string>={K:'#000000',W:'#ffffff',s:'#808080',l:'#dfdfdf',c:'#c0c0c0',n:'#000080',b:'#0000ff',a:'#008080',t:'#00ffff',g:'#008000',G:'#00ff00',r:'#800000',R:'#ff0000',y:'#808000',Y:'#ffff00',p:'#800080',f:'#ffffc0',e:'#c8c0a0',d:'#808060'};
