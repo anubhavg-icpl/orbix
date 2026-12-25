@@ -1,7 +1,8 @@
-//! Released builds on releases.herdr.dev: the list (`core/latest.json`, or
-//! `core/<version>/manifest.json` for one version) and its checked
-//! downloads. curl, sha256sum/shasum (Windows: its own crypto) and tar do
-//! the work: no HTTP or crypto code in oc for something run this rarely.
+//! Released builds on a release service, the one `ORBIX_RELEASES_URL` names:
+//! the list (`core/latest.json`, or `core/<version>/manifest.json` for one
+//! version) and its checked downloads. curl, sha256sum/shasum (Windows: its
+//! own crypto) and tar do the work: no HTTP or crypto code in oc for
+//! something run this rarely.
 
 use crate::rpc::RpcError;
 use serde::Deserialize;
@@ -22,15 +23,24 @@ pub struct Target {
     pub sha256: String,
 }
 
-fn base() -> String {
-    std::env::var("ORBIX_RELEASES_URL")
-        .unwrap_or_else(|_| "https://releases.herdr.dev".into())
-        .trim_end_matches('/')
-        .into()
+/// The release service, as `ORBIX_RELEASES_URL` names it. None is built in: a
+/// release service is whoever publishes builds, so it is named, never assumed.
+fn base_from(configured: Option<&str>) -> Result<String, RpcError> {
+    configured
+        .map(|url| url.trim().trim_end_matches('/'))
+        .filter(|url| !url.is_empty())
+        .map(str::to_string)
+        .ok_or_else(|| RpcError::new("config", "no release service is configured", UNCONFIGURED))
 }
 
+fn base() -> Result<String, RpcError> {
+    base_from(std::env::var("ORBIX_RELEASES_URL").ok().as_deref())
+}
+
+const UNCONFIGURED: &str = "set ORBIX_RELEASES_URL to the service that publishes orbix-core releases";
+
 fn unavailable(why: String) -> RpcError {
-    RpcError::new("unavailable", why, "check your connection; the releases are at releases.herdr.dev")
+    RpcError::new("unavailable", why, "check your connection to the release service")
 }
 
 fn curl(url: &str, to: &Path) -> Result<(), RpcError> {
@@ -50,8 +60,8 @@ fn curl(url: &str, to: &Path) -> Result<(), RpcError> {
 /// The latest release's list, or one version's.
 pub fn manifest(version: Option<&str>, scratch: &Path) -> Result<Manifest, RpcError> {
     let url = match version {
-        Some(v) => format!("{}/core/{v}/manifest.json", base()),
-        None => format!("{}/core/latest.json", base()),
+        Some(v) => format!("{}/core/{v}/manifest.json", base()?),
+        None => format!("{}/core/latest.json", base()?),
     };
     let file = scratch.join("manifest.json");
     curl(&url, &file)?;
@@ -145,4 +155,18 @@ impl Drop for Scratch {
 /// This machine as release targets name it: `linux-x86_64`, `macos-aarch64`.
 pub fn this_target() -> String {
     format!("{}-{}", std::env::consts::OS, std::env::consts::ARCH)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn without_a_release_service_nothing_has_a_url_to_download_from() {
+        for configured in [None, Some(""), Some("  "), Some("/")] {
+            let err = base_from(configured).unwrap_err();
+            assert_eq!((err.kind.as_str(), err.hint.as_str()), ("config", UNCONFIGURED), "{configured:?}");
+        }
+        assert_eq!(base_from(Some("https://releases.example/core///")).unwrap(), "https://releases.example/core");
+    }
 }

@@ -53,7 +53,7 @@ Names that are taken or look like terminal ids get a numbered suffix: `t14` beco
 
 The other machine needs oc. In an interactive terminal, add asks before copying oc there if it is missing or too old to talk to.
 For a script, `oc machine add user@host --name box --install` allows that copy without asking.
-When the OS and CPU match, it copies your current build. Otherwise it uses this version's released build for that target.
+When the OS and CPU match, it copies your current build. Otherwise it downloads this version's released build for that target from the release service `ORBIX_RELEASES_URL` names.
 
 SSH passwords, codes, and host-key prompts need a person at a terminal.
 On Windows, use SSH keys or an SSH agent; oc does not share interactive password logins there.

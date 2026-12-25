@@ -596,7 +596,7 @@ fn install_script_downloads(s: &Session, url: &str, releases: &str, installed: b
     std::fs::read_to_string(log).unwrap().lines().last().unwrap().to_owned()
 }
 
-/// The download counter on releases.herdr.dev: plain release URLs say install
+/// The download counter on a release service: plain release URLs say install
 /// or update; a mirror's query (a signed URL) or fragment, or another host,
 /// is fetched exactly as the list gives it.
 #[test]
@@ -615,6 +615,25 @@ fn the_install_script_marks_only_plain_release_downloads() {
     ] {
         assert_eq!(install_script_downloads(&s, &url, r, false), url);
     }
+}
+
+/// No release service is built in: without `ORBIX_RELEASES_URL`, an update that
+/// would download says what to set, before any network or core is touched.
+#[test]
+fn oc_update_without_a_release_service_says_how_to_name_one() {
+    let mut s = Session::new();
+    let dir = s.root.join(".local/bin");
+    std::fs::create_dir_all(&dir).unwrap();
+    std::fs::copy(BIN, dir.join("orbix-core")).unwrap();
+    s.bin = dir.join("orbix-core");
+    let (code, e) = s.err(&["--json", "update"]);
+    assert_eq!(
+        (code, e["error"]["kind"].as_str(), e["error"]["message"].as_str()),
+        (8, Some("config"), Some("no release service is configured")),
+        "{e}"
+    );
+    assert_eq!(e["error"]["hint"], "set ORBIX_RELEASES_URL to the service that publishes orbix-core releases");
+    assert!(!s.connect_ok(), "nothing was started to learn that");
 }
 
 #[test]

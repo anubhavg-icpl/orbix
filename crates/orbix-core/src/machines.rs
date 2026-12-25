@@ -534,12 +534,14 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
         current
     } else {
         let version = env!("CARGO_PKG_VERSION");
-        let not_released = |_| {
-            RpcError::new(
+        // With no release service configured there is nothing to download from: say so.
+        let not_released = |e: RpcError| match e.kind.as_str() {
+            "config" => e,
+            _ => RpcError::new(
                 "install_failed",
                 format!("{target} is {there}, and oc {version} has no release to download"),
                 "install oc there yourself",
-            )
+            ),
         };
         let m = crate::releases::manifest(Some(version), &scratch.0).map_err(not_released)?;
         crate::releases::download(&m, &there.replace(' ', "-"), &scratch.0, bundle)?
@@ -605,12 +607,13 @@ fn install_payload(bin: &Path, scratch: &Path) -> Result<(Vec<u8>, bool), RpcErr
 fn install_windows(paths: &crate::paths::Paths, target: &str, session: Option<&str>) -> Result<String, RpcError> {
     let scratch = crate::releases::Scratch::new()?;
     let version = env!("CARGO_PKG_VERSION");
-    let m = crate::releases::manifest(Some(version), &scratch.0).map_err(|_| {
-        RpcError::new(
+    let m = crate::releases::manifest(Some(version), &scratch.0).map_err(|e| match e.kind.as_str() {
+        "config" => e,
+        _ => RpcError::new(
             "install_failed",
             format!("{target} runs Windows, and oc {version} has no release to download"),
             "install oc there yourself",
-        )
+        ),
     })?;
     let zip = crate::releases::fetch(&m, "windows-x86_64", &scratch.0)?;
     let script = scratch.0.join("oc-install.ps1");

@@ -132,7 +132,8 @@ enum Cmd {
     Templates,
     /// Swap this oc for another build and restart (terminals keep running).
     Update {
-        /// An orbix-core binary to use (default: download the latest release).
+        /// An orbix-core binary to use (default: download the latest release
+        /// from the service `ORBIX_RELEASES_URL` names).
         #[arg(long, value_name = "FILE", conflicts_with = "version")]
         from: Option<std::path::PathBuf>,
         /// At least this release (`0.1.4`): nothing changes when this oc is

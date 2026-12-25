@@ -670,7 +670,7 @@ Swap this oc for another build and restart (terminals keep running)
 Usage: oc update [OPTIONS]
 
 Options:
-      --from <FILE>      An orbix-core binary to use (default: download the latest release)
+      --from <FILE>      An orbix-core binary to use (default: download the latest release from the service `ORBIX_RELEASES_URL` names)
       --json             JSON output even in a terminal
       --version <X.Y.Z>  At least this release (`0.1.4`): nothing changes when this oc is already that or newer
       --force            Allow an older version (saved state only moves forward), or a release of another protocol generation
