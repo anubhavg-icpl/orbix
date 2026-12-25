@@ -1,0 +1,154 @@
+# A tagged build of the app: push a tag `v<version>` matching Cargo.toml. Each
+# platform builds and packs the app (scripts/package; no core inside) and
+# uploads the tarballs as workflow artifacts. Nothing is published: whoever
+# distributes a release takes the artifacts from the run.
+#
+# Caches: a tag's own cache is visible only to that tag, so tags restore
+# master's. Master keeps them warm by building when what the build depends on
+# changes: Cargo.lock, the vendored crates, the toolchain, this workflow. Let
+# that run finish before tagging.
+#
+# The cache is the whole target/, with scripts/ci-sources keeping unchanged
+# files fresh to Cargo: the vendored crates (gpui-kit, taffy, ghostty) are
+# the slow part, and a fresh checkout would otherwise rebuild them all.
+#
+# Tests (the native screenshot test too) run only in ci.yml.
+name: build and package
+run-name: ${{ github.ref_type == 'tag' && format('package {0}', github.ref_name) || format('build {0}', github.ref_name) }}
+
+on:
+  push:
+    tags: ["v*"]
+    branches: [master]
+    paths:
+      - Cargo.lock
+      - Cargo.toml
+      - vendor/**
+      - crates/**
+      - scripts/package
+      - scripts/notices.*
+      - tests/notices.rs
+      - about.toml
+      - licenses/**
+      - LICENSE
+      - THIRD-PARTY-NOTICES
+      - scripts/mac-sign
+      - scripts/macos-entitlements.plist
+      - scripts/ci-sources
+      - .github/workflows/release.yml
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Never cancel: a cancelled master build saves no cache, a cancelled tag no artifacts.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  RUST_TOOLCHAIN: 1.95.0
+  # In the cache key: ghostty-sys can't tell when Zig changes.
+  ZIG_VERSION: 0.16.0
+  IS_TAG: ${{ github.ref_type == 'tag' }}
+
+jobs:
+  build:
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          # Linux on the oldest Ubuntu we can: the app links the system's
+          # glibc, so this sets how old a distro it runs on.
+          - { target: linux-x86_64, runner: ubuntu-22.04 }
+          - { target: linux-aarch64, runner: ubuntu-22.04-arm }
+          - { target: macos-aarch64, runner: macos-15 }
+          # Cross-build on Apple Silicon; verify the Intel binary under Rosetta.
+          - { target: macos-x86_64, rust_target: x86_64-apple-darwin, runner: macos-15 }
+          - { target: windows-x86_64, runner: windows-2022 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 45
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: true
+          persist-credentials: false
+      - uses: dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8 # master
+        with:
+          toolchain: ${{ env.RUST_TOOLCHAIN }}
+          targets: ${{ matrix.rust_target }}
+      - uses: mlugg/setup-zig@d1434d08867e3ee9daa34448df10607b98908d29 # v2.2.1
+        with:
+          version: ${{ env.ZIG_VERSION }}
+      - name: Restore build cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: &cache-paths |
+            ~/.cargo/registry/index
+            ~/.cargo/registry/cache
+            ~/.cargo/git/db
+            target
+          key: release-v2-${{ matrix.target }}-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+          restore-keys: |
+            release-v2-${{ matrix.target }}-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-${{ hashFiles('Cargo.lock') }}-
+            release-v2-${{ matrix.target }}-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-
+      - name: Linux build dependencies
+        if: runner.os == 'Linux'
+        # A stuck package mirror fails here in minutes, not at the job's limit.
+        timeout-minutes: 10
+        run: |
+          scripts/ci-apt \
+            pkg-config clang libclang-dev \
+            libxcb1-dev libxkbcommon-dev libxkbcommon-x11-dev libwayland-dev \
+            libvulkan-dev libfontconfig-dev libfreetype-dev
+      # bindgen's libclang: the runner image's LLVM.
+      - name: Windows build dependencies
+        if: runner.os == 'Windows'
+        run: echo "LIBCLANG_PATH=C:\\Program Files\\LLVM\\bin" >> "$GITHUB_ENV"
+      - name: Version matches the tag
+        if: env.IS_TAG == 'true'
+        run: |
+          want="v$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          [ "$want" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME but Cargo.toml says $want"; exit 1; }
+      - name: Keep unchanged sources fresh
+        run: scripts/ci-sources restore
+      - name: Build and pack
+        run: scripts/package ${{ matrix.rust_target }}
+      - name: Verify Intel macOS binary under Rosetta
+        if: matrix.target == 'macos-x86_64'
+        run: |
+          tmp="$(mktemp -d)"
+          trap 'rm -rf "$tmp"' EXIT
+          tar -xzf "dist/orbix-app-${{ matrix.target }}.tar.gz" -C "$tmp"
+          bin="$tmp/Orbix.app/Contents/MacOS/Orbix"
+          lipo -verify_arch x86_64 "$bin"
+          if lipo -verify_arch arm64 "$bin"; then exit 1; fi
+          arch -x86_64 "$bin" --version
+      - name: Verify release notices
+        run: |
+          archive="dist/orbix-app-${{ matrix.target }}.tar.gz"
+          if [[ '${{ runner.os }}' == macOS ]]; then
+            prefix=Orbix.app/Contents/Resources
+          else
+            prefix=orbix-app
+          fi
+          tar -xOf "$archive" "$prefix/THIRD-PARTY-NOTICES" | cmp - THIRD-PARTY-NOTICES
+          tar -xOf "$archive" "$prefix/LICENSE" | cmp - LICENSE
+      - name: Note the sources the cache was built from
+        if: github.ref == 'refs/heads/master'
+        run: scripts/ci-sources record
+      - name: Save build cache
+        if: github.ref == 'refs/heads/master'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: *cache-paths
+          key: release-v2-${{ matrix.target }}-${{ env.RUST_TOOLCHAIN }}-zig${{ env.ZIG_VERSION }}-${{ hashFiles('Cargo.lock') }}-${{ github.sha }}
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: orbix-app-${{ matrix.target }}
+          path: dist/orbix-app-${{ matrix.target }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7

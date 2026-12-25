@@ -1,0 +1,115 @@
+param([switch]$Quiet, [string]$RegisterVersion)
+
+$orbixUninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\Orbix'
+
+function Register-OrbixUninstall($Destination, $Version, $RegistryPath = $orbixUninstallKey) {
+    $shell = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
+    $uninstall = '"' + $shell + '" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File "' + (Join-Path $Destination 'uninstall.ps1') + '"'
+    $key = [Microsoft.Win32.Registry]::CurrentUser.CreateSubKey($RegistryPath)
+    try {
+        $key.SetValue('DisplayName', 'Orbix')
+        $key.SetValue('DisplayVersion', $Version)
+        $key.SetValue('InstallLocation', $Destination)
+        $key.SetValue('DisplayIcon', '"' + (Join-Path $Destination 'orbix-app.exe') + '",0')
+        $key.SetValue('UninstallString', $uninstall)
+        $key.SetValue('QuietUninstallString', $uninstall + ' -Quiet')
+        $key.SetValue('NoModify', 1)
+        $key.SetValue('NoRepair', 1)
+    } finally {
+        $key.Close()
+    }
+}
+
+function Get-OrbixInstallArtifacts($Destination) {
+    $parent = Split-Path $Destination
+    if (-not (Test-Path -LiteralPath $parent)) { return }
+    $name = Split-Path $Destination -Leaf
+    Get-ChildItem -LiteralPath $parent -Force | Where-Object {
+        $_.Name -eq $name -or $_.Name -like "$name.old*" -or
+        $_.Name -like "$name.new*" -or $_.Name -like "$name.install-*" -or
+        $_.Name -eq "$name.download"
+    }
+}
+
+function Remove-OrbixUserPath($Destination, $RegistryPath) {
+    $key = [Microsoft.Win32.Registry]::CurrentUser.OpenSubKey($RegistryPath, $true)
+    if (-not $key) { return }
+    try {
+        $raw = $key.GetValue('Path', $null, [Microsoft.Win32.RegistryValueOptions]::DoNotExpandEnvironmentNames)
+        if ($raw -isnot [string]) { return }
+        $kept = ($raw -split ';' | Where-Object { $_.Trim().TrimEnd('\') -ine $Destination.TrimEnd('\') }) -join ';'
+        if ($kept -cne $raw) {
+            $key.SetValue('Path', $kept, $key.GetValueKind('Path'))
+            # Notify Explorer and other applications without rewriting their PATH.
+            [Environment]::SetEnvironmentVariable('ORBIX_INSTALLING', '1', 'User')
+            [Environment]::SetEnvironmentVariable('ORBIX_INSTALLING', $null, 'User')
+        }
+    } finally {
+        $key.Close()
+    }
+}
+
+function Remove-OrbixApp($Destination, $Menu, $RegistryPath, $EnvironmentPath) {
+    $dirs = @($Destination) + @(Get-OrbixInstallArtifacts $Destination | Where-Object PSIsContainer | ForEach-Object FullName)
+    foreach ($process in Get-Process -Name 'orbix-app' -ErrorAction SilentlyContinue) {
+        $path = $process.Path
+        if (-not $path -or (Split-Path $path) -notin $dirs) { continue }
+        if ($process.CloseMainWindow() -and $process.WaitForExit(3000)) { continue }
+        if (-not $process.HasExited) {
+            try { $process.Kill() }
+            catch { if (-not $process.HasExited) { throw } }
+            if (-not $process.WaitForExit(5000)) { throw "Orbix did not quit (PID $($process.Id))." }
+        }
+    }
+
+    # Closing the app can apply an update. Enumerate again after it exits.
+    # Remove the app binary and staging folders before unregistering so a failed
+    # uninstall keeps its Installed Apps entry and uninstall.ps1 for retry.
+    foreach ($artifact in Get-OrbixInstallArtifacts $Destination | Where-Object FullName -ne $Destination) {
+        Remove-Item -LiteralPath $artifact.FullName -Recurse -Force
+    }
+    if (Test-Path -LiteralPath $Destination) {
+        foreach ($item in Get-ChildItem -LiteralPath $Destination -Force | Where-Object Name -ne 'uninstall.ps1') {
+            Remove-Item -LiteralPath $item.FullName -Recurse -Force
+        }
+    }
+
+    if ($Menu -and (Test-Path -LiteralPath $Menu)) {
+        Remove-Item -LiteralPath $Menu -Force
+    }
+    Remove-OrbixUserPath $Destination $EnvironmentPath
+    [Microsoft.Win32.Registry]::CurrentUser.DeleteSubKeyTree($RegistryPath, $false)
+
+    if (Test-Path -LiteralPath $Destination) {
+        Remove-Item -LiteralPath $Destination -Recurse -Force
+    }
+}
+
+# The source installer and tests use these functions without running removal.
+if ($MyInvocation.InvocationName -eq '.') { return }
+$ErrorActionPreference = 'Stop'
+$dir = Join-Path $env:LOCALAPPDATA 'Programs\orbix-app'
+if ($RegisterVersion) {
+    Register-OrbixUninstall $dir $RegisterVersion
+    return
+}
+
+# Windows won't remove a directory while it's a process's working directory.
+Set-Location -LiteralPath ([IO.Path]::GetTempPath())
+[IO.Directory]::SetCurrentDirectory((Get-Location).ProviderPath)
+$programs = [Environment]::GetFolderPath('Programs')
+$menu = if ($programs) { Join-Path $programs 'Orbix.lnk' }
+try {
+    Remove-OrbixApp $dir $menu $orbixUninstallKey 'Environment'
+    if (-not $Quiet) {
+        Write-Host 'Orbix was uninstalled. orbix-core is still installed so your terminals can keep running. To remove it too, close your terminals and delete %LOCALAPPDATA%\Programs\orbix-core.'
+    }
+} catch {
+    if (-not $Quiet) {
+        Write-Host "Could not uninstall Orbix: $_"
+        if ([Environment]::UserInteractive) {
+            try { Read-Host 'Press Enter to close' | Out-Null } catch {}
+        }
+    }
+    throw
+}
