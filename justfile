@@ -24,7 +24,7 @@ docs-check:
 test:
     cargo test --locked
 
-# Windows' own ConPTY swallows answers to programs: hc's tests need the one it ships.
+# Windows' own ConPTY swallows answers to programs: oc's tests need the one it ships.
 [windows]
 test:
     powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/fetch-conpty.ps1 -Dest target/debug
@@ -47,7 +47,7 @@ lint:
 fmt:
     cargo fmt --all
 
-# After a dependency change: the licenses hc carries (`hc --licenses`).
+# After a dependency change: the licenses oc carries (`oc --licenses`).
 [unix]
 notices:
     scripts/notices
@@ -70,12 +70,12 @@ pre-release: check docs-check
     echo; echo "Since $last:"; git log --oneline "$last"..HEAD
     echo
     if git diff --quiet "$last"..HEAD -- crates/orbix-core/src/SKILL.md; then
-      echo "review: the agent manual (hc --skill, crates/orbix-core/src/SKILL.md) is unchanged since $last. Does it still match the changes above?"
+      echo "review: the agent manual (oc --skill, crates/orbix-core/src/SKILL.md) is unchanged since $last. Does it still match the changes above?"
     else
-      echo "review: the agent manual (hc --skill) changed since $last. Read it once more."
+      echo "review: the agent manual (oc --skill) changed since $last. Read it once more."
     fi
     echo "review: README.md and docs/ describe the changes above."
-    echo "review: skills/orbix-core/SKILL.md only says when to use hc; change it only if that changed."
+    echo "review: skills/orbix-core/SKILL.md only says when to use oc; change it only if that changed."
 
 # Bump the version, refresh the schema snapshots, commit. Tags nothing.
 [unix]
@@ -90,7 +90,7 @@ release-prepare version:
     sed -i.bak 's/^version = ".*"/version = "{{version}}"/' crates/orbix-core/Cargo.toml && rm -f crates/orbix-core/Cargo.toml.bak
     sed -i.bak '/^name = "orbix-core"$/ { n; s/^version = ".*"$/version = "{{version}}"/; }' Cargo.lock && rm -f Cargo.lock.bak
     HC_UPDATE_SCHEMA=1 cargo test --locked -p orbix-core --test m0
-    cp schema/hc.openrpc.json schema/released.openrpc.json
+    cp schema/oc.openrpc.json schema/released.openrpc.json
     just check
     git add Cargo.lock crates/orbix-core/Cargo.toml schema
     git commit -m "chore: release {{version}}"

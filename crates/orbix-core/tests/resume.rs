@@ -313,7 +313,7 @@ fn restart_preserves_the_program_and_stop_restores_a_first_process() {
     s.json(&["server", "restart"]);
     assert_eq!(get(s, &t)["pid"], pid);
     assert_eq!(f.reg_record(&t)["resume"]["token"], initial);
-    let exec = s.hc(&["exec", "--", "sh", "-c", "printf '%s' \"${OSC7577_TOKEN-unset}\""]);
+    let exec = s.oc(&["exec", "--", "sh", "-c", "printf '%s' \"${OSC7577_TOKEN-unset}\""]);
     assert!(exec.status.success());
     assert_eq!(exec.stdout, b"unset");
     s.json(&["server", "stop"]);

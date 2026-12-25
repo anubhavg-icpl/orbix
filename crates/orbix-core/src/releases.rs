@@ -1,7 +1,7 @@
 //! Released builds on releases.herdr.dev: the list (`core/latest.json`, or
 //! `core/<version>/manifest.json` for one version) and its checked
 //! downloads. curl, sha256sum/shasum (Windows: its own crypto) and tar do
-//! the work: no HTTP or crypto code in hc for something run this rarely.
+//! the work: no HTTP or crypto code in oc for something run this rarely.
 
 use crate::rpc::RpcError;
 use serde::Deserialize;
@@ -96,7 +96,7 @@ pub fn download(m: &Manifest, target: &str, scratch: &Path, bundle: bool) -> Res
     if !ok || !bin.is_file() {
         return Err(RpcError::new(
             "refused",
-            format!("hc {}'s download for {target} holds no orbix-core", m.version),
+            format!("oc {}'s download for {target} holds no orbix-core", m.version),
             "",
         ));
     }
@@ -109,7 +109,7 @@ pub fn download(m: &Manifest, target: &str, scratch: &Path, bundle: bool) -> Res
 /// the list: its path, still packed.
 pub fn fetch(m: &Manifest, target: &str, scratch: &Path) -> Result<PathBuf, RpcError> {
     let t = m.targets.get(target).ok_or_else(|| {
-        RpcError::new("refused", format!("hc {} has no build for {target}", m.version), "install hc there yourself")
+        RpcError::new("refused", format!("oc {} has no build for {target}", m.version), "install oc there yourself")
     })?;
     let archive = if target.starts_with("windows") { "zip" } else { "tar.gz" };
     let file = scratch.join(format!("orbix-core-{target}.{archive}"));
@@ -117,7 +117,7 @@ pub fn fetch(m: &Manifest, target: &str, scratch: &Path) -> Result<PathBuf, RpcE
     if sha256(&file).as_deref() != Some(t.sha256.as_str()) {
         return Err(RpcError::new(
             "refused",
-            format!("the download of hc {} for {target} is damaged (checksum mismatch)", m.version),
+            format!("the download of oc {} for {target} is damaged (checksum mismatch)", m.version),
             "try again",
         ));
     }
@@ -130,7 +130,7 @@ pub struct Scratch(pub PathBuf);
 impl Scratch {
     pub fn new() -> Result<Scratch, RpcError> {
         let dir =
-            std::env::temp_dir().join(format!("hc-download-{}-{}", std::process::id(), crate::platform::random_hex()));
+            std::env::temp_dir().join(format!("oc-download-{}-{}", std::process::id(), crate::platform::random_hex()));
         std::fs::create_dir_all(&dir).map_err(|e| RpcError::internal(e.to_string()))?;
         Ok(Scratch(dir))
     }

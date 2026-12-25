@@ -7,7 +7,7 @@ if [ "$#" -ne 2 ]; then
     exit 2
 fi
 root=$(CDPATH= cd -- "$(dirname "$0")/.." && pwd)
-work=$(mktemp -d "${TMPDIR:-/var/tmp}/hc-package.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/var/tmp}/oc-package.XXXXXX")
 trap 'rm -rf "$work"' EXIT HUP INT TERM
 if [ -d "$1/Contents/MacOS" ]; then
     cp -R "$1" "$work/Orbix Core.app"

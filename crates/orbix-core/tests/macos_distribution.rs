@@ -29,7 +29,7 @@ impl Scratch {
     fn new() -> Self {
         static NEXT: AtomicU32 = AtomicU32::new(0);
         let root = common::test_tmp().join(format!(
-            "hc-macos-distribution-{}-{}",
+            "oc-macos-distribution-{}-{}",
             std::process::id(),
             NEXT.fetch_add(1, Ordering::Relaxed)
         ));

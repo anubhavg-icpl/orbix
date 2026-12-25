@@ -157,7 +157,7 @@ pub struct Registration {
 impl Registration {
     fn new(prefix: &str, watcher: Arc<Watcher>) -> io::Result<Self> {
         // A serial queue preserves the order in which libnotify forwards events.
-        let queue = unsafe { dispatch_queue_create(c"hc.host-shutdown".as_ptr(), std::ptr::null()) };
+        let queue = unsafe { dispatch_queue_create(c"oc.host-shutdown".as_ptr(), std::ptr::null()) };
         if queue.is_null() {
             return Err(io::Error::other("dispatch_queue_create failed"));
         }
@@ -256,7 +256,7 @@ mod tests {
         }
         use crate::{api::CoreInfo, holder_proto::Exit, paths::Paths, runtime::Core, terminals::NewTerminal};
         use std::io::{BufRead, BufReader};
-        let root = crate::test_tmp().join(format!("hc-mac-shutdown-{}", super::super::random_hex()));
+        let root = crate::test_tmp().join(format!("oc-mac-shutdown-{}", super::super::random_hex()));
         let paths = || Paths {
             state: root.join("state"),
             config: root.join("config.toml"),

@@ -129,7 +129,7 @@ fn write_endpoint(path: &Path, port: u16, secret: &[u8; 32], replace: bool) -> i
     let parent = validate_parent_dir(path)?;
     let mut suffix = [0u8; 8];
     fill_random(&mut suffix)?;
-    let tmp = parent.join(format!(".hc-ep.{}.{}", std::process::id(), encode_hex(&suffix)));
+    let tmp = parent.join(format!(".oc-ep.{}.{}", std::process::id(), encode_hex(&suffix)));
     let mut file = std::fs::OpenOptions::new()
         .write(true)
         .create_new(true)
@@ -445,7 +445,7 @@ mod tests {
     use tokio::io::{AsyncReadExt, AsyncWriteExt};
 
     fn test_dir(name: &str) -> PathBuf {
-        let dir = crate::test_tmp().join(format!("hc-tcp-{name}-{}", crate::platform::random_hex()));
+        let dir = crate::test_tmp().join(format!("oc-tcp-{name}-{}", crate::platform::random_hex()));
         std::fs::create_dir_all(&dir).unwrap();
         std::fs::set_permissions(&dir, std::fs::Permissions::from_mode(0o700)).unwrap();
         dir

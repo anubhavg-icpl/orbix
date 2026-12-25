@@ -352,7 +352,7 @@ pub fn update_source(path: &std::path::Path) -> std::path::PathBuf {
 
 pub fn bundle_update_hint() -> Option<&'static str> {
     cfg!(target_os = "macos")
-        .then_some("use hc update, or --from 'Orbix Core.app' (its Contents/MacOS/orbix-core also works)")
+        .then_some("use oc update, or --from 'Orbix Core.app' (its Contents/MacOS/orbix-core also works)")
 }
 
 #[cfg_attr(not(target_os = "macos"), allow(unused_variables))]

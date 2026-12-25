@@ -121,7 +121,7 @@ fn reconnect_completes_a_launch_whose_acknowledgement_was_lost() {
     s.json(&["server", "restart"]);
     let mut events = s.connect();
     events.call(1, "events.subscribe", serde_json::json!({}));
-    let run = s.hc(&["--json", "run", "--bg", "sleep", "100"]);
+    let run = s.oc(&["--json", "run", "--bg", "sleep", "100"]);
     let pid = fault.spawned.recv_timeout(Duration::from_secs(5)).unwrap();
     assert!(run.status.success(), "{}", String::from_utf8_lossy(&run.stderr));
     assert_eq!(s.json(&["get", "t2"])["pid"], pid);
@@ -176,7 +176,7 @@ fn explicit_stop_ends_programs_and_holder_after_a_failed_relink() {
     let holder = s.json(&["server", "status"])["holder"]["pid"].as_u64().unwrap() as u32;
     let fault = Fault::new(&s, true);
     s.json(&["server", "restart"]);
-    let run = s.hc(&["--json", "run", "--bg", "sleep", "100"]);
+    let run = s.oc(&["--json", "run", "--bg", "sleep", "100"]);
     assert!(!run.status.success());
     let pending = fault.spawned.recv_timeout(Duration::from_secs(5)).unwrap();
     assert!(s.json(&["server", "status"])["holders"].as_array().unwrap().is_empty());

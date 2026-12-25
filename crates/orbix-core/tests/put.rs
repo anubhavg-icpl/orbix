@@ -372,7 +372,7 @@ fn a_late_piece_leaves_alone_a_put_that_took_its_handle_again() {
     let piece = |data: &[u8]| serde_json::json!({"transfer": h, "offset": 0, "data": orbix_core::put::encode(data)});
     assert!(framed(&mut conn, 2, "terminal.put_begin", begin(&a))["result"].is_object());
     // A's part becomes a fifo: writing a piece into it waits for a reader.
-    let part = s.root.join("state/orbix-core/test/files").join(&a).join(format!(".hc-put-{h}"));
+    let part = s.root.join("state/orbix-core/test/files").join(&a).join(format!(".oc-put-{h}"));
     std::fs::remove_file(&part).unwrap();
     assert!(std::process::Command::new("mkfifo").arg(&part).status().unwrap().success());
     send(&mut conn, Some(3), "terminal.put_chunk", piece(b"old"));
@@ -535,7 +535,7 @@ fn a_piece_never_answered_gives_the_line_up_and_the_next_put_works() {
     let (_, err) = s.err(&["--json", "put", &there, file.to_str().unwrap()]);
     assert!(withheld.exists() && err["error"]["message"].as_str().unwrap_or_default().contains("a piece"), "{err}");
     s.json(&["get", &there]); // the line still answers everything else
-    wait_until("a put works again on a fresh line", || s.hc(&["put", &there, file.to_str().unwrap()]).status.success());
+    wait_until("a put works again on a fresh line", || s.oc(&["put", &there, file.to_str().unwrap()]).status.success());
 }
 
 #[test]

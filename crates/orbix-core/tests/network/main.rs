@@ -197,7 +197,7 @@ fn exec_stdout(s: &Session, machine: &str, argv: &[&str]) -> String {
 
 fn join_via_stdin(s: &Session, invite: &str, name: &str) -> Value {
     let out = s.hc_input(&["--json", "join", "--name", name], format!("{invite}\n").as_bytes());
-    assert!(out.status.success(), "hc join failed: {}\n{}", out.status, String::from_utf8_lossy(&out.stderr));
+    assert!(out.status.success(), "oc join failed: {}\n{}", out.status, String::from_utf8_lossy(&out.stderr));
     serde_json::from_slice(&out.stdout).unwrap()
 }
 
@@ -261,7 +261,7 @@ fn hosted_login_invite_join_remote_run_access_narrowing_and_p2p_revoke_while_mir
     assert_eq!(machine_state(&b, "admin").as_deref(), Some("blocked"));
     let _ = b.err(&["--json", "exec", "--on", "admin", "--", "echo", "nope"]);
     wait_until("admin sees worker reject after block", || {
-        !a.hc(&["--json", "exec", "--on", "worker", "--", "echo", "nope"]).status.success()
+        !a.oc(&["--json", "exec", "--on", "worker", "--", "echo", "nope"]).status.success()
     });
 
     let unblocked = b.json(&["machine", "block", "admin", "--off"]);
@@ -348,7 +348,7 @@ fn mutual_peer_names_survive_network_restart() {
     wait_connected(&mac, "linux");
     wait_connected(&linux, "mac");
     mac.json(&["server", "stop"]);
-    assert!(linux.hc(&["server", "restart"]).status.success());
+    assert!(linux.oc(&["server", "restart"]).status.success());
     assert!(machine_state(&linux, "mac").is_some(), "{}", linux.json(&["machine", "ls"]));
     mac.json(&["server", "status"]);
     wait_connected(&mac, "linux");
@@ -406,7 +406,7 @@ fn mutual_peer_names_track_network_members() {
     let parents = [get(&b, "t2")["parent"].clone(), get(&b, "t3")["parent"].clone()];
     let local = get(&a, "linux/t2")["parent"].clone();
     assert_eq!(before, "mac/t1");
-    assert!(message.contains("<hc from=\"mac/t1\">hello</hc>"));
+    assert!(message.contains("<oc from=\"mac/t1\">hello</oc>"));
     assert_eq!(wait["ended"], false);
     assert_eq!(wait["children"][0]["terminal"], "linux/t2");
     assert_ne!(parents[0], parents[1]);
@@ -585,7 +585,7 @@ fn invited_admin_hosted_relogin_succeeds() {
     wait_connected(&a, "admin-b");
     wait_connected(&b, "founder");
 
-    // Invited (non-founder) admin runs `hc login` to re-attach (must send genesis: None).
+    // Invited (non-founder) admin runs `oc login` to re-attach (must send genesis: None).
     let relogin_b = b.json(&["login", "--cloud", &cloud.url, "--name", "admin-b"]);
     assert_eq!(relogin_b["admin"], true);
     assert_eq!(relogin_b["network_id"], login_a["network_id"]);

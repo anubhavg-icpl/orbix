@@ -88,7 +88,7 @@ fn launchd_core_and_program_survive_the_launcher_and_leave_no_job() {
     );
     let mut line = String::new();
     wait_until("program output", || {
-        line = String::from_utf8(s.hc(&["read", &id]).stdout).unwrap();
+        line = String::from_utf8(s.oc(&["read", &id]).stdout).unwrap();
         line.contains("unset 0")
     });
     let program: i64 = line.split_whitespace().next().unwrap().parse().unwrap();
@@ -165,7 +165,7 @@ fn launchd_preserves_environment_bytes_and_hard_file_limit_without_its_own_varia
     if !independent(&s, status["pid"].as_i64().unwrap()) {
         return;
     }
-    let out = s.hc(&["exec", "sh", "-c", "ulimit -Sn; ulimit -Hn; printf '%s' \"$LESS_TERMCAP_md\"; printf '\\n%s %s %s' \"${HC_LAUNCHD_DETACH-unset}\" \"${HC_LAUNCHD_DIRECT-unset}\" \"$XPC_SERVICE_NAME\""]);
+    let out = s.oc(&["exec", "sh", "-c", "ulimit -Sn; ulimit -Hn; printf '%s' \"$LESS_TERMCAP_md\"; printf '\\n%s %s %s' \"${HC_LAUNCHD_DETACH-unset}\" \"${HC_LAUNCHD_DIRECT-unset}\" \"$XPC_SERVICE_NAME\""]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(out.stdout, b"1024\n1024\n\x1b[1m\r\nunset unset 0");
 }
@@ -224,7 +224,7 @@ fn resource_limits_survive_launchd_except_the_raised_nofile_soft_limit() {
     if !independent(&s, status["pid"].as_i64().unwrap()) {
         return;
     }
-    let out = s.hc(&[
+    let out = s.oc(&[
         "exec",
         "python3",
         "-c",
@@ -248,11 +248,11 @@ fn resource_limits_survive_launchd_except_the_raised_nofile_soft_limit() {
 #[test]
 fn serve_help_does_not_start_a_core_and_leading_global_options_still_escape() {
     let s = Session::new();
-    let out = s.hc(&["serve", "--help"]);
+    let out = s.oc(&["serve", "--help"]);
     assert!(out.status.success(), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stdout).contains("Usage:"), "{out:?}");
     assert!(!s.socket().exists(), "help must not start a core");
-    let out = s.hc(&["serve", "--not-a-real-flag"]);
+    let out = s.oc(&["serve", "--not-a-real-flag"]);
     assert!(!out.status.success());
     assert!(!s.socket().exists(), "invalid arguments must not start a core");
     if !gui() {
@@ -312,8 +312,8 @@ fn an_old_core_hands_over_to_an_independent_fixed_core() {
     let old_pid = s.json(&["server", "status"])["pid"].as_i64().unwrap();
     // The updater AND the serving core here are still the installed baseline.
     // The old CLI remembers this install path, replaces itself, then starts
-    // the new `serve` directly, exactly as Orbix.app's hc update does.
-    let out = s.hc(&["update", "--from", BIN]);
+    // the new `serve` directly, exactly as Orbix.app's oc update does.
+    let out = s.oc(&["update", "--from", BIN]);
     assert!(out.status.success(), "{out:?}");
     wait_until("replacement core", || s.connect_ok() && s.json(&["server", "status"])["pid"].as_i64() != Some(old_pid));
     let pid = s.json(&["server", "status"])["pid"].as_i64().unwrap();

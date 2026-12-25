@@ -29,7 +29,7 @@ fn parse_tcp_endpoint(path: &std::path::Path) -> u16 {
 fn loopback_tcp_transport_runs_terminals_survives_restart_and_ignores_stalled_peers() {
     let s = tcp_session();
 
-    // Start core implicitly via `hc run`, spawning a live PTY terminal over loopback TCP.
+    // Start core implicitly via `oc run`, spawning a live PTY terminal over loopback TCP.
     let run = s.json(&["run", "--bg", "--name", "tcp-box", "--", "sh", "-c", "echo tcp-ready; sleep 60"]);
     let id = run["address"].as_str().expect("terminal address").to_string();
 
@@ -65,9 +65,9 @@ fn loopback_tcp_transport_runs_terminals_survives_restart_and_ignores_stalled_pe
         std::thread::sleep(std::time::Duration::from_millis(50));
     }
 
-    // Plain-mode `hc connect` (half-close path) returns its reply and exits cleanly.
+    // Plain-mode `oc connect` (half-close path) returns its reply and exits cleanly.
     let conn_out = s.hc_input(&["connect"], b"{\"id\":1,\"method\":\"server.status\",\"params\":{}}\n");
-    assert!(conn_out.status.success(), "hc connect failed: {}", String::from_utf8_lossy(&conn_out.stderr));
+    assert!(conn_out.status.success(), "oc connect failed: {}", String::from_utf8_lossy(&conn_out.stderr));
     let conn_line = String::from_utf8(conn_out.stdout).unwrap();
     assert!(conn_line.contains("\"id\":1"), "unexpected connect reply: {conn_line}");
 

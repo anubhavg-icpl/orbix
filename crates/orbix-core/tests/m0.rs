@@ -123,7 +123,7 @@ fn a_list_without_machines_still_has_them() {
     // The schema says `machines` is required: no machines is an empty list.
     let list = s.connect().call(1, "terminal.list", json!({}));
     assert_eq!(list["result"]["machines"], json!([]), "{list}");
-    // hc ls stays short for agents: no empty key there.
+    // oc ls stays short for agents: no empty key there.
     let ls = s.json(&["ls"]);
     assert!(ls.get("machines").is_none(), "{ls}");
 }
@@ -148,7 +148,7 @@ fn the_schema_is_openrpc_and_the_committed_file_matches_the_code() {
     assert_eq!(argv["required"], false, "none: that machine's own shell: {argv}");
 
     // The committed schema is the code's: an API change is always a visible diff.
-    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/hc.openrpc.json");
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/oc.openrpc.json");
     let generated = serde_json::to_string_pretty(&orbix_core::api::openrpc()).unwrap() + "\n";
     if std::env::var_os("HC_UPDATE_SCHEMA").is_some() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
@@ -157,7 +157,7 @@ fn the_schema_is_openrpc_and_the_committed_file_matches_the_code() {
     let committed = std::fs::read_to_string(&path).unwrap_or_default();
     assert!(
         committed == generated,
-        "schema/hc.openrpc.json is stale: review the API change, then HC_UPDATE_SCHEMA=1 cargo test"
+        "schema/oc.openrpc.json is stale: review the API change, then HC_UPDATE_SCHEMA=1 cargo test"
     );
     assert_eq!(full, serde_json::from_str::<Value>(&committed).unwrap(), "the core serves the same document");
 }
@@ -206,9 +206,9 @@ fn connect_carries_the_protocol_over_stdio() {
 #[test]
 fn help_is_for_people_and_points_agents_to_their_own() {
     let s = Session::new();
-    let out = |args: &[&str]| String::from_utf8(s.hc(args).stdout).unwrap();
+    let out = |args: &[&str]| String::from_utf8(s.oc(args).stdout).unwrap();
     let help = out(&["--help"]);
-    assert!(help.trim_end().ends_with("Agent? Run: hc --skill"), "{help}");
+    assert!(help.trim_end().ends_with("Agent? Run: oc --skill"), "{help}");
     assert_eq!(out(&["help"]), help);
     assert_eq!(out(&["-h"]), help);
     let agent = out(&["--skill"]);
@@ -223,13 +223,13 @@ fn help_is_for_people_and_points_agents_to_their_own() {
         assert!(for_people.contains(&name.as_str()) || names(&agent, &name), "skill misses `{name}`");
     }
     // Per-command help is still there.
-    assert!(String::from_utf8(s.hc(&["run", "--help"]).stdout).unwrap().contains("--outlive-parent"));
+    assert!(String::from_utf8(s.oc(&["run", "--help"]).stdout).unwrap().contains("--outlive-parent"));
 }
 
 #[test]
 fn hc_carries_the_license_of_everything_it_includes() {
     let s = Session::new();
-    let notices = String::from_utf8(s.hc(&["--licenses"]).stdout).unwrap();
+    let notices = String::from_utf8(s.oc(&["--licenses"]).stdout).unwrap();
     assert!(notices.contains("Mitchell Hashimoto, Ghostty contributors"), "libghostty-vt's own");
     let inputs = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../distribution/notices");
     for entry in std::fs::read_dir(inputs).unwrap() {

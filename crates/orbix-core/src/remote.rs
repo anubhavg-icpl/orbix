@@ -187,9 +187,9 @@ impl Line {
                     "unavailable",
                     format!("{machine} didn't answer within {} s", deadline.as_secs()),
                     if method == "terminal.send" {
-                        "it may still have been typed; check with hc read before retrying"
+                        "it may still have been typed; check with oc read before retrying"
                     } else {
-                        "it may be busy or stuck; hc machine ls shows its line"
+                        "it may be busy or stuck; oc machine ls shows its line"
                     },
                 )
             })?,
@@ -224,7 +224,7 @@ pub enum LineState {
     NeedsLogin {
         since_ms: u64,
     },
-    /// Its hc speaks another protocol generation.
+    /// Its oc speaks another protocol generation.
     NeedsUpdate {
         since_ms: u64,
     },
@@ -1021,7 +1021,7 @@ pub(crate) async fn stream_peer(core: &Core, on: &str) -> Result<crate::network:
         .find(|m| m.name == on || m.id == on)
         .filter(|m| m.is_network() && on != core.info.name && on != core.info.id)
         .cloned()
-        .ok_or_else(|| RpcError::new("denied", "streams require an Orbix Network machine", "hc machine ls"))?;
+        .ok_or_else(|| RpcError::new("denied", "streams require an Orbix Network machine", "oc machine ls"))?;
     let line = route::line(core, &m).await?;
     let peer = line
         .network_peer
@@ -1032,7 +1032,7 @@ pub(crate) async fn stream_peer(core: &Core, on: &str) -> Result<crate::network:
         return Err(RpcError::new(
             "needs_update",
             format!("update the remote Core on {on} for network streams"),
-            "hc update",
+            "oc update",
         ));
     }
     Ok(peer.clone())

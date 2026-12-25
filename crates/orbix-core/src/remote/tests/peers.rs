@@ -169,7 +169,7 @@ async fn filtered_peer_snapshot_and_live_events_use_the_same_parent() {
 
 #[tokio::test]
 async fn mutual_peer_names_upgrade_saved_parents_and_keep_routes_distinct() {
-    let root = crate::test_tmp().join(format!("hc-peer-{}", crate::platform::random_hex()));
+    let root = crate::test_tmp().join(format!("oc-peer-{}", crate::platform::random_hex()));
     crate::platform::private_dir(&root).unwrap();
     std::fs::write(root.join("peers.json"), r#"{"mac-id":{"name":"mac-id","calls_me":"desk"}}"#).unwrap();
     let core = start(&root);

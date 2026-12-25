@@ -27,7 +27,7 @@ fn streams_share_a_live_terminal_line() {
     b.json(&["join", invite["token"].as_str().unwrap(), "--name", "box-b"]);
     b.json(&["server", "status"]);
     wait_connected(&a, "box-b");
-    assert_eq!(b.hc(&["stream", "--on", "box-a", "true"]).status.code(), Some(1));
+    assert_eq!(b.oc(&["stream", "--on", "box-a", "true"]).status.code(), Some(1));
     let mut plain = a.connect();
     let hello = plain.call(1, "hello", json!({}));
     assert!(hello["result"].get("stream_session").is_none());
@@ -54,9 +54,9 @@ fn streams_share_a_live_terminal_line() {
     let mut framed = common::framed::Framed::open(&a);
     let denied = framed.call("stream.check", json!({"on":"box-b"}));
     assert_eq!(denied["error"]["data"]["kind"], "denied");
-    let args = a.hc(&["stream", "--on", "box-b", "--cwd", "state", "--", "printf", "%s", "--literal value"]);
+    let args = a.oc(&["stream", "--on", "box-b", "--cwd", "state", "--", "printf", "%s", "--literal value"]);
     assert_eq!(args.stdout, b"--literal value");
-    let pwd = a.hc(&["stream", "--on", "box-b", "--cwd", "state", "pwd"]);
+    let pwd = a.oc(&["stream", "--on", "box-b", "--cwd", "state", "pwd"]);
     assert_eq!(
         std::path::Path::new(String::from_utf8_lossy(&pwd.stdout).trim()).canonicalize().unwrap(),
         b.root.join("state").canonicalize().unwrap()
@@ -77,7 +77,7 @@ fn streams_share_a_live_terminal_line() {
     let short = a.hc_input(&["stream", "--on", "box-b", "sh", "-c", "head -c 1; exit 17"], &data.repeat(10));
     assert_eq!(short.status.code(), Some(17), "{}", String::from_utf8_lossy(&short.stderr));
     assert_eq!(short.stdout, [0]);
-    assert_eq!(a.hc(&["stream", "--on", "box-b", "no-such-command-xyz"]).status.code(), Some(1));
+    assert_eq!(a.oc(&["stream", "--on", "box-b", "no-such-command-xyz"]).status.code(), Some(1));
     viewer.typed(b"alive\r");
     viewer.shows("alive");
     assert_eq!(exec_stdout(&a, "box-b", &["echo", "ok"]).trim(), "ok");
@@ -112,7 +112,7 @@ fn streams_share_a_live_terminal_line() {
     let addr = local.local_addr().unwrap();
     let ports = format!("{}:{}", addr.port(), remote.local_addr().unwrap().port());
     let args = ["forward", "box-b", &ports];
-    assert_eq!(a.hc(&args).status.code(), Some(1));
+    assert_eq!(a.oc(&args).status.code(), Some(1));
     drop(local);
     let mut forward = a.cmd().args(args).stderr(Stdio::piped()).spawn().unwrap();
     let mut log = BufReader::new(forward.stderr.take().unwrap());
@@ -151,7 +151,7 @@ fn streams_share_a_live_terminal_line() {
     viewer.typed(b"saturated\r");
     viewer.shows("saturated");
     assert_eq!(exec_stdout(&a, "box-b", &["echo", "ok"]).trim(), "ok");
-    assert_eq!(a.hc(&["stream", "--on", "box-b", "true"]).status.code(), Some(1));
+    assert_eq!(a.oc(&["stream", "--on", "box-b", "true"]).status.code(), Some(1));
     drop(connections);
     drop(remote);
     let mut refused = TcpStream::connect(addr).unwrap();

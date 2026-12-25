@@ -2,7 +2,7 @@ use super::*;
 use clap::CommandFactory;
 
 fn parsed(args: &[&str]) -> Cmd {
-    Cli::try_parse_from([&["hc"], args].concat()).unwrap().cmd.unwrap()
+    Cli::try_parse_from([&["oc"], args].concat()).unwrap().cmd.unwrap()
 }
 
 #[test]
@@ -14,7 +14,7 @@ fn network_cli_formats_invites_qr_and_status_and_parses_subcommands() {
         "expires_at": (crate::runtime::now_ms() / 1000) + 600,
     });
     let piped = format_invite_created(&invite_val, None);
-    assert!(piped.contains("Run 'hc join'") && piped.contains("  herdr-invite/1:abc"), "{piped}");
+    assert!(piped.contains("Run 'oc join'") && piped.contains("  herdr-invite/1:abc"), "{piped}");
     assert!(!piped.contains('▀') && !piped.contains('▄') && !piped.contains('█'), "piped invite must not draw QR");
 
     let tty = format_invite_created(&invite_val, Some((100, 50)));
@@ -207,14 +207,14 @@ fn a_wait_prints_what_happened() {
 
 #[test]
 fn older_compares_versions_as_numbers() {
-    assert!(older("hc 0.1.9", "hc 0.2.0") && older("hc 0.2.0", "hc 0.10.0"));
-    assert!(!older("hc 0.2.0", "hc 0.2.0") && !older("hc 0.10.0", "hc 0.9.9") && !older("hc dev", "hc 0.2.0"));
+    assert!(older("oc 0.1.9", "oc 0.2.0") && older("oc 0.2.0", "oc 0.10.0"));
+    assert!(!older("oc 0.2.0", "oc 0.2.0") && !older("oc 0.10.0", "oc 0.9.9") && !older("oc dev", "oc 0.2.0"));
 }
 
 #[test]
 fn labels_need_a_key() {
-    assert!(Cli::try_parse_from(["hc", "label", "t1", "nokey"]).is_err());
-    assert!(Cli::try_parse_from(["hc", "label", "t1", "=v"]).is_err());
+    assert!(Cli::try_parse_from(["oc", "label", "t1", "nokey"]).is_err());
+    assert!(Cli::try_parse_from(["oc", "label", "t1", "=v"]).is_err());
     let Cmd::Label(p) = parsed(&["label", "t1", "gone="]) else { panic!() };
     assert_eq!(to(&p)["labels"], json!({"gone": ""}), "an empty value removes it");
 }

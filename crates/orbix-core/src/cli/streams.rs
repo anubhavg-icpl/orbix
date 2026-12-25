@@ -37,7 +37,7 @@ pub(super) fn run(work: impl Future<Output = io::Result<i32>>) -> ! {
         result
     });
     std::process::exit(result.unwrap_or_else(|e| {
-        eprintln!("hc: {e}");
+        eprintln!("oc: {e}");
         1
     }))
 }
@@ -94,14 +94,14 @@ pub(super) async fn forward(paths: Paths, on: String, (local, remote): (u16, u16
             _ = watch.read_u8() => return Err(io::Error::other("network stream session ended")),
             Some(done) = jobs.join_next(), if !jobs.is_empty() => {
                 if let Err(e) = done.map_err(io::Error::other)? {
-                    eprintln!("hc forward: {e}");
+                    eprintln!("oc forward: {e}");
                 }
             }
             accepted = listener.accept() => {
                 let socket = match accepted {
                     Ok((socket, _)) => socket,
                     Err(e) => {
-                        eprintln!("hc forward: accept: {e}");
+                        eprintln!("oc forward: accept: {e}");
                         // Back off on persistent failures such as EMFILE and ENFILE.
                         if !matches!(e.kind(), io::ErrorKind::ConnectionAborted | io::ErrorKind::Interrupted) {
                             tokio::time::sleep(Duration::from_millis(100)).await;
@@ -110,7 +110,7 @@ pub(super) async fn forward(paths: Paths, on: String, (local, remote): (u16, u16
                     }
                 };
                 if jobs.len() >= 32 {
-                    eprintln!("hc forward: too many connections");
+                    eprintln!("oc forward: too many connections");
                     continue;
                 }
                 let endpoint = endpoint.clone();

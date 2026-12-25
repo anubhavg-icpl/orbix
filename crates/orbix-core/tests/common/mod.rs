@@ -23,7 +23,7 @@ pub fn test_tmp() -> PathBuf {
     std::env::var_os("HC_TEST_TMPDIR").map_or_else(|| "/var/tmp".into(), Into::into)
 }
 
-/// Host PATH without any directory under the real user HOME that holds `hc` or `orbix-core`,
+/// Host PATH without any directory under the real user HOME that holds `oc` or `orbix-core`,
 /// so isolated test sessions never discover the host's installed binary.
 fn isolated_path() -> std::ffi::OsString {
     let real_home = std::env::var_os("HOME").map(PathBuf::from);
@@ -32,7 +32,7 @@ fn isolated_path() -> std::ffi::OsString {
             std::env::split_paths(&p)
                 .filter(|dir| {
                     let under_home = real_home.as_ref().is_some_and(|h| dir.starts_with(h));
-                    !(under_home && (dir.join("hc").exists() || dir.join("orbix-core").exists()))
+                    !(under_home && (dir.join("oc").exists() || dir.join("orbix-core").exists()))
                 })
                 .collect()
         })
@@ -59,7 +59,7 @@ impl Session {
                 std::thread::sleep(Duration::from_secs(limit));
                 eprintln!("test binary still running after {limit} s: cleaning up and aborting");
                 // Abort skips every Drop, so end this binary's sessions here first.
-                let ours = test_tmp().join(format!("hc-test-{}-", std::process::id())).display().to_string();
+                let ours = test_tmp().join(format!("oc-test-{}-", std::process::id())).display().to_string();
                 for pid in procs_with(&ours) {
                     unsafe { libc::kill(pid, libc::SIGKILL) };
                 }
@@ -71,7 +71,7 @@ impl Session {
                 std::process::abort();
             });
         });
-        let root = test_tmp().join(format!("hc-test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
+        let root = test_tmp().join(format!("oc-test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed)));
         let _ = std::fs::remove_dir_all(&root);
         for dir in ["run", "state", "config"] {
             std::fs::create_dir_all(root.join(dir)).unwrap();
@@ -101,11 +101,11 @@ impl Session {
         cmd
     }
 
-    pub fn hc(&self, args: &[&str]) -> Output {
+    pub fn oc(&self, args: &[&str]) -> Output {
         self.try_hc(args).unwrap()
     }
 
-    /// Runs `hc`, retrying while a binary copied by a test is briefly held open by
+    /// Runs `oc`, retrying while a binary copied by a test is briefly held open by
     /// a process another test thread is starting ("text file busy").
     fn try_hc(&self, args: &[&str]) -> std::io::Result<Output> {
         let mut tries = 0;
@@ -120,7 +120,7 @@ impl Session {
         }
     }
 
-    /// Runs `hc` with `input` piped into it.
+    /// Runs `oc` with `input` piped into it.
     pub fn hc_input(&self, args: &[&str], input: &[u8]) -> Output {
         let mut cmd = self.cmd();
         cmd.args(args).stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
@@ -135,18 +135,18 @@ impl Session {
 
     /// Runs a command that must succeed and returns its JSON stdout.
     pub fn json(&self, args: &[&str]) -> Value {
-        let out = self.hc(&[&["--json"], args].concat());
-        assert!(out.status.success(), "hc {args:?} failed: {}\n{}", out.status, String::from_utf8_lossy(&out.stderr));
+        let out = self.oc(&[&["--json"], args].concat());
+        assert!(out.status.success(), "oc {args:?} failed: {}\n{}", out.status, String::from_utf8_lossy(&out.stderr));
         serde_json::from_slice(&out.stdout)
-            .unwrap_or_else(|e| panic!("hc {args:?}: bad json ({e}): {}", String::from_utf8_lossy(&out.stdout)))
+            .unwrap_or_else(|e| panic!("oc {args:?}: bad json ({e}): {}", String::from_utf8_lossy(&out.stdout)))
     }
 
     /// Runs a command that must fail; returns (exit code, JSON error from stderr).
     pub fn err(&self, args: &[&str]) -> (i32, Value) {
-        let out = self.hc(args);
-        assert!(!out.status.success(), "hc {args:?} unexpectedly succeeded");
+        let out = self.oc(args);
+        assert!(!out.status.success(), "oc {args:?} unexpectedly succeeded");
         let err = serde_json::from_slice(&out.stderr)
-            .unwrap_or_else(|e| panic!("hc {args:?}: bad json error ({e}): {}", String::from_utf8_lossy(&out.stderr)));
+            .unwrap_or_else(|e| panic!("oc {args:?}: bad json error ({e}): {}", String::from_utf8_lossy(&out.stderr)));
         (out.status.code().unwrap_or(-1), err)
     }
 
@@ -186,7 +186,7 @@ impl Drop for Session {
             let test = std::thread::current().name().unwrap_or("?").to_string();
             let note = format!("LEAK in {test}: pid {pid} ({}) still running after server stop\n", cmdline.trim());
             eprint!("{note}");
-            let log = std::fs::OpenOptions::new().create(true).append(true).open(test_tmp().join("hc-test-leaks.log"));
+            let log = std::fs::OpenOptions::new().create(true).append(true).open(test_tmp().join("oc-test-leaks.log"));
             let _ = log.and_then(|mut f| f.write_all(note.as_bytes()));
             unsafe { libc::kill(pid, libc::SIGKILL) };
             leaks.push(note);
@@ -251,7 +251,7 @@ fn procs_with(needle: &str) -> Vec<i32> {
 /// The env that points `local`'s core at a fake `ssh`: a target containing a host's name
 /// runs the remote command as that session's machine would (its own HOME and
 /// XDG dirs, `orbix-core` on PATH, nothing else from here); `nohc` is a
-/// machine without hc; anything else can't be reached. `otp-` targets need a
+/// machine without oc; anything else can't be reached. `otp-` targets need a
 /// login first (`<target> exit` asks for code 123456; ssh's master then lets
 /// later calls in); `noisy-` targets print a banner before anything. While
 /// `<local root>/down` exists, nothing can be reached. HC_TEST_SSH_DELAY
@@ -287,7 +287,7 @@ pub fn slow_runner() -> bool {
     std::env::var_os("HC_TEST_SLOW_RUNNER").is_some()
 }
 
-/// `hc run --bg <args>`: started, not waited on; returns the address.
+/// `oc run --bg <args>`: started, not waited on; returns the address.
 pub fn run(s: &Session, args: &[&str]) -> String {
     s.json(&[&["run", "--bg"], args].concat())["address"].as_str().unwrap().to_string()
 }
@@ -338,7 +338,7 @@ pub fn touch(s: &Session, name: &str) {
     std::fs::write(s.root.join(name), "").unwrap();
 }
 
-/// Writes hc to `to` as another build, the way an update brings one: on Linux
+/// Writes oc to `to` as another build, the way an update brings one: on Linux
 /// a copy is the same build, so the copy gets another linker build id.
 pub fn write_new_build(to: &std::path::Path) {
     let mut exe = std::fs::read(BIN).unwrap();

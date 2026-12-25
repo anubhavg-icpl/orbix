@@ -891,7 +891,7 @@ mod tests {
 
     #[test]
     fn stitch_guard_clears_stitching_and_busy_gate_on_drop() {
-        let dir = crate::test_tmp().join(format!("hc-stitch-guard-{}", crate::platform::random_hex()));
+        let dir = crate::test_tmp().join(format!("oc-stitch-guard-{}", crate::platform::random_hex()));
         let paths = crate::paths::Paths {
             socket: dir.join("core.sock"),
             holder_socket: dir.join("holder.sock"),
@@ -917,7 +917,7 @@ mod tests {
 
     #[test]
     fn cache_capture_skips_stale_sequence() {
-        let dir = crate::test_tmp().join(format!("hc-stitch-cache-{}", crate::platform::random_hex()));
+        let dir = crate::test_tmp().join(format!("oc-stitch-cache-{}", crate::platform::random_hex()));
         let paths = crate::paths::Paths {
             socket: dir.join("core.sock"),
             holder_socket: dir.join("holder.sock"),

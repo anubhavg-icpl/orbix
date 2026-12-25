@@ -7,7 +7,7 @@ bin=${1:?usage: mac-notarize signed-orbix-core}
 : "${APPLE_API_KEY_ID:?missing notary API key ID}"
 : "${APPLE_API_ISSUER:?missing notary API issuer}"
 umask 077
-work=$(mktemp -d "${TMPDIR:-/var/tmp}/hc-notary.XXXXXX")
+work=$(mktemp -d "${TMPDIR:-/var/tmp}/oc-notary.XXXXXX")
 trap 'rm -rf "$work"' EXIT
 trap 'exit 130' INT
 trap 'exit 143' TERM

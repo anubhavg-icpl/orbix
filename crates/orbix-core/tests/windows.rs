@@ -17,12 +17,12 @@ const BIN: &str = env!("CARGO_BIN_EXE_orbix-core");
 fn resume_helper_checks_the_account_profile_and_keeps_the_pane_environment() {
     let s = Session::new();
     let profile = PathBuf::from(std::env::var_os("USERPROFILE").unwrap());
-    let dir = profile.join(format!("hc-{}", s.name));
+    let dir = profile.join(format!("oc-{}", s.name));
     std::fs::create_dir(&dir).unwrap();
     let file = dir.join("resume-1-0123456789abcdef0123456789abcdef.json");
     let launch = json!({"argv": ["cmd.exe", "/d", "/c", "set USERPROFILE"], "cwd": s.root, "shell": []});
     std::fs::write(&file, serde_json::to_vec(&launch).unwrap()).unwrap();
-    let override_profile = r"C:\hc fixture\pane profile";
+    let override_profile = r"C:\oc fixture\pane profile";
     let out = Command::new(BIN).args(["__resume"]).arg(&file).env("USERPROFILE", override_profile).output().unwrap();
     std::fs::remove_dir_all(dir).unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -85,7 +85,7 @@ impl Session {
             });
         });
         let name = format!("test-{}-{}", std::process::id(), N.fetch_add(1, Ordering::Relaxed));
-        let root = std::env::temp_dir().join(format!("hc-{name}"));
+        let root = std::env::temp_dir().join(format!("oc-{name}"));
         let _ = std::fs::remove_dir_all(&root);
         std::fs::create_dir_all(&root).unwrap();
         LIVE.lock().unwrap().push((name.clone(), root.clone()));
@@ -232,7 +232,7 @@ fn ssh_auth_failure_points_to_keys_instead_of_repeating_login() {
         .unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&output.stderr)));
     assert_eq!(error["error"]["kind"], "needs_login", "{error}");
     let hint = error["error"]["hint"].as_str().unwrap();
-    assert!(hint.contains("keys or an agent") && !hint.contains("hc machine add"), "{hint}");
+    assert!(hint.contains("keys or an agent") && !hint.contains("oc machine add"), "{hint}");
 }
 
 #[test]
@@ -277,10 +277,10 @@ fn marked(file: &Path, mark: &str) -> bool {
     std::fs::read(file).unwrap().ends_with(mark.as_bytes())
 }
 
-/// An installed hc, with `hc.exe` linked to it.
+/// An installed oc, with `oc.exe` linked to it.
 fn installed(s: &Session) -> PathBuf {
     let exe = release(&s.root.join("inst"), "old-build");
-    std::fs::hard_link(&exe, s.root.join(r"inst\hc.exe")).unwrap();
+    std::fs::hard_link(&exe, s.root.join(r"inst\oc.exe")).unwrap();
     exe
 }
 
@@ -294,9 +294,9 @@ fn update_swaps_the_whole_release_while_its_terminals_run() {
     let exe = installed(&s);
     let run = hc_at(&s, &exe, &["run", "--bg", "ping", "-n", "120", "127.0.0.1"]);
     let t = serde_json::from_slice::<Value>(&run.stdout).unwrap()["address"].as_str().unwrap().to_string();
-    // Not hc's, even when named like hc's files: never cleaned up. An old
+    // Not oc's, even when named like oc's files: never cleaned up. An old
     // update's own leftover is.
-    let theirs = [s.root.join(r"inst\settings.old-backup"), s.root.join(r"inst\hc.exe.old-backup")];
+    let theirs = [s.root.join(r"inst\settings.old-backup"), s.root.join(r"inst\oc.exe.old-backup")];
     for f in &theirs {
         std::fs::write(f, "keep").unwrap();
     }
@@ -305,10 +305,10 @@ fn update_swaps_the_whole_release_while_its_terminals_run() {
     let new = release(&s.root.join("new"), "new-build");
     let out = hc_at(&s, &exe, &["update", "--from", new.to_str().unwrap()]);
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    assert!(theirs.iter().all(|f| f.is_file()), "update deleted a file that isn't hc's");
+    assert!(theirs.iter().all(|f| f.is_file()), "update deleted a file that isn't oc's");
     assert!(!leftover.exists(), "an old update's leftover stays");
     assert!(marked(&exe, "new-build"), "orbix-core.exe swapped");
-    assert!(marked(&s.root.join(r"inst\hc.exe"), "new-build"), "hc.exe follows it");
+    assert!(marked(&s.root.join(r"inst\oc.exe"), "new-build"), "oc.exe follows it");
     assert_eq!(s.json(&["get", &t])["state"], "live", "its terminal kept running");
 }
 
@@ -325,9 +325,9 @@ fn an_update_that_cannot_finish_puts_everything_back() {
     drop(held);
     assert!(!out.status.success(), "the update should have failed");
     assert!(marked(&exe, "old-build"), "orbix-core.exe back");
-    assert!(marked(&s.root.join(r"inst\hc.exe"), "old-build"), "hc.exe back");
+    assert!(marked(&s.root.join(r"inst\oc.exe"), "old-build"), "oc.exe back");
     assert!(s.root.join(r"inst\conpty\conpty.dll").is_file());
-    assert!(hc_at(&s, &exe, &["--version"]).status.success(), "hc still runs");
+    assert!(hc_at(&s, &exe, &["--version"]).status.success(), "oc still runs");
 }
 
 #[test]
@@ -439,12 +439,12 @@ fn pipe_shutdown_wakes_reads_even_when_none_was_pending() {
     }
 }
 
-/// `hc connect` fed by `stdin`, its output once it exits (or a failure after 20 s).
+/// `oc connect` fed by `stdin`, its output once it exits (or a failure after 20 s).
 fn connect_once(s: &Session, stdin: std::process::Stdio, input: Option<&str>) -> String {
     let mut child =
         cmd(&s.name, &s.root).arg("connect").stdin(stdin).stdout(std::process::Stdio::piped()).spawn().unwrap();
     if let Some(input) = input {
-        // Closed right after: `printf '%s\n' "$REQ" | hc connect`.
+        // Closed right after: `printf '%s\n' "$REQ" | oc connect`.
         std::io::Write::write_all(&mut child.stdin.take().unwrap(), input.as_bytes()).unwrap();
     }
     let pid = child.id();
@@ -452,7 +452,7 @@ fn connect_once(s: &Session, stdin: std::process::Stdio, input: Option<&str>) ->
     std::thread::spawn(move || tx.send(child.wait_with_output()));
     let Ok(out) = rx.recv_timeout(Duration::from_secs(20)) else {
         let _ = Command::new("taskkill").args(["/F", "/PID", &pid.to_string()]).output();
-        panic!("hc connect did not exit after its input ended");
+        panic!("oc connect did not exit after its input ended");
     };
     let out = out.unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -501,7 +501,7 @@ fn status_does_not_start_a_core() {
     let s = Session::new();
     let out = cmd(&s.name, &s.root).args(["server", "status"]).output().unwrap();
     assert!(!out.status.success());
-    assert!(String::from_utf8_lossy(&out.stderr).contains("hc server start"));
+    assert!(String::from_utf8_lossy(&out.stderr).contains("oc server start"));
     assert!(!s.root.join("state").exists(), "status created runtime state");
 }
 
@@ -607,7 +607,7 @@ fn registry_changes_after_start_are_seen_by_each_new_terminal() {
 
 #[test]
 fn a_core_that_would_die_at_ssh_logout_is_refused_not_started() {
-    // Cargo's job kills on close and won't let hc leave, like some ssh
+    // Cargo's job kills on close and won't let oc leave, like some ssh
     // sessions: there, logging out would end every terminal.
     let s = Session::new();
     let out = cmd(&s.name, &s.root).env("SSH_CONNECTION", "10.0.0.1 50000 10.0.0.2 22").args(["ls"]).output().unwrap();
@@ -768,7 +768,7 @@ fn the_folder_a_shell_moves_to_is_seen_and_a_lost_kept_shell_returns_there() {
     s.out(&["send", &cmd, &format!("cd /d \"{dir}\"")]);
     wait_until("cmd's folder", || cwd(&cmd).as_ref() == Some(&expected));
 
-    // PowerShell keeps its location to itself: hc's own shell tells Windows.
+    // PowerShell keeps its location to itself: oc's own shell tells Windows.
     let shell = s.bg(&["--keep"]);
     s.out(&["send", &shell, &format!("Set-Location '{dir}'")]);
     wait_until("PowerShell's folder", || cwd(&shell).as_ref() == Some(&expected));
@@ -818,7 +818,7 @@ fn a_terminal_started_from_inside_a_terminal_has_it_as_parent() {
 
 #[test]
 fn attach_types_into_the_program_and_detaches_on_its_key() {
-    // hc attach runs in a ConPTY console of its own, like over ssh.
+    // oc attach runs in a ConPTY console of its own, like over ssh.
     let s = Session::new();
     let inner = s.bg(&["cmd"]);
     s.shows(&inner, ">");
@@ -862,7 +862,7 @@ fn configured_shell_uses_argv_and_is_read_live_for_new_and_recovered_terminals()
     Command::new("taskkill").args(["/F", "/PID", &holder.to_string()]).output().unwrap();
     wait_until("configured keep replacement", || s.json(&["get", &t])["pid"].as_u64().is_some_and(|p| p != pid));
     s.shows(&t, "configured-recovery");
-    for (value, kind) in [("[]", "config"), (r#"["hc-missing-shell-24"]"#, "spawn_failed")] {
+    for (value, kind) in [("[]", "config"), (r#"["oc-missing-shell-24"]"#, "spawn_failed")] {
         std::fs::write(&config, format!("shell = {value}\n")).unwrap();
         let out = cmd(&s.name, &s.root).args(["run", "--bg"]).output().unwrap();
         assert!(!out.status.success());

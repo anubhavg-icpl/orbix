@@ -41,7 +41,7 @@ fn long_session_names_fit_in_a_socket_path_or_say_so() {
     s.env.push(("HC_SESSION".into(), "a".repeat(40)));
     let t = run(&s, &["sleep", "100"]);
     assert_eq!(s.json(&["get", &t])["state"], "live");
-    s.hc(&["server", "stop"]);
+    s.oc(&["server", "stop"]);
 
     let mut s = Session::new();
     s.env.push(("HC_SESSION".into(), "a".repeat(70)));
@@ -188,7 +188,7 @@ fn configured_shell_runs_its_arguments_and_leaves_explicit_programs_alone() {
     let t = run(&s, &["sh", "-c", "echo explicit-program"]);
     wait_until("explicit program", || text(&s, &t).contains("explicit-program"));
     assert!(!text(&s, &t).contains("configured-shell"));
-    for (value, kind) in [("[]", "config"), (r#"[""]"#, "config"), (r#"["hc-missing-shell-24"]"#, "spawn_failed")] {
+    for (value, kind) in [("[]", "config"), (r#"[""]"#, "config"), (r#"["oc-missing-shell-24"]"#, "spawn_failed")] {
         config(&s, &format!("shell = {value}"));
         assert_eq!(s.err(&["run", "--bg"]).1["error"]["kind"], kind);
     }

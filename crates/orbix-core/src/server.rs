@@ -263,7 +263,7 @@ async fn connection(core: Arc<Core>, read: platform::AsyncRead, mut write: Write
             Some(reply) => write.write_all(format!("{reply}\n").as_bytes()).await,
             None => Ok(()),
         };
-        // Even if the caller is gone: `hc server stop` typed in one of our
+        // Even if the caller is gone: `oc server stop` typed in one of our
         // terminals ends its own caller before the reply.
         handled.after(&core);
         wrote?;
@@ -312,10 +312,10 @@ pub(crate) async fn network_hello(
         let err = crate::rpc::RpcError::new(
             "denied",
             format!(
-                "network member shares a core with SSH machine {ssh_name} on {}; run `hc machine rm --ssh {ssh_name}` on {} to switch",
+                "network member shares a core with SSH machine {ssh_name} on {}; run `oc machine rm --ssh {ssh_name}` on {} to switch",
                 core.info.name, core.info.name
             ),
-            format!("hc machine rm --ssh {ssh_name}"),
+            format!("oc machine rm --ssh {ssh_name}"),
         );
         let reply = serde_json::json!({"jsonrpc": "2.0", "id": message["id"], "error": err.to_json()});
         let _ = tx.write_all(format!("{reply}\n").as_bytes()).await;
@@ -695,7 +695,7 @@ async fn handle(
             None => Err(RpcError::new(
                 "needs_framed",
                 "attach needs a framed connection",
-                "send hello with framed: true first, or use `hc attach`",
+                "send hello with framed: true first, or use `oc attach`",
             )),
         },
         Ok(Some((to, params))) => crate::remote::forward_to(core, &to, method, params).await,
@@ -718,8 +718,8 @@ mod tests {
     #[tokio::test]
     async fn startup_skips_core_sockets_with_holder_names() -> io::Result<()> {
         let id = platform::random_hex();
-        let root = std::env::temp_dir().join(format!("hc-holder-alias-{id}"));
-        let stem = format!(r"\\.\pipe\hc-holder-alias-{id}");
+        let root = std::env::temp_dir().join(format!("oc-holder-alias-{id}"));
+        let stem = format!(r"\\.\pipe\oc-holder-alias-{id}");
         let paths = |suffix: &str| Paths {
             socket: format!("{stem}{suffix}.sock").into(),
             holder_socket: format!("{stem}{suffix}.holder.sock").into(),
@@ -752,7 +752,7 @@ mod tests {
 
     #[test]
     fn a_disk_under_another_machine_id_is_a_new_machine_without_the_old_ones_life() {
-        let dir = std::env::temp_dir().join(format!("hc-identity-{}", platform::random_hex()));
+        let dir = std::env::temp_dir().join(format!("oc-identity-{}", platform::random_hex()));
         std::fs::create_dir_all(dir.join("screens")).unwrap();
         let id = |m: Option<&str>| load_identity(&dir, m.map(String::from)).unwrap().id;
         let first = id(Some("a"));
@@ -779,7 +779,7 @@ mod tests {
 
     #[tokio::test]
     async fn committed_lifecycle_stop_still_signals_shutdown_after_peer_ends() {
-        let dir = crate::test_tmp().join(format!("hc-lifecycle-{}", platform::random_hex()));
+        let dir = crate::test_tmp().join(format!("oc-lifecycle-{}", platform::random_hex()));
         let paths = Paths {
             socket: dir.join("core.sock"),
             holder_socket: dir.join("holder.sock"),

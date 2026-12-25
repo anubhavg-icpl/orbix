@@ -14,7 +14,7 @@ use std::time::{Duration, Instant};
 
 pub(crate) const SHARED_CORE_ALPN: &[u8] = b"herdr-core/1";
 pub(crate) const NET_SYNC_ALPN: &[u8] = b"herdr-net/1";
-pub(crate) const KX_UPDATE: &str = "that device needs hc update";
+pub(crate) const KX_UPDATE: &str = "that device needs oc update";
 
 mod resolver;
 
@@ -656,7 +656,7 @@ mod tests {
 
         // Additive SSL_CERT_FILE bundle trusts an unpinned host signed by that CA,
         // while an explicit pin still overrides it.
-        let dir = crate::test_tmp().join(format!("hc-ca-bundle-{}", crate::platform::random_hex()));
+        let dir = crate::test_tmp().join(format!("oc-ca-bundle-{}", crate::platform::random_hex()));
         std::fs::create_dir_all(&dir).unwrap();
         let pem_path = dir.join("proxy-ca.pem");
         std::fs::write(&pem_path, ca_cert.pem()).unwrap();

@@ -19,7 +19,7 @@ pub fn holder_startup() {
         return;
     }
     let result = (|| {
-        // AppKit must discover the signed bundle, even when hc was invoked through an install symlink.
+        // AppKit must discover the signed bundle, even when oc was invoked through an install symlink.
         let exe = std::env::current_exe()?;
         let exe = exe.canonicalize().ok().filter(|p| super::macos_bundle::source_is_bundle(p)).unwrap_or(exe);
         let mut cmd = Command::new(exe);
@@ -27,7 +27,7 @@ pub fn holder_startup() {
         exec(cmd)
     })();
     if let Err(error) = result {
-        eprintln!("hc: cannot disclaim holder responsibility: {error}");
+        eprintln!("oc: cannot disclaim holder responsibility: {error}");
         std::process::exit(1);
     }
 }
@@ -44,9 +44,9 @@ fn exec_or_inherit(mut cmd: Command, disclaim: Option<Disclaim>) -> io::Result<(
     match disclaim {
         Some(disclaim) => {
             let error = exec_with(&cmd, disclaim).unwrap_err();
-            eprintln!("hc: responsibility disclaimer failed ({error}); using inherited responsibility");
+            eprintln!("oc: responsibility disclaimer failed ({error}); using inherited responsibility");
         }
-        None => eprintln!("hc: responsibility disclaimer unavailable; using inherited responsibility"),
+        None => eprintln!("oc: responsibility disclaimer unavailable; using inherited responsibility"),
     }
     Err(cmd.exec())
 }
@@ -117,13 +117,13 @@ mod tests {
 
     #[test]
     fn disclaimer_failure_falls_back_to_plain_exec() {
-        let error = exec_or_inherit(Command::new("/nonexistent/hc-disclaim-test"), Some(refuse)).unwrap_err();
+        let error = exec_or_inherit(Command::new("/nonexistent/oc-disclaim-test"), Some(refuse)).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::NotFound);
     }
 
     #[test]
     fn missing_spi_uses_the_previous_exec_path() {
-        let error = exec_or_inherit(Command::new("/nonexistent/hc-disclaim-test"), None).unwrap_err();
+        let error = exec_or_inherit(Command::new("/nonexistent/oc-disclaim-test"), None).unwrap_err();
         assert_eq!(error.kind(), io::ErrorKind::NotFound);
     }
 

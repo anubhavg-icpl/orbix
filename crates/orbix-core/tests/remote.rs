@@ -285,7 +285,7 @@ fn lists_only_the_requested_machine() {
     let list = s.json(&["ls", "--on", "rohan", "--all", "--label", "kind=job"]);
     assert_eq!(addresses(&list), [finished.as_str()]);
 
-    let table = s.hc(&["ls", "--all", "--on", "rohan", "--table"]);
+    let table = s.oc(&["ls", "--all", "--on", "rohan", "--table"]);
     assert!(table.status.success(), "{}", String::from_utf8_lossy(&table.stderr));
     let table = String::from_utf8(table.stdout).unwrap();
     assert!(table.contains(&live) && table.contains(&finished) && !table.contains("local"), "{table}");
@@ -367,7 +367,7 @@ fn terminals_on_another_machine_work_like_local_ones() {
     let w = s.json(&["wait", &done]);
     assert_eq!((w["terminal"].as_str(), w["exit_code"].as_i64()), (Some(done.as_str()), Some(3)), "{w}");
     // A restart there closes the line; a call right then waits for the redial.
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     assert!(text(&s, &t).contains("got-hello"), "no 'unreachable' in between");
     assert_eq!(s.json(&["kill", &t])["state"], "finished");
     s.json(&["rm", &t]);
@@ -505,7 +505,7 @@ fn a_child_on_another_machine_reports_back_to_its_parent() {
 
     let said = rohan.cmd().env("HC_TERMINAL_ID", "t1").args(["send", &parent_there, "hi-parent"]).output().unwrap();
     assert!(said.status.success(), "{}", String::from_utf8_lossy(&said.stderr));
-    wait_until("the child's message", || text(&s, &parent).contains(&format!("<hc from=\"{child}\">hi-parent</hc>")));
+    wait_until("the child's message", || text(&s, &parent).contains(&format!("<oc from=\"{child}\">hi-parent</oc>")));
 
     let other = run(&s, &["sh", "-c", &script(&s, "r state=idle; cat")]);
     let prefix = parent_there.split('/').next().unwrap();
@@ -514,7 +514,7 @@ fn a_child_on_another_machine_reports_back_to_its_parent() {
 
     touch(&s, "go");
     wait_until("the exit note", || {
-        text(&s, &parent).contains(&format!("<hc>{child} exited (exit 3). Read: hc read {child}</hc>"))
+        text(&s, &parent).contains(&format!("<oc>{child} exited (exit 3). Read: oc read {child}</oc>"))
     });
 }
 
@@ -525,7 +525,7 @@ fn a_send_from_a_plain_shell_on_another_machine_arrives_as_is() {
     wait_until("the agent reports", || get(&s, &agent)["reported"] == true);
     s.json(&["send", &agent, "hello-plain"]);
     wait_until("the text", || text(&s, &agent).contains("hello-plain"));
-    assert!(!text(&s, &agent).contains("<hc"), "a shell is not an agent: {}", text(&s, &agent));
+    assert!(!text(&s, &agent).contains("<oc"), "a shell is not an agent: {}", text(&s, &agent));
 }
 
 #[test]
@@ -575,7 +575,7 @@ fn a_remote_templates_readiness_wait_leaves_its_child_able_to_report_back() {
         let parent_there = get(&rohan, local)["parent"].as_str().unwrap().to_string();
         let said = rohan.cmd().env("HC_TERMINAL_ID", local).args(["send", &parent_there, name]).output().unwrap();
         assert!(said.status.success(), "{}", String::from_utf8_lossy(&said.stderr));
-        wait_until("child reports back", || text(&s, &parent).contains(&format!("<hc from=\"{child}\">{name}</hc>")));
+        wait_until("child reports back", || text(&s, &parent).contains(&format!("<oc from=\"{child}\">{name}</oc>")));
     }
 }
 
@@ -632,11 +632,11 @@ fn a_note_made_while_the_line_is_down_arrives_when_it_is_back() {
     let (rohan, s) = with_rohan_env(&[("HC_QUIET_MS", "0")]);
     let (parent, child) = parent_with_child_on_rohan(&s, &script(&s, "r state=working; w go; exit 4"));
     std::fs::write(s.root.join("down"), "").unwrap();
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     touch(&s, "go");
     wait_until("it exited there", || get(&rohan, "t1")["state"] == "finished");
-    rohan.hc(&["server", "restart"]); // the note is kept across a restart there too
+    rohan.oc(&["server", "restart"]); // the note is kept across a restart there too
     std::fs::remove_file(s.root.join("down")).unwrap();
     wait_until("the exit note", || text(&s, &parent).contains(&format!("{child} exited (exit 4)")));
 }
@@ -807,7 +807,7 @@ fn reconnect_preserves_a_viewers_scrollback() {
 
     let down = s.root.join("down");
     std::fs::write(&down, "").unwrap();
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     viewer.shows("[line lost]");
     assert_eq!(viewer.text(), before.replace("bottom-row", "[line lost]"));
@@ -827,7 +827,7 @@ fn a_viewer_rides_out_a_dropped_line_without_reattaching() {
     let mut v = Viewer::attach(&s, &t, 100, 30, json!({}));
     v.shows("ready");
     std::fs::write(s.root.join("down"), "").unwrap();
-    rohan.hc(&["server", "restart"]); // the line drops; the program keeps running there
+    rohan.oc(&["server", "restart"]); // the line drops; the program keeps running there
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     v.shows("lost"); // the viewer hears it, and stays open
     assert!(v.closed.is_none(), "the stream stays open while the line is down");
@@ -855,7 +855,7 @@ fn returning_viewers_keep_the_last_active_viewers_size() {
     wait_until("the visible viewer leads", || size() == (109, 33));
 
     std::fs::write(s.root.join("down"), "").unwrap();
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     std::fs::remove_file(s.root.join("down")).unwrap();
     wait_until("rohan back", || s.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
@@ -878,7 +878,7 @@ fn a_viewer_back_after_a_dropped_line_does_not_take_the_size() {
     wait_until("its latest size there", || size("t1") == (120, 40));
 
     std::fs::write(s.root.join("down"), "").unwrap();
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     let mut here = Viewer::attach(&rohan, "t1", 80, 24, json!({}));
     assert_eq!(size("t1"), (80, 24));
@@ -901,7 +901,7 @@ fn a_run_or_wait_there_rides_out_a_dropped_line() {
     let state = |s: &Session| s.json(&["machine", "ls"])["machines"][0]["state"].clone();
     let drop_line = || {
         std::fs::write(s.root.join("down"), "").unwrap();
-        rohan.hc(&["server", "restart"]);
+        rohan.oc(&["server", "restart"]);
         wait_until("rohan unreachable", || state(&s) == "unreachable");
         std::fs::remove_file(s.root.join("down")).unwrap();
     };
@@ -942,7 +942,7 @@ fn a_machine_that_drops_off_is_shown_not_waited_on_and_comes_back() {
     assert_eq!(s.json(&["machine", "ls"])["machines"][0]["state"], "connected");
 
     std::fs::write(s.root.join("down"), "").unwrap();
-    rohan.hc(&["server", "restart"]); // drops the line; the terminal keeps running there
+    rohan.oc(&["server", "restart"]); // drops the line; the terminal keeps running there
     wait_until("rohan unreachable", || s.json(&["machine", "ls"])["machines"][0]["state"] == "unreachable");
     let list = s.json(&["ls"]);
     assert_eq!(list["machines"][0]["state"], "unreachable", "{list}");

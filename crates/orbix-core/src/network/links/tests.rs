@@ -326,7 +326,7 @@ async fn remote_invite_rpc_allows_live_admin_and_denies_non_admin_and_demoted() 
         self_name: Some("desktop".into()),
     };
 
-    let tmp = crate::test_tmp().join(format!("hc-remote-invite-{}", crate::platform::random_hex()));
+    let tmp = crate::test_tmp().join(format!("oc-remote-invite-{}", crate::platform::random_hex()));
     std::fs::create_dir_all(&tmp).unwrap();
     let paths = crate::paths::Paths {
         socket: tmp.join("s.sock"),
@@ -567,7 +567,7 @@ async fn client_only_network_member_connects_and_keeps_line_after_stream_attempt
         self_name: Some("desktop".into()),
     };
 
-    let tmp = crate::test_tmp().join(format!("hc-client-only-{}", crate::platform::random_hex()));
+    let tmp = crate::test_tmp().join(format!("oc-client-only-{}", crate::platform::random_hex()));
     std::fs::create_dir_all(&tmp).unwrap();
     let paths = crate::paths::Paths {
         socket: tmp.join("s.sock"),

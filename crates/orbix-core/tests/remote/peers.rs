@@ -28,7 +28,7 @@ fn mutual_peer_names_follow_live_children() {
     assert_eq!(delayed["from"], "mbp/t1");
     let renamed = get(&b, "t2")["parent"].clone();
     let local = get(&a, "linux/t2")["parent"].clone();
-    b.hc(&["server", "restart"]);
+    b.oc(&["server", "restart"]);
     wait_until("reconnected", || a.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
     let after = get(&b, "t2")["parent"].clone();
     wait_until("localized mirror after restart", || {
@@ -45,7 +45,7 @@ fn mutual_peer_names_follow_live_children() {
     let state = get(&b, "t2")["state"].clone();
     b.json(&["machine", "rm", "mbp"]);
     assert_eq!(before, "mac/t1");
-    assert!(message.contains("<hc from=\"mac/t1\">hello</hc>"));
+    assert!(message.contains("<oc from=\"mac/t1\">hello</oc>"));
     assert_eq!(wait["children"][0]["terminal"], "linux/t2");
     assert_eq!(wait["ended"], false);
     assert_eq!(renamed, "mbp/t1");

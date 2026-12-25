@@ -66,7 +66,7 @@ fn holder_recaptures_login_environment_after_a_crash() {
     let mut s = ssh_session("export LOGIN_TEST=x\n");
     s.env.extend([("BIRTH_ONLY".into(), "inherited".into()), ("HC_HOLDER_GRACE_MS".into(), "100".into())]);
     s.json(&["server", "start"]);
-    let out = s.hc(&["exec", "printf '%s' \"$BIRTH_ONLY\""]);
+    let out = s.oc(&["exec", "printf '%s' \"$BIRTH_ONLY\""]);
     assert_eq!(out.stdout, b"inherited");
     let terminal = run(&s, &["sleep", "60"]);
     std::fs::write(s.root.join(".bash_profile"), "export LOGIN_TEST=y\n").unwrap();
@@ -78,7 +78,7 @@ fn holder_recaptures_login_environment_after_a_crash() {
             .is_ok_and(|status| status["pid"].as_i64() != Some(pid as i64))
     });
     assert_eq!(value(&s), "y");
-    let out = s.hc(&["exec", "printf '%s' \"${BIRTH_ONLY-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s' \"${BIRTH_ONLY-unset}\""]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(out.stdout, b"unset");
     s.json(&["kill", &terminal]);
@@ -92,7 +92,7 @@ fn ssh_session(profile: &str) -> Session {
 }
 
 fn value(s: &Session) -> String {
-    let out = s.hc(&["exec", "/bin/sh", "-c", "printf '%s' \"$LOGIN_TEST\""]);
+    let out = s.oc(&["exec", "/bin/sh", "-c", "printf '%s' \"$LOGIN_TEST\""]);
     assert!(out.status.success(), "{out:?}");
     String::from_utf8(out.stdout).unwrap()
 }
@@ -129,7 +129,7 @@ fn local_autostart_uses_login_exports_and_keeps_caller_tools_after_the_login_pat
     ]);
     let out = s.cmd().current_dir(&caller).arg("ls").output().unwrap();
     assert!(out.status.success(), "{out:?}");
-    let out = s.hc(&[
+    let out = s.oc(&[
         "exec",
         "printf '%s|%s|%s\n' \"$LOGIN_TEST\" \"${FOO_LEAK-unset}\" \"$PROFILE_CWD\"; onlycaller; collision",
     ]);
@@ -158,7 +158,7 @@ fn failing_login_profile_falls_back_and_logs_the_shell_and_reason() {
         ("PATH".into(), format!("{}:/usr/bin:/bin", s.root.display())),
     ]);
     assert_eq!(value(&s), "");
-    let out = s.hc(&["exec", "onlycaller"]);
+    let out = s.oc(&["exec", "onlycaller"]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(out.stdout, b"caller");
     let log = std::fs::read_to_string(s.root.join("state/orbix-core/test/core.log")).unwrap();
@@ -172,7 +172,7 @@ fn a_stale_login_capture_marker_does_not_block_a_new_start() {
     s.env.retain(|(key, _)| key != "SSH_CONNECTION");
     s.env.push(("HC_LOGIN_CAPTURE".into(), "stale".into()));
     s.json(&["server", "start"]);
-    let out = s.hc(&["exec", "printf '%s' \"${HC_LOGIN_CAPTURE-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s' \"${HC_LOGIN_CAPTURE-unset}\""]);
     assert_eq!(out.stdout, b"unset");
     s.json(&["server", "stop"]);
     assert_eq!(value(&s), "loaded");
@@ -213,8 +213,8 @@ fn systemd_autostart_overlays_login_exports_on_the_user_manager_environment() {
     s.json(&["ls"]);
     let pid = s.json(&["server", "status"])["pid"].as_i64().unwrap();
     let cgroup = std::fs::read_to_string(format!("/proc/{pid}/cgroup")).unwrap();
-    assert!(cgroup.contains("/hc-serve-"), "{cgroup}");
-    let out = s.hc(&["exec", "env"]);
+    assert!(cgroup.contains("/oc-serve-"), "{cgroup}");
+    let out = s.oc(&["exec", "env"]);
     assert!(out.status.success(), "{out:?}");
     let env = String::from_utf8(out.stdout).unwrap();
     assert!(env.lines().any(|line| line == format!("{only}=manager")), "{env}");

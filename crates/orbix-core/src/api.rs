@@ -199,7 +199,7 @@ methods! { Ctx<'_>;
         "Snapshot of matching terminals, then every matching fact change in order (created, lost, restarted, keep, finished, removed, status, turn, title, labels, size, doc) as `event` notifications, `heartbeat` every 15 s, and `missed` + fresh snapshot for a subscriber that fell behind. Document-only subscriptions receive empty terminal snapshots.",
         errors ["not_found", "machine_unknown"];
     "machine.add" => machine_add, MachineAddParams => crate::machines::Machine,
-        "Add another machine: dial it over ssh, check that hc answers there, and keep it under a name.",
+        "Add another machine: dial it over ssh, check that oc answers there, and keep it under a name.",
         errors ["invalid_params", "name_taken", "already_added", "unreachable", "hc_missing", "incompatible", "denied"];
     "machine.list" => machine_list, Empty => MachineListResult,
         "The machines this core has added.",
@@ -237,7 +237,7 @@ fn record(core: Ctx<'_>, id: u32) -> Result<Terminal, RpcError> {
     let afar = from_afar(core);
     let st = core.lock();
     let mut t = st.reg.terminals.get(&id).cloned().ok_or_else(|| {
-        RpcError::new("not_found", format!("{} was removed", crate::terminals::address(id)), "see `hc ls --all`")
+        RpcError::new("not_found", format!("{} was removed", crate::terminals::address(id)), "see `oc ls --all`")
     })?;
     if afar && let Some(p) = &t.parent {
         t.parent = Some(crate::remote::stable_address(&st, p));
@@ -410,7 +410,7 @@ async fn terminal_rm(core: Ctx<'_>, p: TerminalParams) -> Result<RemoveResult, R
             return Err(RpcError::new(
                 "live",
                 format!("{} is still running", crate::terminals::address(id)),
-                format!("kill it first: hc kill {}", crate::terminals::address(id)),
+                format!("kill it first: oc kill {}", crate::terminals::address(id)),
             ));
         }
         core.remove(&mut st, id);
@@ -518,7 +518,7 @@ async fn terminal_attach(core: Ctx<'_>, p: AttachParams) -> Result<AttachResult,
         return Err(RpcError::new(
             "needs_framed",
             "attach needs a framed connection",
-            "send hello with framed: true first, or use `hc attach`",
+            "send hello with framed: true first, or use `oc attach`",
         ));
     };
     let id = resolve(core, &p.terminal)?;
@@ -741,7 +741,7 @@ async fn machine_add(core: Ctx<'_>, p: MachineAddParams) -> Result<crate::machin
     let text = |k: &str| hello["core"][k].as_str().unwrap_or_default().to_string();
     let id = text("id");
     if core.network().is_some_and(|net| net.has_core(&id)) {
-        return Err(RpcError::new("already_added", "that core already belongs to this network", "hc machine ls"));
+        return Err(RpcError::new("already_added", "that core already belongs to this network", "oc machine ls"));
     }
     let mut st = core.lock();
     let machine = crate::machines::Machine {
@@ -767,13 +767,13 @@ async fn machine_add(core: Ctx<'_>, p: MachineAddParams) -> Result<crate::machin
             return Err(RpcError::new(
                 "already_added",
                 format!("{} answers as {}'s core: it looks like a copy of {}", machine.target, m.name, m.name),
-                "on the copy, stop hc and delete its core.json in hc's state folder, then add it again",
+                "on the copy, stop oc and delete its core.json in oc's state folder, then add it again",
             ));
         }
         return Err(RpcError::new(
             "already_added",
             format!("that core is already added as {}", m.name),
-            format!("rename it: hc machine rename {} <name>", m.name),
+            format!("rename it: oc machine rename {} <name>", m.name),
         ));
     }
     st.machines.push(machine.clone());
@@ -792,7 +792,7 @@ fn require_local_network(core: Ctx<'_>, action: &str) -> Result<Arc<crate::netwo
         return Err(RpcError::new("denied", format!("{action} from this core's console"), ""));
     }
     core.network().ok_or_else(|| {
-        RpcError::new("unavailable", "this core is not connected to a network", "hc login, hc join, or hc network new")
+        RpcError::new("unavailable", "this core is not connected to a network", "oc login, oc join, or oc network new")
     })
 }
 
@@ -803,7 +803,7 @@ fn require_invite_network(
     let denied = || RpcError::new("denied", format!("{action} from this core's console or a live network admin"), "");
     let peer = if from_afar(core) { Some(core.peer.filter(|p| p.is_live_admin()).ok_or_else(denied)?) } else { None };
     let net = core.network().ok_or_else(|| {
-        RpcError::new("unavailable", "this core is not connected to a network", "hc login, hc join, or hc network new")
+        RpcError::new("unavailable", "this core is not connected to a network", "oc login, oc join, or oc network new")
     })?;
     if peer.is_some_and(|p| !p.same_network(&net)) {
         return Err(denied());
@@ -920,7 +920,7 @@ async fn machine_rename(core: Ctx<'_>, p: MachineRenameParams) -> Result<crate::
         .position(|m| m.name == p.machine)
         .ok_or_else(|| crate::machines::unknown(&st.machines, &p.machine))?;
     if st.machines[i].is_network() {
-        return Err(RpcError::new("denied", "this machine's name comes from the network", "hc network status"));
+        return Err(RpcError::new("denied", "this machine's name comes from the network", "oc network status"));
     }
     if p.new_name != p.machine {
         free_name(core, &st, &p.new_name, Some(&st.machines[i].id))?;
@@ -940,7 +940,7 @@ async fn machine_rm(core: Ctx<'_>, p: MachineRmParams) -> Result<RemoveResult, R
     let net_member = match net.as_ref().filter(|_| !p.ssh_only) {
         Some(net) => match net.match_member(&p.machine) {
             Ok(found) => found,
-            Err(msg) => return Err(RpcError::invalid_params(msg).with_hint("see `hc machine ls`")),
+            Err(msg) => return Err(RpcError::invalid_params(msg).with_hint("see `oc machine ls`")),
         },
         None => None,
     };
@@ -963,7 +963,7 @@ async fn machine_rm(core: Ctx<'_>, p: MachineRmParams) -> Result<RemoveResult, R
             p.machine
         ))
         .with_hint(
-            "pass a key prefix to revoke the network device, or use `hc machine rm --ssh` to remove the SSH entry",
+            "pass a key prefix to revoke the network device, or use `oc machine rm --ssh` to remove the SSH entry",
         ));
     }
 

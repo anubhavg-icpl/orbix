@@ -21,16 +21,16 @@ pub struct Machine {
     #[serde(default)]
     pub via: bool,
     /// Short-lived (a sandbox for a task): clients may show it apart from the
-    /// machines that stay. hc treats it like any other.
+    /// machines that stay. oc treats it like any other.
     #[serde(default)]
     pub temporary: bool,
-    /// The hc session there (null: its default).
+    /// The oc session there (null: its default).
     pub session: Option<String>,
     /// The other core's permanent id.
     pub id: String,
     /// What that core calls itself (its hostname).
     pub host: String,
-    /// Its hc version when last seen.
+    /// Its oc version when last seen.
     pub version: String,
     /// Last observed systemd logout protection; null for old or unsupported cores.
     #[serde(default)]
@@ -51,10 +51,10 @@ impl Machine {
 }
 
 pub(crate) fn update_hint(name: &str, network: bool) -> String {
-    if network { "run `hc update` on that machine".into() } else { format!("hc machine update {name}") }
+    if network { "run `oc update` on that machine".into() } else { format!("oc machine update {name}") }
 }
 
-/// How hc gets there: `ssh <target> <line>`, or `<target> <line>` (`via`).
+/// How oc gets there: `ssh <target> <line>`, or `<target> <line>` (`via`).
 #[derive(Clone, Copy)]
 pub struct Reach<'a> {
     pub target: &'a str,
@@ -66,7 +66,7 @@ impl Reach<'_> {
     fn add(&self) -> String {
         match self.via {
             true => crate::platform::via_add_hint(self.target),
-            false => format!("hc machine add {}", self.target),
+            false => format!("oc machine add {}", self.target),
         }
     }
 
@@ -99,7 +99,7 @@ impl Reach<'_> {
 pub fn unknown(machines: &[Machine], name: &str) -> crate::rpc::RpcError {
     let names: Vec<&str> = machines.iter().map(|m| m.name.as_str()).collect();
     let hint = if names.is_empty() {
-        "no machines yet: hc machine add <ssh-target>".into()
+        "no machines yet: oc machine add <ssh-target>".into()
     } else {
         format!("machines: {}", names.join(", "))
     };
@@ -188,7 +188,7 @@ fn control_path(paths: &crate::paths::Paths, target: &str) -> std::path::PathBuf
 /// `$HC_SSH` in its place (tests), which takes only the target and the remote
 /// command. Only `login` creates the shared login: one made by the line (or
 /// an install) would end with it, and take every connection riding it along
-/// (an update restarting hc there ended its own upload that way).
+/// (an update restarting oc there ended its own upload that way).
 fn ssh(paths: &crate::paths::Paths, target: &str, extra: &[&str]) -> std::process::Command {
     if let Some(fake) = std::env::var_os("HC_SSH") {
         return std::process::Command::new(fake);
@@ -246,14 +246,14 @@ fn is_windows(target: &str) -> bool {
     WINDOWS.lock().unwrap_or_else(|p| p.into_inner()).iter().any(|t| t == target)
 }
 
-/// Where install.ps1 puts hc, from the home folder an ssh session starts in.
+/// Where install.ps1 puts oc, from the home folder an ssh session starts in.
 /// Not PATH: sessions riding a shared login keep the PATH from before an
 /// install. `.\` reads the same in cmd and PowerShell.
 const WINDOWS_HC: &str = r".\AppData\Local\Programs\orbix-core\orbix-core.exe";
 
 /// The pipe to the core there: `orbix-core connect`, found on PATH, else in
 /// ~/.local/bin. On Windows, whose shell may be cmd or PowerShell, one line
-/// both read alike; the installer put hc on PATH. Never prompts: a login a
+/// both read alike; the installer put oc on PATH. Never prompts: a login a
 /// person must type fails fast.
 fn pipe(
     paths: &crate::paths::Paths,
@@ -279,7 +279,7 @@ fn pipe(
     Ok(cmd)
 }
 
-/// What the pipe's line says when there is no hc there.
+/// What the pipe's line says when there is no oc there.
 const NOT_HERE: &str = "orbix-core is not installed here";
 
 fn unreachable(to: Reach, why: &str) -> RpcError {
@@ -394,8 +394,8 @@ async fn dial_once(
             if status == Some(127) || err.contains(NOT_HERE) {
                 return Err(RpcError::new(
                     "hc_missing",
-                    format!("hc is not installed on {target}"),
-                    format!("in a terminal, `{}` offers to copy this hc there", to.add()),
+                    format!("oc is not installed on {target}"),
+                    format!("in a terminal, `{}` offers to copy this oc there", to.add()),
                 ));
             }
             if wants_login(&err) {
@@ -422,7 +422,7 @@ async fn dial_once(
     match reply.get("error") {
         Some(e) if e["data"]["kind"] == "unsupported_generation" => Err(RpcError::new(
             "incompatible",
-            format!("hc on {target} speaks another protocol generation"),
+            format!("oc on {target} speaks another protocol generation"),
             format!("in a terminal, `{}` offers to update it", to.add()),
         )),
         Some(e) => Err(RpcError::from_json(e)),
@@ -490,9 +490,9 @@ fn run_raw(
     Ok(out)
 }
 
-/// Copies this very hc to `target` (same OS and CPU only), swaps it in at
-/// ~/.local/bin/orbix-core (adding `hc` beside it only if there is none),
-/// and restarts hc there in `session`, so terminals there keep running.
+/// Copies this very oc to `target` (same OS and CPU only), swaps it in at
+/// ~/.local/bin/orbix-core (adding `oc` beside it only if there is none),
+/// and restarts oc there in `session`, so terminals there keep running.
 /// Returns what the installed one says it is.
 pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) -> Result<String, RpcError> {
     check_target(to)?;
@@ -511,7 +511,7 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
     };
     if windows {
         if to.via {
-            return Err(RpcError::new("install_failed", format!("{target} runs Windows"), "install hc there yourself"));
+            return Err(RpcError::new("install_failed", format!("{target} runs Windows"), "install oc there yourself"));
         }
         WINDOWS.lock().unwrap_or_else(|p| p.into_inner()).push(target.to_string());
         return install_windows(paths, target, session);
@@ -523,13 +523,13 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
             "nothing was changed there",
         ));
     }
-    // Same OS and CPU: this very hc. Else this version's released build for it.
+    // Same OS and CPU: this very oc. Else this version's released build for it.
     let scratch = crate::releases::Scratch::new()?;
     let macos = there.starts_with("macos ");
     let bundle = !macos || run_there(paths, to, "id -u", b"")? != "0";
     let current = std::env::current_exe()
         .and_then(|path| path.canonicalize())
-        .map_err(|e| RpcError::internal(format!("cannot find this hc: {e}")))?;
+        .map_err(|e| RpcError::internal(format!("cannot find this oc: {e}")))?;
     let bin = if there == here && (bundle || !current.ends_with("Orbix Core.app/Contents/MacOS/orbix-core")) {
         current
     } else {
@@ -537,8 +537,8 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
         let not_released = |_| {
             RpcError::new(
                 "install_failed",
-                format!("{target} is {there}, and hc {version} has no release to download"),
-                "install hc there yourself",
+                format!("{target} is {there}, and oc {version} has no release to download"),
+                "install oc there yourself",
             )
         };
         let m = crate::releases::manifest(Some(version), &scratch.0).map_err(not_released)?;
@@ -552,14 +552,14 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
             "set -e; d=$HOME/.local/bin; mkdir -p \"$d\"; t=$(mktemp -d); trap \"rm -rf \\\"$t\\\"\" EXIT; \
              head -c {n} > \"$t/core.tar\"; [ $(wc -c < \"$t/core.tar\") -eq {n} ]; \
              tar -xf \"$t/core.tar\" -C \"$t\"; b=\"$t/Orbix Core.app/Contents/MacOS/orbix-core\"; \
-             \"$b\" --hc-install-bundle \"$b\" \"$d/orbix-core\"; \
+             \"$b\" --oc-install-bundle \"$b\" \"$d/orbix-core\"; \
              {session}\"$d/orbix-core\" server restart > /dev/null; \"$d/orbix-core\" --version"
         );
         return run_there(paths, to, &format!("sh -c '{script}'"), &exe);
     }
     let guard = if macos {
         "case $(readlink \"$d/orbix-core\" || true) in */Contents/MacOS/orbix-core) \
-         echo \"a bundled remote core needs a complete bundle; run hc update on that machine\" >&2; exit 5;; esac; "
+         echo \"a bundled remote core needs a complete bundle; run oc update on that machine\" >&2; exit 5;; esac; "
     } else {
         ""
     };
@@ -567,8 +567,8 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
     let script = format!(
         "set -e; d=$HOME/.local/bin; mkdir -p $d; {guard}rm -f $d/.orbix-core.new.*; t=$d/.orbix-core.new.$$; \
          head -c {n} > $t; [ $(($(wc -c < $t))) -eq {n} ] || {{ rm -f $t; echo \"the copy arrived incomplete\" >&2; exit 3; }}; \
-         chmod 755 $t; $t --version > /dev/null || {{ rm -f $t; echo \"this hc does not run there\" >&2; exit 4; }}; \
-         mv -f $t $d/orbix-core; command -v hc > /dev/null 2>&1 || [ -e $d/hc ] || ln -s orbix-core $d/hc; \
+         chmod 755 $t; $t --version > /dev/null || {{ rm -f $t; echo \"this oc does not run there\" >&2; exit 4; }}; \
+         mv -f $t $d/orbix-core; command -v oc > /dev/null 2>&1 || [ -e $d/oc ] || ln -s orbix-core $d/oc; \
          {session}$d/orbix-core server restart > /dev/null; $d/orbix-core --version"
     );
     run_there(paths, to, &format!("sh -c '{script}'"), &exe)
@@ -601,22 +601,22 @@ fn install_payload(bin: &Path, scratch: &Path) -> Result<(Vec<u8>, bool), RpcErr
 
 /// Windows there: this version's release zip and the installer go to its
 /// home folder, and the installer runs from them (no download there). It
-/// swaps an hc already there the planned way, so its terminals keep running.
+/// swaps an oc already there the planned way, so its terminals keep running.
 fn install_windows(paths: &crate::paths::Paths, target: &str, session: Option<&str>) -> Result<String, RpcError> {
     let scratch = crate::releases::Scratch::new()?;
     let version = env!("CARGO_PKG_VERSION");
     let m = crate::releases::manifest(Some(version), &scratch.0).map_err(|_| {
         RpcError::new(
             "install_failed",
-            format!("{target} runs Windows, and hc {version} has no release to download"),
-            "install hc there yourself",
+            format!("{target} runs Windows, and oc {version} has no release to download"),
+            "install oc there yourself",
         )
     })?;
     let zip = crate::releases::fetch(&m, "windows-x86_64", &scratch.0)?;
-    let script = scratch.0.join("hc-install.ps1");
+    let script = scratch.0.join("oc-install.ps1");
     std::fs::write(&script, include_str!("../../../distribution/install.ps1"))
         .map_err(|e| RpcError::internal(e.to_string()))?;
-    std::fs::copy(&zip, scratch.0.join("hc-install.zip")).map_err(|e| RpcError::internal(e.to_string()))?;
+    std::fs::copy(&zip, scratch.0.join("oc-install.zip")).map_err(|e| RpcError::internal(e.to_string()))?;
     let mut scp = std::process::Command::new("scp");
     scp.arg("-q");
     #[cfg(unix)]
@@ -624,13 +624,13 @@ fn install_windows(paths: &crate::paths::Paths, target: &str, session: Option<&s
         .arg(format!("ControlPath={}", control_path(paths, target).display()))
         .args(["-o", "ControlMaster=no"]);
     scp.args(["-o", "BatchMode=yes", "-o", "ConnectTimeout=10"]);
-    scp.arg(scratch.0.join("hc-install.zip")).arg(&script).arg(format!("{target}:"));
+    scp.arg(scratch.0.join("oc-install.zip")).arg(&script).arg(format!("{target}:"));
     let to = Reach { target, via: false };
     let out = scp.output().map_err(|e| unreachable(to, &format!("cannot run scp: {e}")))?;
     if !out.status.success() {
         return Err(RpcError::new(
             "install_failed",
-            format!("copying hc to {target}: {}", String::from_utf8_lossy(&out.stderr).trim()),
+            format!("copying oc to {target}: {}", String::from_utf8_lossy(&out.stderr).trim()),
             "nothing was changed there",
         ));
     }
@@ -639,7 +639,7 @@ fn install_windows(paths: &crate::paths::Paths, target: &str, session: Option<&s
     run_there(
         paths,
         to,
-        &format!("powershell -NoProfile -ExecutionPolicy Bypass -File hc-install.ps1 hc-install.zip{session}"),
+        &format!("powershell -NoProfile -ExecutionPolicy Bypass -File oc-install.ps1 oc-install.zip{session}"),
         b"",
     )?;
     run_there(paths, to, &format!("{WINDOWS_HC} --version"), b"")

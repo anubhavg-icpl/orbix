@@ -55,10 +55,10 @@ fn fresh_restart_replaces_the_base_without_losing_live_programs() {
     s.env.retain(|(key, _)| key != "NO_COLOR" && key != "FOO");
     let probe = "printf '%s|%s' \"${NO_COLOR-unset}\" \"${FOO-unset}\"";
     s.json(&["server", "restart"]);
-    assert_eq!(String::from_utf8_lossy(&s.hc(&["exec", probe]).stdout), "1|dirty");
+    assert_eq!(String::from_utf8_lossy(&s.oc(&["exec", probe]).stdout), "1|dirty");
     s.json(&["server", "restart", "--fresh"]);
     assert_ne!(s.json(&["server", "status"])["pid"], core_pid);
-    assert_eq!(String::from_utf8_lossy(&s.hc(&["exec", probe]).stdout), "unset|unset");
+    assert_eq!(String::from_utf8_lossy(&s.oc(&["exec", probe]).stdout), "unset|unset");
     assert_eq!(get(&s, &t)["pid"], pid);
 }
 
@@ -69,7 +69,7 @@ fn fresh_restart_without_a_running_core_uses_the_caller_environment() {
     saved_restart(&s);
     s.env.retain(|(key, _)| key != "FOO");
     s.json(&["server", "restart", "--fresh"]);
-    let out = s.hc(&["exec", "printf '%s' \"${FOO-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s' \"${FOO-unset}\""]);
     assert!(out.status.success());
     assert_eq!(String::from_utf8_lossy(&out.stdout), "unset");
 }
@@ -98,7 +98,7 @@ fn a_holder_winning_the_restart_race_restores_the_callers_environment() {
             .is_ok_and(|status| status["pid"] != core_pid)
     });
     assert_eq!(get(&s, &t)["pid"], pid);
-    let out = s.hc(&["exec", "printf '%s|%s' \"$HC_RESTART_VALUE\" \"$HC_CALLER_ONLY\""]);
+    let out = s.oc(&["exec", "printf '%s|%s' \"$HC_RESTART_VALUE\" \"$HC_CALLER_ONLY\""]);
     assert!(out.status.success());
     assert_eq!(String::from_utf8_lossy(&out.stdout), "|fresh");
 }
@@ -116,7 +116,7 @@ fn the_install_restart_starts_a_missing_core_without_the_callers_environment() {
     s.env.push(("FOO_LEAK".into(), "1".into()));
     script_restart(&s);
     let probe = "printf '%s|%s' \"${FOO_LEAK-unset}\" \"$HOME\"";
-    let out = s.hc(&["exec", probe]);
+    let out = s.oc(&["exec", probe]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(String::from_utf8_lossy(&out.stdout), format!("unset|{}", s.root.display()));
 }
@@ -130,7 +130,7 @@ fn the_install_restart_keeps_a_running_cores_environment() {
     s.env.push(("FOO_LEAK".into(), "1".into()));
     script_restart(&s);
     assert_ne!(s.json(&["server", "status"])["pid"], core_pid);
-    let out = s.hc(&["exec", "printf '%s|%s' \"${FOO_KEPT-unset}\" \"${FOO_LEAK-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s|%s' \"${FOO_KEPT-unset}\" \"${FOO_LEAK-unset}\""]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "1|unset");
 }
 
@@ -152,7 +152,7 @@ fn fresh_restart_refuses_a_core_without_environment_handoff_support() {
         line.clear();
         assert_eq!(reader.read_line(&mut line).unwrap(), 0, "the older core must keep running");
     });
-    let out = s.hc(&["server", "restart", "--fresh"]);
+    let out = s.oc(&["server", "restart", "--fresh"]);
     assert!(!out.status.success());
     assert!(String::from_utf8_lossy(&out.stderr).contains("--fresh needs a newer running core"));
     server.join().unwrap();
@@ -166,7 +166,7 @@ fn fresh_restart_refuses_an_in_progress_handoff_without_a_socket() {
     std::fs::create_dir_all(&state).unwrap();
     let lock = std::fs::File::create(state.join("core.lock")).unwrap();
     assert!(orbix_core::platform::try_lock(&lock));
-    let out = s.hc(&["server", "restart", "--fresh"]);
+    let out = s.oc(&["server", "restart", "--fresh"]);
     drop(lock);
     assert!(!out.status.success(), "{out:?}");
     assert!(String::from_utf8_lossy(&out.stderr).contains("starting or restarting"), "{out:?}");
@@ -209,7 +209,7 @@ fn inherited_drive_entries_do_not_break_saving_or_restoring_environment() {
         wait_until("raw-environment core starts or exits", || core.try_wait().unwrap().is_some() || s.connect_ok());
         assert!(core.try_wait().unwrap().is_none(), "a raw inherited entry must not panic startup");
         if restore {
-            let out = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+            let out = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
             assert_eq!(String::from_utf8_lossy(&out.stdout), "saved");
             s.json(&["server", "stop"]);
         } else {
@@ -217,7 +217,7 @@ fn inherited_drive_entries_do_not_break_saving_or_restoring_environment() {
             wait_until("raw-environment core exits", || core.try_wait().unwrap().is_some());
             s.env.retain(|(key, _)| key != "HC_RESTART_VALUE");
             s.env.push(("HC_RESTART_VALUE".into(), "caller".into()));
-            let out = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+            let out = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
             assert_eq!(String::from_utf8_lossy(&out.stdout), "saved");
         }
         assert!(core.wait().unwrap().success());
@@ -291,7 +291,7 @@ fn a_core_started_directly_restores_the_snapshot_before_adopting_holders() {
         .spawn()
         .unwrap();
     wait_until("the directly started core", || s.connect_ok());
-    let out = s.hc(&["exec", "printf '%s|%s' \"$HC_RESTART_VALUE\" \"${HC_HOLDER_ONLY-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s|%s' \"$HC_RESTART_VALUE\" \"${HC_HOLDER_ONLY-unset}\""]);
     let holder = run(&s, &["sleep", "100"]);
     assert_eq!(get(&s, &holder)["state"], "live");
     if cfg!(target_os = "linux") {
@@ -346,7 +346,7 @@ fn invalid_or_stale_snapshots_leave_the_fresh_environment_intact() {
         s.env.retain(|(key, _)| key != "HC_RESTART_VALUE");
         s.env.push(("HC_RESTART_VALUE".into(), "fresh".into()));
         s.json(&["server", "start"]);
-        let out = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+        let out = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
         assert!(out.status.success(), "{bad}: {out:?}");
         assert_eq!(String::from_utf8_lossy(&out.stdout), "fresh", "{bad}");
         if bad == "directory" {
@@ -430,7 +430,7 @@ fn sigterm_leaves_no_environment_for_the_next_fresh_start() {
     s.env.retain(|(key, _)| key != "HC_RESTART_VALUE");
     s.env.push(("HC_RESTART_VALUE".into(), "fresh".into()));
     s.json(&["server", "start"]);
-    let out = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+    let out = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "fresh");
 }
 
@@ -440,7 +440,7 @@ fn sigterm_leaves_no_environment_for_the_next_fresh_start() {
 fn a_program_gets_no_display_whose_server_is_gone() {
     let mut s = Session::new();
     s.env.push(("DISPLAY".into(), ":99999".into()));
-    let out = s.hc(&["exec", "echo \"[${DISPLAY-unset}]\""]);
+    let out = s.oc(&["exec", "echo \"[${DISPLAY-unset}]\""]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "[unset]\n", "the dead display was handed out");
 }
 
@@ -449,6 +449,6 @@ fn a_program_gets_no_display_whose_server_is_gone() {
 fn a_display_on_another_machine_stays() {
     let mut s = Session::new();
     s.env.push(("DISPLAY".into(), "otherhost:0".into()));
-    let out = s.hc(&["exec", "echo \"[${DISPLAY-unset}]\""]);
+    let out = s.oc(&["exec", "echo \"[${DISPLAY-unset}]\""]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "[otherhost:0]\n");
 }

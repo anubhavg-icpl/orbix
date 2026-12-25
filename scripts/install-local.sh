@@ -12,10 +12,10 @@ if [ "$(uname -s)" = Darwin ]; then
   rm -rf "$app"
   sh scripts/mac-bundle target/release/orbix-core "$app"
   bash scripts/mac-sign "$app"
-  "$app/Contents/MacOS/orbix-core" --hc-install-bundle "$app/Contents/MacOS/orbix-core" "$bin/orbix-core"
+  "$app/Contents/MacOS/orbix-core" --oc-install-bundle "$app/Contents/MacOS/orbix-core" "$bin/orbix-core"
 else
   install -m 755 target/release/orbix-core "$bin/orbix-core.new"
   mv -f "$bin/orbix-core.new" "$bin/orbix-core"
 fi
-[ -e "$bin/hc" ] || [ -L "$bin/hc" ] || ln -s orbix-core "$bin/hc"
+[ -e "$bin/oc" ] || [ -L "$bin/oc" ] || ln -s orbix-core "$bin/oc"
 sh scripts/restart-core.sh "$bin/orbix-core"

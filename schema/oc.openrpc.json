@@ -565,7 +565,7 @@
             "type": "string"
           },
           "session": {
-            "description": "The hc session there (null: its default).",
+            "description": "The oc session there (null: its default).",
             "type": [
               "string",
               "null"
@@ -577,11 +577,11 @@
           },
           "temporary": {
             "default": false,
-            "description": "Short-lived (a sandbox for a task): clients may show it apart from the\nmachines that stay. hc treats it like any other.",
+            "description": "Short-lived (a sandbox for a task): clients may show it apart from the\nmachines that stay. oc treats it like any other.",
             "type": "boolean"
           },
           "version": {
-            "description": "Its hc version when last seen.",
+            "description": "Its oc version when last seen.",
             "type": "string"
           },
           "via": {
@@ -686,7 +686,7 @@
             ]
           },
           "session": {
-            "description": "The hc session there (null: its default).",
+            "description": "The oc session there (null: its default).",
             "type": [
               "string",
               "null"
@@ -718,11 +718,11 @@
           },
           "temporary": {
             "default": false,
-            "description": "Short-lived (a sandbox for a task): clients may show it apart from the\nmachines that stay. hc treats it like any other.",
+            "description": "Short-lived (a sandbox for a task): clients may show it apart from the\nmachines that stay. oc treats it like any other.",
             "type": "boolean"
           },
           "version": {
-            "description": "Its hc version when last seen.",
+            "description": "Its oc version when last seen.",
             "type": "string"
           },
           "via": {
@@ -1680,7 +1680,7 @@
             "type": "array"
           },
           "installed_by": {
-            "description": "The package manager this hc came from (homebrew, nix, mise, or\nsystem package manager): it updates hc, `hc update` won't.\nNull for a replaceable plain install.",
+            "description": "The package manager this oc came from (homebrew, nix, mise, or\nsystem package manager): it updates oc, `oc update` won't.\nNull for a replaceable plain install.",
             "type": [
               "string",
               "null"
@@ -2126,7 +2126,7 @@
     }
   },
   "info": {
-    "description": "Terminal runtime for coding agents. JSON-RPC 2.0, one message per line on the hc socket (or framed after `hello`). Protocol generation 1. Errors carry a stable `data.kind`.",
+    "description": "Terminal runtime for coding agents. JSON-RPC 2.0, one message per line on the oc socket (or framed after `hello`). Protocol generation 1. Errors carry a stable `data.kind`.",
     "license": {
       "name": "Apache-2.0"
     },
@@ -2838,11 +2838,11 @@
           }
         },
         {
-          "description": "Working directory (default: where hc runs; through the API, the core's;\nwith --on, that machine's home).",
+          "description": "Working directory (default: where oc runs; through the API, the core's;\nwith --on, that machine's home).",
           "name": "cwd",
           "required": false,
           "schema": {
-            "description": "Working directory (default: where hc runs; through the API, the core's;\nwith --on, that machine's home).",
+            "description": "Working directory (default: where oc runs; through the API, the core's;\nwith --on, that machine's home).",
             "type": [
               "string",
               "null"
@@ -2956,11 +2956,11 @@
           }
         },
         {
-          "description": "Run it on another machine (see `hc machine ls`); its address is `machine/t7`.",
+          "description": "Run it on another machine (see `oc machine ls`); its address is `machine/t7`.",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "Run it on another machine (see `hc machine ls`); its address is `machine/t7`.",
+            "description": "Run it on another machine (see `oc machine ls`); its address is `machine/t7`.",
             "type": [
               "string",
               "null"
@@ -3125,11 +3125,11 @@
           }
         },
         {
-          "description": "List terminals on another machine (see `hc machine ls`).",
+          "description": "List terminals on another machine (see `oc machine ls`).",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "List terminals on another machine (see `hc machine ls`).",
+            "description": "List terminals on another machine (see `oc machine ls`).",
             "type": [
               "string",
               "null"
@@ -4748,11 +4748,11 @@
           }
         },
         {
-          "description": "Working directory (default: where hc runs; through the API, the core's;\nwith --on, that machine's home).",
+          "description": "Working directory (default: where oc runs; through the API, the core's;\nwith --on, that machine's home).",
           "name": "cwd",
           "required": false,
           "schema": {
-            "description": "Working directory (default: where hc runs; through the API, the core's;\nwith --on, that machine's home).",
+            "description": "Working directory (default: where oc runs; through the API, the core's;\nwith --on, that machine's home).",
             "type": [
               "string",
               "null"
@@ -4797,11 +4797,11 @@
           }
         },
         {
-          "description": "Run it on another machine (see `hc machine ls`).",
+          "description": "Run it on another machine (see `oc machine ls`).",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "Run it on another machine (see `hc machine ls`).",
+            "description": "Run it on another machine (see `oc machine ls`).",
             "type": [
               "string",
               "null"
@@ -4893,11 +4893,11 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+          "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
           "name": "cwd",
           "required": false,
           "schema": {
-            "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+            "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
             "type": [
               "string",
               "null"
@@ -4933,11 +4933,11 @@
           }
         },
         {
-          "description": "On another machine (see `hc machine ls`).",
+          "description": "On another machine (see `oc machine ls`).",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "On another machine (see `hc machine ls`).",
+            "description": "On another machine (see `oc machine ls`).",
             "type": [
               "string",
               "null"
@@ -5011,11 +5011,11 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+          "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
           "name": "cwd",
           "required": false,
           "schema": {
-            "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+            "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
             "type": [
               "string",
               "null"
@@ -5032,11 +5032,11 @@
           }
         },
         {
-          "description": "On another machine (see `hc machine ls`).",
+          "description": "On another machine (see `oc machine ls`).",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "On another machine (see `hc machine ls`).",
+            "description": "On another machine (see `oc machine ls`).",
             "type": [
               "string",
               "null"
@@ -5131,11 +5131,11 @@
       "paramStructure": "by-name",
       "params": [
         {
-          "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+          "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
           "name": "cwd",
           "required": false,
           "schema": {
-            "description": "Where a relative path starts (default: where hc runs; through the API,\nthe core's; with --on, that machine's home).",
+            "description": "Where a relative path starts (default: where oc runs; through the API,\nthe core's; with --on, that machine's home).",
             "type": [
               "string",
               "null"
@@ -5155,11 +5155,11 @@
           }
         },
         {
-          "description": "On another machine (see `hc machine ls`).",
+          "description": "On another machine (see `oc machine ls`).",
           "name": "on",
           "required": false,
           "schema": {
-            "description": "On another machine (see `hc machine ls`).",
+            "description": "On another machine (see `oc machine ls`).",
             "type": [
               "string",
               "null"
@@ -5434,7 +5434,7 @@
       }
     },
     {
-      "description": "Add another machine: dial it over ssh, check that hc answers there, and keep it under a name.",
+      "description": "Add another machine: dial it over ssh, check that oc answers there, and keep it under a name.",
       "errors": [
         {
           "code": -32602,
@@ -5502,11 +5502,11 @@
           }
         },
         {
-          "description": "The hc session on that machine (default: its default).",
+          "description": "The oc session on that machine (default: its default).",
           "name": "session",
           "required": false,
           "schema": {
-            "description": "The hc session on that machine (default: its default).",
+            "description": "The oc session on that machine (default: its default).",
             "type": [
               "string",
               "null"
@@ -5526,12 +5526,12 @@
           }
         },
         {
-          "description": "Hide from interactive pickers and client sidebars (e.g. short-lived\nsandboxes). hc treats it like any other machine; remove it with\n`hc machine rm`.",
+          "description": "Hide from interactive pickers and client sidebars (e.g. short-lived\nsandboxes). oc treats it like any other machine; remove it with\n`oc machine rm`.",
           "name": "temporary",
           "required": false,
           "schema": {
             "default": false,
-            "description": "Hide from interactive pickers and client sidebars (e.g. short-lived\nsandboxes). hc treats it like any other machine; remove it with\n`hc machine rm`.",
+            "description": "Hide from interactive pickers and client sidebars (e.g. short-lived\nsandboxes). oc treats it like any other machine; remove it with\n`oc machine rm`.",
             "type": "boolean"
           }
         },

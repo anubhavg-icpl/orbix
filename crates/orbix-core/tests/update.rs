@@ -94,9 +94,9 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     let dir = s.root.join("bin");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::copy(BIN, dir.join("orbix-core")).unwrap();
-    std::os::unix::fs::symlink("orbix-core", dir.join("hc")).unwrap();
+    std::os::unix::fs::symlink("orbix-core", dir.join("oc")).unwrap();
     s.env.push(("PATH".into(), format!("{}:/usr/bin:/bin", dir.display())));
-    s.bin = dir.join("hc"); // run as `hc`, the way people do
+    s.bin = dir.join("oc"); // run as `oc`, the way people do
     s.json(&["server", "start"]);
     let t = run(&s, &["sh", "-c", "echo before; while read l; do echo got-$l; done"]);
     let pid = s.json(&["server", "status"])["pid"].clone();
@@ -112,15 +112,15 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let r: Value = serde_json::from_slice(&out.stdout).unwrap();
     let real = std::fs::canonicalize(dir.join("orbix-core")).unwrap(); // macOS: /var is /private/var
-    assert_eq!(r["path"], real.display().to_string(), "the file hc runs from, not the link: {r}");
-    assert!(r["was"].as_str().unwrap().starts_with("hc ") && r["now"].as_str().unwrap().starts_with("hc "), "{r}");
+    assert_eq!(r["path"], real.display().to_string(), "the file oc runs from, not the link: {r}");
+    assert!(r["was"].as_str().unwrap().starts_with("oc ") && r["now"].as_str().unwrap().starts_with("oc "), "{r}");
     assert_eq!(r["restarted"], true);
     assert_ne!(s.json(&["server", "status"])["pid"], pid, "a new core runs");
-    assert!(dir.join("hc").is_symlink(), "the link stays a link");
+    assert!(dir.join("oc").is_symlink(), "the link stays a link");
     s.json(&["send", &t, "after"]);
     wait_until("the terminal still answers", || text(&s, &t).contains("got-after"));
     let probe = "printf 'ENV:%s|%s|%s\\n' \"${NO_COLOR-unset}\" \"$HC_SESSION_VALUE\" \"${HC_UPDATER_ONLY-unset}\"";
-    let out = s.hc(&["run", "sh", "-c", probe]);
+    let out = s.oc(&["run", "sh", "-c", probe]);
     assert!(out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("ENV:unset|original|unset"), "{out:?}");
     let stream = orbix_core::platform::connect(&s.socket()).unwrap();
@@ -138,7 +138,7 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     });
 
     let older = s.root.join("older");
-    std::fs::write(&older, "#!/bin/sh\necho 'hc 0.0.1'\n").unwrap();
+    std::fs::write(&older, "#!/bin/sh\necho 'oc 0.0.1'\n").unwrap();
     std::fs::set_permissions(&older, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
     let (_, e) = s.err(&["--json", "update", "--from", older.to_str().unwrap()]);
     assert_eq!(e["error"]["kind"], "refused", "never older by accident: {e}");
@@ -157,15 +157,15 @@ fn running_the_new_binary_with_from_itself_updates_installed_hc_or_refuses() {
     let mut s = Session::new();
     let fake_bin = s.root.join("fake-bin");
     std::fs::create_dir_all(&fake_bin).unwrap();
-    let unrelated_path = fake_bin.join("hc");
-    std::fs::write(&unrelated_path, "#!/bin/sh\necho not-hc\n").unwrap();
+    let unrelated_path = fake_bin.join("oc");
+    std::fs::write(&unrelated_path, "#!/bin/sh\necho not-oc\n").unwrap();
     std::fs::set_permissions(&unrelated_path, PermissionsExt::from_mode(0o755)).unwrap();
     s.env.push(("PATH".into(), format!("{}:/usr/bin:/bin", fake_bin.display())));
 
     let installed_dir = s.root.join(".local/bin");
     std::fs::create_dir_all(&installed_dir).unwrap();
-    let unrelated_local = installed_dir.join("hc");
-    std::fs::write(&unrelated_local, "#!/bin/sh\necho also-not-hc\n").unwrap();
+    let unrelated_local = installed_dir.join("oc");
+    std::fs::write(&unrelated_local, "#!/bin/sh\necho also-not-oc\n").unwrap();
     std::fs::set_permissions(&unrelated_local, PermissionsExt::from_mode(0o755)).unwrap();
 
     let staged = s.root.join("new/orbix-core");
@@ -173,12 +173,12 @@ fn running_the_new_binary_with_from_itself_updates_installed_hc_or_refuses() {
     std::fs::copy(BIN, &staged).unwrap();
     s.bin = staged.clone();
 
-    // Case 1: no running core and no real hc in $HOME/.local/bin -> refuses (never overwrites --from or unrelated hc).
+    // Case 1: no running core and no real oc in $HOME/.local/bin -> refuses (never overwrites --from or unrelated oc).
     let (_, refused) = s.err(&["--json", "update", "--from", staged.to_str().unwrap()]);
     assert_eq!(refused["error"]["kind"], "refused", "{refused}");
     assert!(refused["error"]["message"].as_str().unwrap().contains("refusing to replace it in place"), "{refused}");
-    assert_eq!(std::fs::read_to_string(&unrelated_path).unwrap(), "#!/bin/sh\necho not-hc\n");
-    assert_eq!(std::fs::read_to_string(&unrelated_local).unwrap(), "#!/bin/sh\necho also-not-hc\n");
+    assert_eq!(std::fs::read_to_string(&unrelated_path).unwrap(), "#!/bin/sh\necho not-oc\n");
+    assert_eq!(std::fs::read_to_string(&unrelated_local).unwrap(), "#!/bin/sh\necho also-not-oc\n");
 
     // Case 2: a core runs from a custom folder -> redirects via the running core's exe, restarts from it,
     // and deleting --from afterward does not break spawning new terminals.
@@ -195,17 +195,17 @@ fn running_the_new_binary_with_from_itself_updates_installed_hc_or_refuses() {
     assert_eq!(updated["restarted"], true, "{updated}");
     assert_ne!(updated["pid"], pid_before);
     assert!(staged.is_file(), "source file must remain intact");
-    assert_eq!(std::fs::read_to_string(&unrelated_path).unwrap(), "#!/bin/sh\necho not-hc\n");
-    assert_eq!(std::fs::read_to_string(&unrelated_local).unwrap(), "#!/bin/sh\necho also-not-hc\n");
+    assert_eq!(std::fs::read_to_string(&unrelated_path).unwrap(), "#!/bin/sh\necho not-oc\n");
+    assert_eq!(std::fs::read_to_string(&unrelated_local).unwrap(), "#!/bin/sh\necho also-not-oc\n");
 
     std::fs::remove_file(&staged).unwrap();
     s.bin = custom;
-    let run_out = s.hc(&["run", "sh", "-c", "echo after-delete"]);
+    let run_out = s.oc(&["run", "sh", "-c", "echo after-delete"]);
     assert!(run_out.status.success(), "{}", String::from_utf8_lossy(&run_out.stderr));
     assert!(String::from_utf8_lossy(&run_out.stdout).contains("after-delete"));
     s.json(&["server", "stop"]);
 
-    // Case 3: core stopped, real hc exists in $HOME/.local/bin -> updates that binary and starts core from it.
+    // Case 3: core stopped, real oc exists in $HOME/.local/bin -> updates that binary and starts core from it.
     let installed = installed_dir.join("orbix-core");
     std::fs::copy(BIN, &installed).unwrap();
     std::fs::copy(BIN, &staged).unwrap();
@@ -215,7 +215,7 @@ fn running_the_new_binary_with_from_itself_updates_installed_hc_or_refuses() {
     assert_eq!(updated["restarted"], false, "{updated}");
     std::fs::remove_file(&staged).unwrap();
     s.bin = installed;
-    let run_out = s.hc(&["run", "sh", "-c", "echo after-stopped-update"]);
+    let run_out = s.oc(&["run", "sh", "-c", "echo after-stopped-update"]);
     assert!(run_out.status.success(), "{}", String::from_utf8_lossy(&run_out.stderr));
     assert!(String::from_utf8_lossy(&run_out.stdout).contains("after-stopped-update"));
 }

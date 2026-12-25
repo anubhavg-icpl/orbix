@@ -17,7 +17,7 @@ fn a_machine_is_added_renamed_kept_and_forgotten() {
     assert_eq!((&added["via"], &added["temporary"]), (&json!(false), &json!(false)), "ssh, kept: {added}");
 
     s.json(&["machine", "rename", "rohan", "vps"]);
-    s.hc(&["server", "restart"]);
+    s.oc(&["server", "restart"]);
     let machines = s.json(&["machine", "ls"])["machines"].clone();
     assert_eq!((machines[0]["name"].as_str(), machines.as_array().unwrap().len()), (Some("vps"), 1), "{machines}");
 
@@ -291,8 +291,8 @@ exec {ssh} rohan '{core} connect'
                 r#"#!/bin/sh
 for arg do
   case "$arg" in
-    */hc-install.zip) [ "$(cat "$arg")" = 'windows test build' ] || exit 1; zip=yes;;
-    */hc-install.ps1) [ -s "$arg" ] || exit 1; script=yes;;
+    */oc-install.zip) [ "$(cat "$arg")" = 'windows test build' ] || exit 1; zip=yes;;
+    */oc-install.ps1) [ -s "$arg" ] || exit 1; script=yes;;
   esac
 done
 [ "$zip:$script" = yes:yes ] || exit 1
@@ -336,12 +336,12 @@ fn a_failed_windows_probe_keeps_the_original_posix_error() {
 
 #[test]
 fn a_machine_shows_the_version_its_line_last_saw() {
-    // Updated there since it was added (hc machine update, or by hand).
+    // Updated there since it was added (oc machine update, or by hand).
     let rohan = Session::new();
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("rohan", &rohan)]));
     s.json(&["machine", "add", "rohan"]);
-    s.hc(&["server", "stop"]);
+    s.oc(&["server", "stop"]);
     let saved = s.root.join("state/orbix-core/test/machines.json");
     let stale = std::fs::read_to_string(&saved).unwrap().replace(env!("CARGO_PKG_VERSION"), "0.0.1");
     std::fs::write(&saved, stale).unwrap();
@@ -359,7 +359,7 @@ fn another_session_on_the_same_box_is_another_machine() {
     let other = s.json(&["machine", "add", "rohan", "--session", "scratch", "--name", "rohan-scratch"]);
     s.json(&["machine", "rm", "rohan-scratch"]); // else its line starts that core again
     // A dial already on its way when the machine was removed can still start
-    // that core (the fake ssh's `hc connect` outlives it): stop until none comes back.
+    // that core (the fake ssh's `oc connect` outlives it): stop until none comes back.
     let stop = || {
         let out = rohan.cmd().env("HC_SESSION", "scratch").args(["server", "stop"]).output().unwrap();
         serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap()["stopped"] == true
@@ -410,10 +410,10 @@ fn a_box_that_asks_for_a_code_is_added_from_a_terminal() {
     assert_eq!(s.json(&["machine", "ls"])["machines"][0]["name"], "otp-rohan");
 
     // The login lapses and the line drops: the line waits for a person.
-    // (Connected first: the line's first dial is what starts hc there.)
+    // (Connected first: the line's first dial is what starts oc there.)
     wait_until("connected", || s.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
     std::fs::remove_file(s.root.join("otp-ok")).unwrap();
-    rohan.hc(&["server", "restart"]);
+    rohan.oc(&["server", "restart"]);
     wait_until("needs login", || s.json(&["machine", "ls"])["machines"][0]["state"] == "needs_login");
     let before = std::fs::read_to_string(&attempts).unwrap();
     std::thread::sleep(std::time::Duration::from_millis(600));
@@ -427,7 +427,7 @@ fn a_box_that_asks_for_a_code_is_added_from_a_terminal() {
 #[test]
 fn a_box_without_hc_gets_this_one_when_you_say_yes() {
     let mut bare = Session::new();
-    bare.bin = bare.root.join("bin/orbix-core"); // nothing there: no hc on that box
+    bare.bin = bare.root.join("bin/orbix-core"); // nothing there: no oc on that box
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("bare", &bare)]));
     let (_, piped) = s.err(&["--json", "machine", "add", "bare"]);
@@ -439,12 +439,12 @@ fn a_box_without_hc_gets_this_one_when_you_say_yes() {
     s.json(&["send", &t, "y"]);
     wait_until("added", || text(&s, &t).contains("added-0"));
     bare.bin = bare.root.join(".local/bin/orbix-core");
-    assert!(bare.bin.exists() && bare.root.join(".local/bin/hc").exists(), "installed, with hc beside it");
+    assert!(bare.bin.exists() && bare.root.join(".local/bin/oc").exists(), "installed, with oc beside it");
     wait_until("connected", || s.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
 
     let before = bare.json(&["server", "status"])["pid"].clone();
     let updated = s.json(&["machine", "update", "bare"]);
-    assert!(updated["version"].as_str().is_some_and(|v| v.starts_with("hc ")), "{updated}");
+    assert!(updated["version"].as_str().is_some_and(|v| v.starts_with("oc ")), "{updated}");
     assert_ne!(bare.json(&["server", "status"])["pid"], before, "its core restarted on the new binary");
     wait_until("connected again", || s.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
 }
@@ -453,9 +453,9 @@ fn a_box_without_hc_gets_this_one_when_you_say_yes() {
 fn a_machine_reached_through_any_command_works_like_one_over_ssh() {
     let rohan = Session::new();
     let mut bare = Session::new();
-    bare.bin = bare.root.join("bin/orbix-core"); // no hc there
+    bare.bin = bare.root.join("bin/orbix-core"); // no oc there
     let s = Session::new();
-    // The fake ssh stands in for a provider's own command; hc's ssh is not involved.
+    // The fake ssh stands in for a provider's own command; oc's ssh is not involved.
     let (_, command) = fake_ssh(&s, &[("rohan", &rohan), ("bare", &bare)]);
     let via = format!("{command} rohan");
     let (_, nameless) = s.err(&["--json", "machine", "add", "--via", &via]);
@@ -464,16 +464,16 @@ fn a_machine_reached_through_any_command_works_like_one_over_ssh() {
     let added = s.json(&["machine", "add", "--via", &via, "--name", "box", "--temp"]);
     let reach = |m: &serde_json::Value| (m["target"].clone(), m["via"].clone(), m["temporary"].clone());
     assert_eq!(reach(&added), (json!(via), json!(true), json!(true)), "{added}");
-    let out = s.hc(&["exec", "--on", "box", "echo", "hi there"]);
+    let out = s.oc(&["exec", "--on", "box", "echo", "hi there"]);
     assert_eq!(String::from_utf8_lossy(&out.stdout), "hi there\n");
-    s.hc(&["server", "restart"]);
+    s.oc(&["server", "restart"]);
     wait_until("back, as it was", || {
         let m = s.json(&["machine", "ls"])["machines"][0].clone();
         m["state"] == "connected" && reach(&m) == reach(&added)
     });
 
     // Some connection wrappers collapse all remote failures to exit code 1.
-    // A box without hc still gets this one through that command; --install approves the copy.
+    // A box without oc still gets this one through that command; --install approves the copy.
     let bare_via = format!("f() {{ {command} bare \"$@\" || exit 1; }}; f");
     let (_, missing) = s.err(&["--json", "machine", "add", "--via", &bare_via, "--name", "bare"]);
     assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");

@@ -54,7 +54,7 @@ fn an_old_retained_holder_restores_the_new_cores_environment_after_raw_restart()
     // A previous release that saves its environment hands "old-holder" on;
     // older ones give the new core the updater's "saved-core". Either way, the
     // raw restart below must keep what this core has now.
-    let before = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+    let before = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
     assert!(before.status.success(), "{before:?}");
     let expected = String::from_utf8_lossy(&before.stdout).into_owned();
     let reply = s.connect().call(1, "server.restart", serde_json::json!({}));
@@ -65,7 +65,7 @@ fn an_old_retained_holder_restores_the_new_cores_environment_after_raw_restart()
         orbix_core::client::call(&stream, "server.status", serde_json::json!({}))
             .is_ok_and(|status| status["pid"] != pid)
     });
-    let out = s.hc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
+    let out = s.oc(&["exec", "printf '%s' \"$HC_RESTART_VALUE\""]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(String::from_utf8_lossy(&out.stdout), expected);
     s.json(&["send", &terminal, "after"]);
@@ -82,9 +82,9 @@ fn install(s: &mut Session, bin: &std::path::Path) {
     s.bin = dir.join("orbix-core");
 }
 
-/// `hc run` as the old release starts things: it returned at once (no --bg then).
+/// `oc run` as the old release starts things: it returned at once (no --bg then).
 fn start(s: &Session, args: &[&str]) -> String {
-    let bg = String::from_utf8(s.hc(&["run", "--help"]).stdout).unwrap().contains("--bg");
+    let bg = String::from_utf8(s.oc(&["run", "--help"]).stdout).unwrap().contains("--bg");
     let run: &[&str] = if bg { &["run", "--bg"] } else { &["run"] };
     s.json(&[run, args].concat())["address"].as_str().unwrap().to_string()
 }
@@ -139,7 +139,7 @@ fn an_update_keeps_terminals_and_machines_running() {
     install(&mut rohan, &old);
     install(&mut s, &old);
     s.env.push(fake_ssh(&s, &[("rohan", &rohan)]));
-    let help = String::from_utf8(s.hc(&["--help"]).stdout).unwrap();
+    let help = String::from_utf8(s.oc(&["--help"]).stdout).unwrap();
     let machines = help.contains("machine add");
     let old_has_put = help.contains("put <t>");
 
@@ -158,7 +158,7 @@ fn an_update_keeps_terminals_and_machines_running() {
     // This machine updates; rohan stays on the old release.
     let old_pid = s.json(&["server", "status"])["pid"].clone();
     install(&mut s, &new);
-    s.hc(&["server", "restart"]);
+    s.oc(&["server", "restart"]);
     assert_ne!(s.json(&["server", "status"])["pid"], old_pid, "a new core runs");
     let t = get(&s, &live);
     assert_eq!((t["state"].as_str(), t["name"].as_str()), (Some("live"), Some("echo")), "{t}");
@@ -173,10 +173,10 @@ fn an_update_keeps_terminals_and_machines_running() {
         wait_until("the line to the old rohan", || s.json(&["machine", "ls"])["machines"][0]["state"] == "connected");
         s.json(&["send", t, "mixed"]);
         says(&s, t, "got-mixed");
-        if !String::from_utf8(rohan.hc(&["run", "--help"]).stdout).unwrap().contains("--bg") {
-            let out = String::from_utf8(s.hc(&["run", "--on", "rohan", "echo there"]).stdout).unwrap();
+        if !String::from_utf8(rohan.oc(&["run", "--help"]).stdout).unwrap().contains("--bg") {
+            let out = String::from_utf8(s.oc(&["run", "--on", "rohan", "echo there"]).stdout).unwrap();
             assert!(
-                out.contains("not waited on") && out.contains("hc machine update rohan"),
+                out.contains("not waited on") && out.contains("oc machine update rohan"),
                 "an older side's run is named: {out}"
             );
         }
@@ -188,10 +188,10 @@ fn an_update_keeps_terminals_and_machines_running() {
         }
         // Then rohan updates too, under its running terminal.
         install(&mut rohan, &new);
-        rohan.hc(&["server", "restart"]);
+        rohan.oc(&["server", "restart"]);
         wait_until("the line back", || {
             s.json(&["machine", "ls"])["machines"][0]["state"] == "connected"
-                && s.hc(&["--json", "send", t, "both"]).status.success()
+                && s.oc(&["--json", "send", t, "both"]).status.success()
         });
         says(&s, t, "got-both");
     }

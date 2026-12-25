@@ -59,8 +59,8 @@ impl Link {
         }
         let link = Self {
             dest: dest.to_path_buf(),
-            staged: dest.with_file_name(format!(".hc-link-{}", super::random_hex())),
-            backup: dest.with_file_name(format!(".hc-backup-{}", super::random_hex())),
+            staged: dest.with_file_name(format!(".oc-link-{}", super::random_hex())),
+            backup: dest.with_file_name(format!(".oc-backup-{}", super::random_hex())),
             existed: dest.symlink_metadata().is_ok(),
             published: false,
         };
@@ -238,12 +238,12 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
     let mut entries = Vec::new();
     if bundle(dest).is_none() {
         entries.push(dest.to_path_buf());
-        let hc = dest.with_file_name("hc");
-        let ours = hc.canonicalize().ok().is_some_and(|p| dest.canonicalize().ok().as_ref() == Some(&p));
+        let oc = dest.with_file_name("oc");
+        let ours = oc.canonicalize().ok().is_some_and(|p| dest.canonicalize().ok().as_ref() == Some(&p));
         let on_path =
-            std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("hc").exists()));
-        if ours || (hc.symlink_metadata().is_err() && !on_path) {
-            entries.push(hc);
+            std::env::var_os("PATH").is_some_and(|p| std::env::split_paths(&p).any(|d| d.join("oc").exists()));
+        if ours || (oc.symlink_metadata().is_err() && !on_path) {
+            entries.push(oc);
         }
     } else if dest != active.join(EXECUTABLE) {
         // Aliases to active survive swaps; only migrate aliases from older layouts.
@@ -255,7 +255,7 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
             dirs.extend(std::env::split_paths(&path));
         }
         for dir in dirs {
-            for name in ["orbix-core", "hc"] {
+            for name in ["orbix-core", "oc"] {
                 let entry = dir.join(name);
                 if entry.is_symlink() && entry.canonicalize().ok().as_deref() == Some(dest) && !entries.contains(&entry)
                 {
@@ -325,7 +325,7 @@ pub fn core_executable(exe: &Path) -> PathBuf {
 }
 
 pub fn installer_startup() -> bool {
-    if std::env::args_os().nth(1).as_deref() != Some(std::ffi::OsStr::new("--hc-install-bundle")) {
+    if std::env::args_os().nth(1).as_deref() != Some(std::ffi::OsStr::new("--oc-install-bundle")) {
         return false;
     }
     let args: Vec<_> = std::env::args_os().skip(2).collect();
@@ -337,7 +337,7 @@ pub fn installer_startup() -> bool {
         Err(io::Error::other("expected source executable and destination entry point"))
     };
     if let Err(error) = result {
-        eprintln!("hc: bundle install failed: {error}");
+        eprintln!("oc: bundle install failed: {error}");
         std::process::exit(1);
     }
     std::process::exit(0)
@@ -363,7 +363,7 @@ fn legacy_notice_once(state: &Path, out: &mut impl std::io::Write) {
     if super::private_dir(state).is_ok()
         && std::fs::OpenOptions::new().write(true).create_new(true).open(state.join("bundle-upgrade-notice")).is_ok()
     {
-        let _ = writeln!(out, "hc: run hc update to finish installing Orbix Core");
+        let _ = writeln!(out, "oc: run oc update to finish installing Orbix Core");
     }
 }
 
@@ -376,12 +376,12 @@ mod tests {
     use super::*;
     #[test]
     fn the_legacy_notice_reaches_stderr_once_even_before_the_core_has_started() {
-        let root = std::env::temp_dir().join(format!("hc-notice-{}", super::super::random_hex()));
+        let root = std::env::temp_dir().join(format!("oc-notice-{}", super::super::random_hex()));
         let state = root.join("state");
         let mut out = Vec::new();
         legacy_notice_once(&state, &mut out);
         legacy_notice_once(&state, &mut out);
-        assert_eq!(out, b"hc: run hc update to finish installing Orbix Core\n");
+        assert_eq!(out, b"oc: run oc update to finish installing Orbix Core\n");
         assert!(state.join("bundle-upgrade-notice").is_file());
         std::fs::remove_dir_all(root).unwrap();
     }
@@ -396,7 +396,7 @@ mod tests {
             "/bin/orbix-core",
             "/x.app/Contents/MacOS/orbix-core",
             "/x/Contents/MacOS/orbix-core",
-            "/Orbix Core.app/Contents/MacOS/hc",
+            "/Orbix Core.app/Contents/MacOS/oc",
         ] {
             assert!(bundle(Path::new(path)).is_none(), "{path}");
         }
@@ -437,7 +437,7 @@ mod tests {
     #[test]
     fn atomic_activation_preserves_old_inodes_and_recovers_interrupted_slots() {
         use std::os::unix::fs::MetadataExt;
-        let root = std::env::temp_dir().join(format!("hc-activation-{}", super::super::random_hex()));
+        let root = std::env::temp_dir().join(format!("oc-activation-{}", super::super::random_hex()));
         let active = root.join("active/Orbix Core.app");
         let versions = root.join("versions");
         let first = versions.join("first/Orbix Core.app");
@@ -468,7 +468,7 @@ mod tests {
 
     #[test]
     fn reclaim_keeps_live_bundles_and_removes_unused_ones() {
-        let root = std::env::temp_dir().join(format!("hc-previous-{}", super::super::random_hex()));
+        let root = std::env::temp_dir().join(format!("oc-previous-{}", super::super::random_hex()));
         let active = root.join("active/Orbix Core.app/Contents/MacOS");
         std::fs::create_dir_all(&active).unwrap();
         std::fs::create_dir_all(root.join("unused/Orbix Core.app")).unwrap();

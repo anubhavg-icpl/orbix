@@ -86,14 +86,14 @@ fn ls_table_overrides_piped_output_without_changing_json_defaults() {
     let s = Session::new();
     run(&s, &["--name", "table-probe", "--label", "where=workspace / terminal", "sleep", "100"]);
 
-    let table = s.hc(&["ls", "--table", "--label", "where=workspace / terminal"]);
-    assert!(table.status.success(), "hc ls --table: {}", String::from_utf8_lossy(&table.stderr));
+    let table = s.oc(&["ls", "--table", "--label", "where=workspace / terminal"]);
+    assert!(table.status.success(), "oc ls --table: {}", String::from_utf8_lossy(&table.stderr));
     let text = String::from_utf8(table.stdout).unwrap();
     assert!(!text.contains('\x1b'), "{text:?}");
     assert!(text.contains("NAME") && text.contains("table-probe") && text.contains("workspace / terminal"), "{text}");
 
     for args in [["ls"].as_slice(), &["ls", "--json"]] {
-        let output = s.hc(args);
+        let output = s.oc(args);
         assert!(output.status.success());
         let json: Value = serde_json::from_slice(&output.stdout).unwrap();
         assert_eq!(json["terminals"][0]["name"], "table-probe");
@@ -156,7 +156,7 @@ fn read_prints_plain_text_even_when_piped() {
     let s = Session::new();
     let t = run(&s, &["sh", "-c", "echo 'say \"hi\"'; echo second; sleep 100"]);
     wait_text(&s, &t, "second");
-    let out = String::from_utf8(s.hc(&["read", &t]).stdout).unwrap();
+    let out = String::from_utf8(s.oc(&["read", &t]).stdout).unwrap();
     assert!(out.starts_with("say \"hi\"\nsecond\n"), "{out:?}");
 }
 
@@ -413,7 +413,7 @@ fn restarting_waits_for_the_old_cores_lock_after_its_connection_closes() {
         std::thread::sleep(Duration::from_millis(400));
         drop(lock);
     });
-    let out = s.hc(&["server", "restart"]);
+    let out = s.oc(&["server", "restart"]);
     old.join().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     assert!(s.json(&["server", "status"])["pid"].as_u64().is_some());
@@ -473,7 +473,7 @@ fn a_failed_registry_write_does_not_hide_command_results() {
 fn server_stop_typed_inside_a_terminal_still_stops_the_core() {
     let s = Session::new();
     let core = status(&s)["pid"].as_i64().unwrap();
-    // Stopping ends this terminal, and with it the hc waiting for the reply.
+    // Stopping ends this terminal, and with it the oc waiting for the reply.
     run(&s, &["sh", "-c", &format!("{} server stop; sleep 100", s.bin.display())]);
     wait_until("core exits", || !pid_alive(core));
     let t = run(&s, &["sh", "-c", "echo again"]);

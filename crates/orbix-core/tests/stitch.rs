@@ -131,7 +131,7 @@ fn repainting_blocked_and_error_prompts_are_read_without_scrolling() {
         assert_eq!(r["why"], state, "{r}");
         assert!(elapsed < std::time::Duration::from_secs(1), "took {elapsed:?}");
         assert!(whole(r["text"].as_str().unwrap(), 10), "{r}");
-        let plain = String::from_utf8(s.hc(&["read", &t, "--lines", "30"]).stdout).unwrap();
+        let plain = String::from_utf8(s.oc(&["read", &t, "--lines", "30"]).stdout).unwrap();
         assert!(plain.contains(&format!("only its screen: it is {state}")), "{plain}");
         let after = screen(&s, &t);
         assert!(whole(&after, 10));
@@ -249,7 +249,7 @@ fn any_doubt_returns_the_plain_screen_marked_incomplete() {
         // Only "it's working" is worth waiting for: say so, and when.
         let working = flags == ["--working"];
         assert_eq!(r["why"].as_str(), working.then_some("working"), "{flags:?}: {r}");
-        let plain = String::from_utf8(s.hc(&["read", &t, "--lines", "200"]).stdout).unwrap();
+        let plain = String::from_utf8(s.oc(&["read", &t, "--lines", "200"]).stdout).unwrap();
         assert_eq!(plain.contains("read again once it stops"), working, "{flags:?}: {plain}");
         wait_until("still at the bottom", || screen(&s, &t).contains("line 050"));
     }

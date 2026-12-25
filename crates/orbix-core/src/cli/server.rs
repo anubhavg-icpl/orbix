@@ -1,4 +1,4 @@
-//! `hc server …`: starting, stopping and restarting the core.
+//! `oc server …`: starting, stopping and restarting the core.
 
 use super::*;
 
@@ -22,7 +22,7 @@ pub(super) enum ServerCmd {
 pub(super) fn restart(paths: &Paths, fresh: bool) -> Result<(), RpcError> {
     if fresh && std::env::var_os("HC_TERMINAL_ID").is_some() {
         eprintln!(
-            "hc: this shell carries Orbix's environment; run --fresh from a terminal outside Orbix or unset unwanted variables first"
+            "oc: this shell carries Orbix's environment; run --fresh from a terminal outside Orbix or unset unwanted variables first"
         );
     }
     let environment: std::collections::BTreeMap<_, _> =
@@ -30,7 +30,7 @@ pub(super) fn restart(paths: &Paths, fresh: bool) -> Result<(), RpcError> {
     let Some(stream) = client::connect_existing(paths) else {
         if fresh {
             crate::restart::prepare_start(paths, environment).map_err(|e| {
-                RpcError::new("unavailable", e.to_string(), "retry hc server restart --fresh once the core is running")
+                RpcError::new("unavailable", e.to_string(), "retry oc server restart --fresh once the core is running")
             })?;
         }
         return Ok(());
@@ -41,7 +41,7 @@ pub(super) fn restart(paths: &Paths, fresh: bool) -> Result<(), RpcError> {
             return Err(RpcError::new(
                 "refused",
                 "--fresh needs a newer running core",
-                "run hc update, then retry hc server restart --fresh",
+                "run oc update, then retry oc server restart --fresh",
             ));
         }
         json!({"environment": environment})

@@ -1,11 +1,11 @@
 #!/bin/sh
-# Installs orbix-core (hc), or updates it:
+# Installs orbix-core (oc), or updates it:
 #
 #   curl -fsSL https://releases.herdr.dev/core/install.sh | sh
 #
-# Into ~/.local/bin/orbix-core, with `hc` beside it only if no `hc` exists
-# (some window managers ship one). An hc that is already there is swapped
-# the planned way (hc update --from): running terminals keep running. One
+# Into ~/.local/bin/orbix-core, with `oc` beside it only if no `oc` exists
+# (some window managers ship one). An oc that is already there is swapped
+# the planned way (oc update --from): running terminals keep running. One
 # from a package manager is left to it. HC_VERSION=0.2.0 picks a version;
 # ORBIX_RELEASES_URL points elsewhere (tests).
 set -eu
@@ -14,7 +14,7 @@ releases=${ORBIX_RELEASES_URL:-https://releases.herdr.dev}
 bin=${HC_INSTALL_DIR:-$HOME/.local/bin}
 
 say() { printf '%s\n' "$*"; }
-fail() { say "hc: $*" >&2; exit 1; }
+fail() { say "oc: $*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1 || fail "needs $1"; }
 need curl
 need tar
@@ -22,7 +22,7 @@ need tar
 case "$(uname -s)" in
   Linux) os=linux ;;
   Darwin) os=macos ;;
-  *) fail "hc runs on Linux and macOS for now" ;;
+  *) fail "oc runs on Linux and macOS for now" ;;
 esac
 case "$(uname -m)" in
   x86_64 | amd64) arch=x86_64 ;;
@@ -61,17 +61,17 @@ case $url in
   "$releases"/*) download="$url?src=$src" ;;
   *) download=$url ;;
 esac
-curl -fsSL "$download" -o "$tmp/hc.tar.gz" || fail "download failed: $url"
-[ "$(sha256 "$tmp/hc.tar.gz")" = "$want" ] || fail "the download is damaged (checksum mismatch); try again"
-tar -xzf "$tmp/hc.tar.gz" -C "$tmp"
+curl -fsSL "$download" -o "$tmp/oc.tar.gz" || fail "download failed: $url"
+[ "$(sha256 "$tmp/oc.tar.gz")" = "$want" ] || fail "the download is damaged (checksum mismatch); try again"
+tar -xzf "$tmp/oc.tar.gz" -C "$tmp"
 core=$tmp/orbix-core
 if ! "$core" --version >/dev/null 2>&1; then
   # A noexec mount under the temp dir fails the check with EACCES, which is
   # not "cannot run here": stage on the destination filesystem and re-check.
   mkdir -p "$bin"
   core=$bin/orbix-core.staged
-  cp "$tmp/orbix-core" "$core" && chmod 755 "$core" || fail "cannot stage hc in $bin"
-  "$core" --version >/dev/null 2>&1 || fail "the downloaded hc does not run on this machine"
+  cp "$tmp/orbix-core" "$core" && chmod 755 "$core" || fail "cannot stage oc in $bin"
+  "$core" --version >/dev/null 2>&1 || fail "the downloaded oc does not run on this machine"
 fi
 # App completion must converge even before the first bundled release exists.
 if [ "${HC_BUNDLE_ONLY:-0}" = 1 ] && [ ! -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; then
@@ -91,37 +91,37 @@ if [ "$bundle" = 1 ] && [ -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; 
     installed=$("$bin/orbix-core" --version)
     candidate=$("$bundled" --version)
     awk -v old="$installed" -v new="$candidate" 'BEGIN {
-      sub(/^hc /, "", old); sub(/^hc /, "", new)
+      sub(/^oc /, "", old); sub(/^oc /, "", new)
       split(old, a, /[.-]/); split(new, b, /[.-]/)
       for (i=1; i<=3; i++) { if (a[i]+0 > b[i]+0) exit 1; if (a[i]+0 < b[i]+0) exit 0 }
-    }' || fail "$candidate is older than $installed; use hc update --from with --force to downgrade"
+    }' || fail "$candidate is older than $installed; use oc update --from with --force to downgrade"
   fi
   case "$releases" in
     https://releases.herdr.dev | https://releases.herdr.dev/)
       /usr/bin/codesign --verify --strict -R '=identifier "dev.herdr.core" and anchor apple generic and certificate leaf[subject.OU] = "2W9652Q7QR"' "$tmp/Orbix Core.app" || fail "not a signed Orbix release" ;;
   esac
-  "$bundled" --hc-install-bundle "$bundled" "$bin/orbix-core" || fail "installing Orbix Core.app failed"
+  "$bundled" --oc-install-bundle "$bundled" "$bin/orbix-core" || fail "installing Orbix Core.app failed"
   # A fresh install must not start a core (especially not a system/root core).
   if [ "$action" = updated ]; then
     "$bin/orbix-core" server restart >/dev/null || fail "restarting the core failed"
   fi
-  say "hc $version $action as Orbix Core.app. Recreate pre-update terminals if macOS privacy access is broken; running terminals were kept."
+  say "oc $version $action as Orbix Core.app. Recreate pre-update terminals if macOS privacy access is broken; running terminals were kept."
 elif [ -x "$bin/orbix-core" ]; then
   # Swapped the planned way, so its terminals keep running.
   "$bin/orbix-core" update --from "$core" >/dev/null || fail "updating $bin/orbix-core failed (see above)"
-  say "hc updated to $version."
+  say "oc updated to $version."
 else
   cp "$core" "$bin/orbix-core.new"
   chmod 755 "$bin/orbix-core.new"
   mv -f "$bin/orbix-core.new" "$bin/orbix-core"
-  say "hc $version installed into $bin/orbix-core."
+  say "oc $version installed into $bin/orbix-core."
 fi
-if ! command -v hc >/dev/null 2>&1 && [ ! -e "$bin/hc" ]; then
-  ln -s orbix-core "$bin/hc"
+if ! command -v oc >/dev/null 2>&1 && [ ! -e "$bin/oc" ]; then
+  ln -s orbix-core "$bin/oc"
 fi
 
 case ":$PATH:" in
   *":$bin:"*) ;;
-  *) say "Add $bin to your PATH to use hc." ;;
+  *) say "Add $bin to your PATH to use oc." ;;
 esac
-say "Agents: hc --skill. People: hc --help."
+say "Agents: oc --skill. People: oc --help."

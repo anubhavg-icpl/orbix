@@ -22,7 +22,7 @@ pub fn check_autostart() -> Result<(), RpcError> {
     Err(RpcError::new(
         "unavailable",
         message,
-        "open Orbix on that Windows machine, or run 'hc server start' there in a normal desktop terminal; then reconnect",
+        "open Orbix on that Windows machine, or run 'oc server start' there in a normal desktop terminal; then reconnect",
     ))
 }
 

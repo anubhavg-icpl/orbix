@@ -127,7 +127,7 @@ fn session(raw: Option<String>) -> Result<String, RpcError> {
 mod tests {
     #[test]
     fn only_a_missing_state_file_starts_fresh() {
-        let dir = std::env::temp_dir().join(format!("hc-state-test-{}", std::process::id()));
+        let dir = std::env::temp_dir().join(format!("oc-state-test-{}", std::process::id()));
         std::fs::create_dir_all(dir.join("unreadable.json")).unwrap();
         assert_eq!(super::read_state::<Vec<u32>>(&dir.join("missing.json")).unwrap(), Vec::<u32>::new());
         let err = super::read_state::<Vec<u32>>(&dir.join("unreadable.json")).unwrap_err();
