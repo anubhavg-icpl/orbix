@@ -64,12 +64,12 @@ export const lookPage = {
             .child(col().flex_1().border_r(1).border_color(t.border).child(lines(2)))
             .child(col().flex_1().child(lines(2)))));
     if (name === "terminals") {
-      const card = () => col().flex_1().rounded(4).border_1().border_color("#2c2f34").bg("#17191c").child(row().h(7).px(3).items_center().border_b(1).border_color("#25282c").child(line(14, "#5d6168")));
+      const card = () => col().flex_1().rounded(4).border_1().border_color("#4a0e1a").bg("#18060b").child(row().h(7).px(3).items_center().border_b(1).border_color("#3a0d17").child(line(14, "#9e5c67")));
       return frame(col())
-        .bg("#131619")
+        .bg("#100407")
         .p(4)
         .gap(4)
-        .child(row().h(10).gap(3).p(1).rounded(4).bg("#1d1f22").child(div().w(30).rounded(3).bg("#34373c").border_1().border_color("#4a4d53")).child(div().w(30)))
+        .child(row().h(10).gap(3).p(1).rounded(4).bg("#180509").child(div().w(30).rounded(3).bg("#360a13").border_1().border_color("#d90429")).child(div().w(30)))
         .child(row().flex_1().gap(4).child(card()).child(card()));
     }
     // A layout of the person's own: a plain frame.

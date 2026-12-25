@@ -5,15 +5,15 @@ import { h_flex } from "gpui-base";
 import { spaces, panes, run, theme, home, openOverlay, window as win } from "orbix";
 
 const C = {
-  tray: "#1d1f22",
+  tray: "#180509",
   // The shown tab stands out; a hovered one only hints, so the two never look alike.
-  tab: "#34373c",
-  tabEdge: "#4a4d53",
-  hover: "#ffffff07",
-  edge: "#383b40",
-  chip: "#252628",
-  text: "#e8e9eb",
-  dim: "#8b8f95",
+  tab: "#360a13",
+  tabEdge: "#7a1124",
+  hover: "#ff243812",
+  edge: "#4a0e1a",
+  chip: "#24070d",
+  text: "#fae2e6",
+  dim: "#b56b77",
 };
 
 function folder(cwd) {
@@ -39,7 +39,7 @@ function tile(t, p) {
     .h(26)
     .rounded(7)
     .border_1()
-    .border_color("#ffffff14")
+    .border_color("#ff243822")
     .bg(g?.tile ?? C.chip)
     .flex()
     .items_center()
@@ -128,7 +128,7 @@ export default class TerminalsBar extends View {
             .min_w(0)
             .gap(6)
             .truncate()
-            .child(div().flex_none().text_color(c.active ? C.text : "#c4c6ca").child(c.name))
+            .child(div().flex_none().text_color(c.active ? C.text : "#dba7af").child(c.name))
             .when(Boolean(where), (el) => el.child(div().truncate().text_color(C.dim).child(where))),
         );
     };

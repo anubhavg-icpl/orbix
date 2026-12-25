@@ -465,17 +465,17 @@ on any node, and the nearest node up the tree wins, so the root sets the
 layout's look and a block can differ:
 
 ```json
-{ "id": "root", "type": "row", "theme": "graphite", "colors": { "accent": "#a7b4c6" },
+{ "id": "root", "type": "row", "theme": "bloodhound", "colors": { "accent": "#d90429" },
   "font": "Geist Mono", "font_size": 15, "ui_font": "Geist",
   "terminal_padding": [10, 6], "terminal_opacity": 1, ... }
 ```
 
-- `theme`: `graphite`, `ink`, `moss` (dark), `paper` (light), or the name
+- `theme`: `bloodhound`, `graphite`, `ink`, `moss` (dark), `bloodhound-light`, `paper` (light), or the name
   of a file in `themes/`; or one for each appearance:
-  `"theme": { "light": "paper", "dark": "graphite" }` follows the system's
+  `"theme": { "light": "bloodhound-light", "dark": "bloodhound" }` follows the system's
   light or dark mode (or the person's `appearance`). `app.theme {name}`
   sets the half of the name's lightness. A layout without a theme shows
-  settings.json's theme, else graphite or paper. `colors` overrides any theme color by name (see
+  settings.json's theme, else bloodhound or bloodhound-light. `colors` overrides any theme color by name (see
   `theme()` below), for terminals and panels alike: overrides apply in
   both appearances, so name theme colors (`chrome`, `canvas`) rather than
   writing hex when a layout should work light and dark.

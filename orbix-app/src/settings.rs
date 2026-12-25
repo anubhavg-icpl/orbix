@@ -1,7 +1,7 @@
 //! Live settings and the resolved layout look, including persisted app zoom.
 //!
 //! A theme is a palette plus optional color overrides: a built-in preset
-//! (graphite, ink, moss, paper) or `themes/<name>.json`. Chrome colors are
+//! (bloodhound, bloodhound-light, graphite, ink, moss, paper) or `themes/<name>.json`. Chrome colors are
 //! derived from the palette (dark or light by its background), so every
 //! theme is consistent and overrides only need what they change.
 
@@ -26,6 +26,29 @@ struct Palette {
     /// them from ansi (yellow, red, blue). Idle is grey: it needs nobody.
     status: Option<[u32; 3]>,
 }
+
+const BLOODHOUND: Palette = Palette {
+    background: 0x100407,
+    foreground: 0xfae2e6,
+    selection: 0x4c0c17,
+    cursor: Some(0xff1a2d),
+    status: Some([0xff3b30, 0xff142a, 0xd90429]),
+    ansi: [
+        0x2b0810, 0xff1a2d, 0xc9183a, 0xff4d3d, 0xd90429, 0xb1060f, 0xe51937, 0xfae2e6, 0x9e5c67, 0xff4d5e, 0xe63946, 0xff6b5b, 0xff2438,
+        0xd91e36, 0xff5c6c, 0xfff0f2,
+    ],
+};
+const BLOODHOUND_LIGHT: Palette = Palette {
+    background: 0xfff5f6,
+    foreground: 0x2b060c,
+    selection: 0xf7c6ce,
+    cursor: Some(0xb1060f),
+    status: Some([0xc9183a, 0xd90429, 0x9e0518]),
+    ansi: [
+        0x2b060c, 0xc9182b, 0x9e0b22, 0xb82514, 0xb1060f, 0x8f0418, 0xa81028, 0x6e303a, 0x944852, 0xd90429, 0xb31227, 0xc92a18, 0xc40818,
+        0x9e0820, 0xb8142c, 0x1a0206,
+    ],
+};
 
 const DARK_STATUS: Option<[u32; 3]> = Some([0xe5c07b, 0xf0705f, 0x76a8ff]);
 
@@ -77,14 +100,16 @@ const PAPER: Palette = Palette {
     ],
 };
 
-pub const PRESETS: &[&str] = &["graphite", "ink", "moss", "paper"];
+pub const PRESETS: &[&str] = &["bloodhound", "bloodhound-light", "graphite", "ink", "moss", "paper"];
 
 /// The theme a layout without one shows, by appearance.
-pub const DEFAULT_DARK: &str = "graphite";
-pub const DEFAULT_LIGHT: &str = "paper";
+pub const DEFAULT_DARK: &str = "bloodhound";
+pub const DEFAULT_LIGHT: &str = "bloodhound-light";
 
 fn preset(name: &str) -> Option<&'static Palette> {
     match name {
+        "bloodhound" => Some(&BLOODHOUND),
+        "bloodhound-light" => Some(&BLOODHOUND_LIGHT),
         "graphite" => Some(&GRAPHITE),
         "ink" => Some(&INK),
         "moss" => Some(&MOSS),
@@ -736,7 +761,7 @@ pub fn path() -> std::path::PathBuf {
 
 thread_local! {
     static CURRENT: RefCell<(Rc<Settings>, Rc<Theme>)> =
-        RefCell::new((Rc::new(Settings::default()), Rc::new(resolve(&GRAPHITE, &BTreeMap::new()))));
+        RefCell::new((Rc::new(Settings::default()), Rc::new(resolve(&BLOODHOUND, &BTreeMap::new()))));
 }
 
 const ZOOM_MIN: f32 = 0.5;
@@ -949,7 +974,7 @@ pub fn set(s: Settings) -> bool {
     CURRENT.with(|c| {
         // Read the theme even when the settings are the same: its file may
         // have new colors under the same name.
-        let (p, mut colors) = palette(&s.theme).unwrap_or_else(|_| (GRAPHITE.clone(), BTreeMap::new()));
+        let (p, mut colors) = palette(&s.theme).unwrap_or_else(|_| (BLOODHOUND.clone(), BTreeMap::new()));
         colors.extend(s.colors.clone());
         let theme = resolve(&p, &colors);
         if *c.borrow().0 == s && *c.borrow().1 == theme {
@@ -1150,6 +1175,11 @@ mod tests {
         let light = contrast(&PAPER);
         let dark = contrast(&GRAPHITE);
         assert!(light >= dark, "light sidebar contrast {light:.2} is below dark {dark:.2}");
+        let blood_light = contrast(&BLOODHOUND_LIGHT);
+        let blood_dark = contrast(&BLOODHOUND);
+        assert!(blood_light >= blood_dark, "bloodhound-light contrast {blood_light:.2} is below dark {blood_dark:.2}");
+        assert_eq!(resolve(&BLOODHOUND, &BTreeMap::new())["accent"], "#d90429");
+        assert_eq!(resolve(&BLOODHOUND_LIGHT, &BTreeMap::new())["accent"], "#b1060f");
 
         let overrides = BTreeMap::from([("dim".into(), "#123456".into())]);
         assert_eq!(resolve(&PAPER, &overrides)["dim"], "#123456");
