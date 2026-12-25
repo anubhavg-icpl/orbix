@@ -1,8 +1,7 @@
 # Orbix app
 
 The Orbix 2 desktop app (`orbix-app`): a native GPUI client of
-[orbix-core](https://github.com/herdrdev/orbix-core). Can (`ogulcancelik`)
-maintains it.
+[orbix-core](https://github.com/herdrdev/orbix-core).
 
 If AGENTS.local.md exists, read it too: the maintainer's local rules.
 
@@ -15,16 +14,16 @@ before changing documented behavior.
 The mod API (`gpui-kit.d.ts` and `defaults/orbix.d.ts`) is locked in `api/` and
 `api/released/`. After adding to it, run `just api-update` so the new
 declarations show up in the PR diff; a breaking change fails the TypeScript
-compatibility check and needs Can's OK (`just api-bless`) before landing. Before
+compatibility check and needs the maintainer's OK (`just api-bless`) before landing. Before
 tagging a release, run `just api-bless` so shipped additions advance the
 `api/released/` compatibility floor (`just pre-release` fails if `api/released/`
 is behind `api/`).
 
-## Before you grow the app's core: ask Can
+## Before you grow the app's core: ask the maintainer
 
 The app's core (the model, machine layout documents, commands, and shared mod APIs)
 stays small; everything else is mods. Before adding anything to it, answer
-these three, then discuss with Can and wait for his go:
+these three, then discuss with the maintainer and wait for their go:
 
 1. Does the app itself act on it (it changes what the app does, not only
    how something looks)?
@@ -34,7 +33,7 @@ these three, then discuss with Can and wait for his go:
 
 If all three are no, it belongs in mods (their shared storage, their own
 code), even at the price of some repetition. Same for orbix-core: what the
-app asks of it goes through Can too.
+app asks of it goes through the maintainer too.
 
 `orbix-app --skill` prints the window manual in `src/SKILL.md`.
 Keep it current when changing agent-facing behavior.
@@ -91,9 +90,9 @@ down` when done.
 
 ## Contributing
 
-Work on a branch and open a pull request to `master`. CI must pass and Can
-approves; merges are squashed. Commit messages: lowercase conventional
-commits, single line, no AI co-author lines. Only Can releases (a `v*` tag, after `just api-bless` and `just pre-release`).
+Work on a branch and open a pull request to `master`. CI must pass and a
+maintainer approves; merges are squashed. Commit messages: lowercase conventional
+commits, single line, no AI co-author lines. Only maintainers release (a `v*` tag, after `just api-bless` and `just pre-release`).
 
 CHANGELOG.md: every release gets a `## [x.y.z] - YYYY-MM-DD` section
 (`### New` / `### Fixed`), written at release time from the commits since the

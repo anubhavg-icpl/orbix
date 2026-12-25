@@ -131,9 +131,9 @@ fn update_api_baseline() {
     println!("Updated api/gpui-kit.d.ts and api/orbix.d.ts");
 }
 
-/// Advances the locked compatibility floor in `api/released/` (requires Can's OK).
+/// Advances the locked compatibility floor in `api/released/` (requires the maintainer's OK).
 #[test]
-#[ignore = "writes api/released/ compatibility floor; run via `just api-bless` only with Can's OK"]
+#[ignore = "writes api/released/ compatibility floor; run via `just api-bless` only with the maintainer's OK"]
 fn bless_api_baseline() {
     let api_dir = repo_root().join("api");
     let released_dir = api_dir.join("released");

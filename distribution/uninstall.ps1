@@ -9,7 +9,6 @@ function Register-OrbixUninstall($Destination, $Version, $RegistryPath = $orbixU
     try {
         $key.SetValue('DisplayName', 'Orbix')
         $key.SetValue('DisplayVersion', $Version)
-        $key.SetValue('Publisher', 'Orbix, Inc.')
         $key.SetValue('InstallLocation', $Destination)
         $key.SetValue('DisplayIcon', '"' + (Join-Path $Destination 'orbix-app.exe') + '",0')
         $key.SetValue('UninstallString', $uninstall)
