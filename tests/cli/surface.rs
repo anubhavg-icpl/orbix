@@ -278,9 +278,9 @@ fn root_and_command_group_help_point_agents_to_plain_text_docs() {
     for args in [&["--help"][..], &["agent", "--help"][..]] {
         let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
             .args(args)
-            .env_remove("HERDR_SOCKET_PATH")
-            .env_remove("HERDR_CLIENT_SOCKET_PATH")
-            .env_remove("HERDR_ENV")
+            .env_remove("ORBIX_SOCKET_PATH")
+            .env_remove("ORBIX_CLIENT_SOCKET_PATH")
+            .env_remove("ORBIX_ENV")
             .output()
             .unwrap();
         assert!(output.status.success(), "herdr {} failed", args.join(" "));
@@ -325,9 +325,9 @@ fn subcommand_help_explains_automation_semantics_without_a_server() {
     for (args, expected) in cases {
         let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
             .args(*args)
-            .env_remove("HERDR_SOCKET_PATH")
-            .env_remove("HERDR_CLIENT_SOCKET_PATH")
-            .env_remove("HERDR_ENV")
+            .env_remove("ORBIX_SOCKET_PATH")
+            .env_remove("ORBIX_CLIENT_SOCKET_PATH")
+            .env_remove("ORBIX_ENV")
             .output()
             .unwrap();
         assert!(
@@ -404,7 +404,7 @@ fn agent_cli_rejects_invalid_wait_and_rename_grammar_locally() {
     ] {
         let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
             .args(args)
-            .env("HERDR_SOCKET_PATH", "/nonexistent/herdr.sock")
+            .env("ORBIX_SOCKET_PATH", "/nonexistent/herdr.sock")
             .output()
             .unwrap();
         assert_eq!(
@@ -422,9 +422,9 @@ fn agent_cli_rejects_invalid_wait_and_rename_grammar_locally() {
 fn completion_command_prints_zsh_script_without_session_startup() {
     let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
         .args(["completion", "zsh"])
-        .env_remove("HERDR_SOCKET_PATH")
-        .env_remove("HERDR_CLIENT_SOCKET_PATH")
-        .env_remove("HERDR_ENV")
+        .env_remove("ORBIX_SOCKET_PATH")
+        .env_remove("ORBIX_CLIENT_SOCKET_PATH")
+        .env_remove("ORBIX_ENV")
         .output()
         .unwrap();
 
@@ -592,9 +592,9 @@ fn explicit_client_command_respects_nested_guard() {
 
     let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
         .arg("client")
-        .env("HERDR_ENV", "1")
+        .env("ORBIX_ENV", "1")
         .env("XDG_CONFIG_HOME", &base)
-        .env_remove("HERDR_CONFIG_PATH")
+        .env_remove("ORBIX_CONFIG_PATH")
         .output()
         .unwrap();
 
@@ -612,7 +612,7 @@ fn explicit_client_command_respects_nested_guard() {
 fn removed_show_changelog_flag_fails_before_nested_guard() {
     let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
         .arg("--show-changelog")
-        .env("HERDR_ENV", "1")
+        .env("ORBIX_ENV", "1")
         .output()
         .unwrap();
 

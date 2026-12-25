@@ -1,14 +1,14 @@
 #!/bin/sh
 # managed by herdr; reinstalling the integration replaces this file.
-# HERDR_INTEGRATION_ID=letta
-# HERDR_INTEGRATION_VERSION=2
+# ORBIX_INTEGRATION_ID=letta
+# ORBIX_INTEGRATION_VERSION=2
 
 [ "${1:-}" = "session" ] || exit 0
-[ "${HERDR_ENV:-}" = "1" ] || exit 0
-[ -n "${HERDR_PANE_ID:-}" ] || exit 0
-[ -n "${HERDR_SOCKET_PATH:-}" ] || exit 0
-if [ -n "${HERDR_BIN_PATH:-}" ]; then
-    [ -x "$HERDR_BIN_PATH" ] || exit 0
+[ "${ORBIX_ENV:-}" = "1" ] || exit 0
+[ -n "${ORBIX_PANE_ID:-}" ] || exit 0
+[ -n "${ORBIX_SOCKET_PATH:-}" ] || exit 0
+if [ -n "${ORBIX_BIN_PATH:-}" ]; then
+    [ -x "$ORBIX_BIN_PATH" ] || exit 0
 else
     command -v herdr >/dev/null 2>&1 || exit 0
 fi
@@ -36,9 +36,9 @@ try:
     else:
         session_id = conversation_id
 
-    command = os.environ.get("HERDR_BIN_PATH") or "herdr"
+    command = os.environ.get("ORBIX_BIN_PATH") or "herdr"
     args = [
-        command, "pane", "report-agent-session", os.environ["HERDR_PANE_ID"],
+        command, "pane", "report-agent-session", os.environ["ORBIX_PANE_ID"],
         "--source", "herdr:letta", "--agent", "letta",
         "--agent-session-id", session_id, "--seq", str(time.time_ns()),
         "--session-start-source", "new" if payload.get("is_new_session") else "resume",
