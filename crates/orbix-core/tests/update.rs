@@ -90,7 +90,7 @@ fn an_install_in_a_read_only_folder_explains_how_to_update_it() {
 #[test]
 fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     let mut s = Session::new();
-    s.env.push(("HC_SESSION_VALUE".into(), "original".into()));
+    s.env.push(("OC_SESSION_VALUE".into(), "original".into()));
     let dir = s.root.join("bin");
     std::fs::create_dir_all(&dir).unwrap();
     std::fs::copy(BIN, dir.join("orbix-core")).unwrap();
@@ -104,8 +104,8 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     let out = s
         .cmd()
         .env("NO_COLOR", "1")
-        .env("HC_SESSION_VALUE", "updater")
-        .env("HC_UPDATER_ONLY", "leaked")
+        .env("OC_SESSION_VALUE", "updater")
+        .env("OC_UPDATER_ONLY", "leaked")
         .args(["update", "--from", BIN])
         .output()
         .unwrap();
@@ -119,7 +119,7 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
     assert!(dir.join("oc").is_symlink(), "the link stays a link");
     s.json(&["send", &t, "after"]);
     wait_until("the terminal still answers", || text(&s, &t).contains("got-after"));
-    let probe = "printf 'ENV:%s|%s|%s\\n' \"${NO_COLOR-unset}\" \"$HC_SESSION_VALUE\" \"${HC_UPDATER_ONLY-unset}\"";
+    let probe = "printf 'ENV:%s|%s|%s\\n' \"${NO_COLOR-unset}\" \"$OC_SESSION_VALUE\" \"${OC_UPDATER_ONLY-unset}\"";
     let out = s.oc(&["run", "sh", "-c", probe]);
     assert!(out.status.success());
     assert!(String::from_utf8_lossy(&out.stdout).contains("ENV:unset|original|unset"), "{out:?}");
@@ -129,7 +129,7 @@ fn update_from_a_file_swaps_hc_and_keeps_everything_running() {
         "terminal.run",
         json!({
             "argv": ["sh", "-c", probe],
-            "env": {"NO_COLOR": "1", "HC_SESSION_VALUE": "override"},
+            "env": {"NO_COLOR": "1", "OC_SESSION_VALUE": "override"},
         }),
     )
     .unwrap();

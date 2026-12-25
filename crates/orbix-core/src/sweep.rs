@@ -5,10 +5,10 @@
 #[cfg(unix)]
 use std::time::{Duration, Instant};
 
-pub const VAR: &str = "HC_SCOPE";
+pub const VAR: &str = "OC_SCOPE";
 /// Marks oc's own cores and holders: never swept, nor anything beneath them
 /// (a terminal may start another session's core, which is not its own).
-pub const RUNTIME: &str = "HC_RUNTIME";
+pub const RUNTIME: &str = "OC_RUNTIME";
 
 /// A fresh cleanup token, stamped with when it was made: no process
 /// started before it can carry it, so a sweep need not read those.
@@ -99,7 +99,7 @@ pub fn sweep(tokens: &[String]) {
 }
 
 /// Live processes (zombies, us and oc's own processes excluded) whose
-/// environment holds `HC_SCOPE=<one of tokens>`, plus their descendants:
+/// environment holds `OC_SCOPE=<one of tokens>`, plus their descendants:
 /// macOS hides the environment of its own binaries (an agent's `/bin/bash`
 /// tool shell), but not their parents.
 #[cfg(unix)]
@@ -207,7 +207,7 @@ mod tests {
     fn a_child_that_dropped_the_token_still_counts_while_its_parent_does() {
         let tokens = [token()];
         // Like an agent running a tool shell that no longer shows the token.
-        let child = "import os, subprocess; env = dict(os.environ); env.pop('HC_SCOPE'); subprocess.run(['sleep', '30'], env=env)";
+        let child = "import os, subprocess; env = dict(os.environ); env.pop('OC_SCOPE'); subprocess.run(['sleep', '30'], env=env)";
         let mut parent = python(child).env(VAR, &tokens[0]).spawn().unwrap();
         assert_eq!(members_settled(&tokens, 2).len(), 2, "the shell and its sleep");
         sweep(&tokens);

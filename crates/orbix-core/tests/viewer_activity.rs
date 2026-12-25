@@ -84,7 +84,7 @@ fn input(log: &std::path::Path) -> String {
 fn image_answers_arrive_before_the_replies_after_them() {
     let mut s = Session::new();
     // Only the viewer's answer can let DA1 go in time.
-    s.env.push(("HC_IMAGE_ANSWER_MS".into(), "60000".into()));
+    s.env.push(("OC_IMAGE_ANSWER_MS".into(), "60000".into()));
     let log = s.root.join("input");
     let t = image_probe(&s, &log, 2);
     let mut viewer = Viewer::attach(&s, &t, 80, 24, json!({}));
@@ -107,7 +107,7 @@ fn image_answers_arrive_before_the_replies_after_them() {
 #[test]
 fn two_viewers_reply_once_per_image_query_even_when_one_is_late_or_detaches() {
     let mut s = Session::new();
-    s.env.push(("HC_IMAGE_ANSWER_MS".into(), "60000".into()));
+    s.env.push(("OC_IMAGE_ANSWER_MS".into(), "60000".into()));
     let log = s.root.join("input");
     let t = image_probe(&s, &log, 3);
     let mut first = Viewer::attach(&s, &t, 80, 24, json!({}));
@@ -163,7 +163,7 @@ fn two_viewers_reply_once_per_image_query_even_when_one_is_late_or_detaches() {
 #[test]
 fn detaching_the_last_answering_viewer_releases_waiting_image_replies() {
     let mut s = Session::new();
-    s.env.push(("HC_IMAGE_ANSWER_MS".into(), "60000".into()));
+    s.env.push(("OC_IMAGE_ANSWER_MS".into(), "60000".into()));
     let log = s.root.join("input");
     let t = image_probe(&s, &log, 2);
     let mut observer = Viewer::attach(&s, &t, 40, 15, json!({"observe": true}));

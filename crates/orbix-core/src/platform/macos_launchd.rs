@@ -10,9 +10,9 @@ use std::path::{Path, PathBuf};
 use std::process::{Command, Stdio};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
-const DETACH: &str = "HC_LAUNCHD_DETACH";
+const DETACH: &str = "OC_LAUNCHD_DETACH";
 const SENTINEL: &str = "--oc-launchd";
-const DIRECT: &str = "HC_LAUNCHD_DIRECT";
+const DIRECT: &str = "OC_LAUNCHD_DIRECT";
 const LAUNCHCTL: &str = "/bin/launchctl";
 const PREFIX: &str = "dev.herdr.core.";
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(10);
@@ -632,7 +632,7 @@ mod tests {
         let mut manager: BTreeMap<OsString, OsString> = [
             ("MANAGER_ONLY", "desktop"),
             ("EDITOR", "desktop-editor"),
-            ("HC_SOCKET", "/wrong.sock"),
+            ("OC_SOCKET", "/wrong.sock"),
             ("SSH_CONNECTION", "old login"),
             ("REMOVE_ME", "old value"),
         ]
@@ -649,7 +649,7 @@ mod tests {
         }
         assert_eq!(manager.get(OsStr::new("MANAGER_ONLY")).unwrap(), "desktop");
         assert_eq!(manager.get(OsStr::new("EDITOR")).unwrap(), "login-editor");
-        for key in ["HC_SOCKET", "SSH_CONNECTION", "REMOVE_ME"] {
+        for key in ["OC_SOCKET", "SSH_CONNECTION", "REMOVE_ME"] {
             assert!(!manager.contains_key(OsStr::new(key)), "{key}");
         }
     }
@@ -706,7 +706,7 @@ mod tests {
 
     #[test]
     fn an_older_target_rejects_the_job_instead_of_starting_a_default_core() {
-        let Some(old) = std::env::var_os("HC_OLD_BIN") else { return };
+        let Some(old) = std::env::var_os("OC_OLD_BIN") else { return };
         let domain = format!("gui/{}", unsafe { libc::getuid() });
         if launchctl(&[OsStr::new("print"), OsStr::new(&domain)]).is_err() {
             return;

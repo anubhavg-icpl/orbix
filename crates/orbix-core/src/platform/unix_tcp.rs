@@ -26,7 +26,7 @@ const MAX_HANDSHAKES: usize = 32;
 const ACCEPT_QUEUE: usize = 64;
 
 pub(super) fn force_tcp() -> bool {
-    std::env::var_os("HC_TRANSPORT").is_some_and(|v| v == "tcp")
+    std::env::var_os("OC_TRANSPORT").is_some_and(|v| v == "tcp")
 }
 
 pub(super) fn should_fallback(error: &io::Error) -> bool {

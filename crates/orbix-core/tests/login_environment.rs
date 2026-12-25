@@ -64,7 +64,7 @@ fn login_profile_exit_chatter_preserves_exports() {
 #[test]
 fn holder_recaptures_login_environment_after_a_crash() {
     let mut s = ssh_session("export LOGIN_TEST=x\n");
-    s.env.extend([("BIRTH_ONLY".into(), "inherited".into()), ("HC_HOLDER_GRACE_MS".into(), "100".into())]);
+    s.env.extend([("BIRTH_ONLY".into(), "inherited".into()), ("OC_HOLDER_GRACE_MS".into(), "100".into())]);
     s.json(&["server", "start"]);
     let out = s.oc(&["exec", "printf '%s' \"$BIRTH_ONLY\""]);
     assert_eq!(out.stdout, b"inherited");
@@ -170,9 +170,9 @@ fn failing_login_profile_falls_back_and_logs_the_shell_and_reason() {
 fn a_stale_login_capture_marker_does_not_block_a_new_start() {
     let mut s = ssh_session("export LOGIN_TEST=loaded\n");
     s.env.retain(|(key, _)| key != "SSH_CONNECTION");
-    s.env.push(("HC_LOGIN_CAPTURE".into(), "stale".into()));
+    s.env.push(("OC_LOGIN_CAPTURE".into(), "stale".into()));
     s.json(&["server", "start"]);
-    let out = s.oc(&["exec", "printf '%s' \"${HC_LOGIN_CAPTURE-unset}\""]);
+    let out = s.oc(&["exec", "printf '%s' \"${OC_LOGIN_CAPTURE-unset}\""]);
     assert_eq!(out.stdout, b"unset");
     s.json(&["server", "stop"]);
     assert_eq!(value(&s), "loaded");
@@ -192,8 +192,8 @@ fn systemd_autostart_overlays_login_exports_on_the_user_manager_environment() {
     }
 
     let exports = ManagerExports([
-        format!("HC_MANAGER_ONLY_{}", std::process::id()),
-        format!("HC_MANAGER_COLLISION_{}", std::process::id()),
+        format!("OC_MANAGER_ONLY_{}", std::process::id()),
+        format!("OC_MANAGER_COLLISION_{}", std::process::id()),
     ]);
     let [only, collision] = &exports.0;
     let status = Command::new("systemctl")
@@ -207,8 +207,8 @@ fn systemd_autostart_overlays_login_exports_on_the_user_manager_environment() {
     s.env.retain(|(key, _)| key != "SSH_CONNECTION");
     s.env.extend([
         ("XDG_RUNTIME_DIR".into(), format!("/run/user/{}", unsafe { libc::getuid() })),
-        ("HC_SOCKET".into(), s.root.join("core.sock").display().to_string()),
-        ("HC_TEST_CALLER_ONLY".into(), "caller".into()),
+        ("OC_SOCKET".into(), s.root.join("core.sock").display().to_string()),
+        ("OC_TEST_CALLER_ONLY".into(), "caller".into()),
     ]);
     s.json(&["ls"]);
     let pid = s.json(&["server", "status"])["pid"].as_i64().unwrap();
@@ -219,7 +219,7 @@ fn systemd_autostart_overlays_login_exports_on_the_user_manager_environment() {
     let env = String::from_utf8(out.stdout).unwrap();
     assert!(env.lines().any(|line| line == format!("{only}=manager")), "{env}");
     assert!(env.lines().any(|line| line == format!("{collision}=login")), "{env}");
-    assert!(!env.contains("HC_TEST_CALLER_ONLY="), "{env}");
+    assert!(!env.contains("OC_TEST_CALLER_ONLY="), "{env}");
 }
 
 #[test]

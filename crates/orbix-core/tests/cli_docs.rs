@@ -136,7 +136,7 @@ fn help_reference_and_examples_are_current() {
     let reference = reference();
     let rendered = render(&reference);
     let generated = root.join("docs/commands.md");
-    if std::env::var_os("HC_UPDATE_DOCS").is_some() {
+    if std::env::var_os("OC_UPDATE_DOCS").is_some() {
         std::fs::create_dir_all(generated.parent().unwrap()).unwrap();
         std::fs::write(&generated, &rendered).unwrap();
     }
@@ -177,7 +177,7 @@ fn checker_catches_drift_without_treating_program_arguments_as_hc_flags() {
         "oc send review 'check oc nonsense --not-an-oc-flag'",
         "--via",
         "--old X --new Y",
-        "HC_SESSION=scratch oc ls",
+        "OC_SESSION=scratch oc ls",
         "printf hello | oc exec -i cat",
     ] {
         assert!(check_span(good, &reference).is_ok(), "{good}");

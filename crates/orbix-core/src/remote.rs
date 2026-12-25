@@ -297,7 +297,7 @@ const NETWORK_RECONNECT_JITTER_MS: u64 = 60_000;
 const NETWORK_FALLBACK_INTERVAL: u32 = 6;
 
 fn reconnect_max_override() -> Option<Duration> {
-    std::env::var("HC_RECONNECT_MS").ok().and_then(|v| v.parse().ok()).map(Duration::from_millis)
+    std::env::var("OC_RECONNECT_MS").ok().and_then(|v| v.parse().ok()).map(Duration::from_millis)
 }
 
 fn reconnect_max() -> Duration {

@@ -38,7 +38,7 @@ layout or a workspace to return to, it does not belong here.
 - One API; the CLI is one call per command. The schema is generated from one
   method table, so params and results in `api/types.rs` are also CLI args and
   the published schema. Change them and regenerate:
-  `HC_UPDATE_SCHEMA=1 cargo test -p orbix-core --test m0`.
+  `OC_UPDATE_SCHEMA=1 cargo test -p orbix-core --test m0`.
 - Lean, KISS, always. Fewer lines, fewer files, fewer dependencies. No
   abstraction before a second real caller, no config for things nobody asked
   to configure.
@@ -57,7 +57,7 @@ layout or a workspace to return to, it does not belong here.
 
 ## Traps
 
-- Tests and smokes run in isolated sessions (`HC_SESSION`) with scratch XDG
+- Tests and smokes run in isolated sessions (`OC_SESSION`) with scratch XDG
   paths under `/var/tmp`. Never touch the machine's real core, Orbix, or its
   running agents. Clean up scratch data.
 - `just install` replaces the installed binary and restarts core. Running terminals are kept. It restarts through `scripts/restart-core.sh`, so a core it has to start inherits only the login variables that script lists, not the rest of your shell's. Never run a bare `oc server start` or an autostarting `oc` command from an agent shell when no core is running: that core, and every terminal it opens, takes your env.

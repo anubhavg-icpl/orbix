@@ -10,7 +10,7 @@ docs:
 
 [windows]
 docs:
-    $env:HC_UPDATE_DOCS='1'; cargo test --locked -p orbix-core --test cli_docs
+    $env:OC_UPDATE_DOCS='1'; cargo test --locked -p orbix-core --test cli_docs
 
 [unix]
 docs-check:
@@ -18,7 +18,7 @@ docs-check:
 
 [windows]
 docs-check:
-    Remove-Item Env:HC_UPDATE_DOCS -ErrorAction SilentlyContinue; cargo test --locked -p orbix-core --test cli_docs
+    Remove-Item Env:OC_UPDATE_DOCS -ErrorAction SilentlyContinue; cargo test --locked -p orbix-core --test cli_docs
 
 [unix]
 test:
@@ -89,7 +89,7 @@ release-prepare version:
     @! git rev-parse -q --verify "refs/tags/v{{version}}" >/dev/null || { echo "error: v{{version}} already exists"; exit 1; }
     sed -i.bak 's/^version = ".*"/version = "{{version}}"/' crates/orbix-core/Cargo.toml && rm -f crates/orbix-core/Cargo.toml.bak
     sed -i.bak '/^name = "orbix-core"$/ { n; s/^version = ".*"$/version = "{{version}}"/; }' Cargo.lock && rm -f Cargo.lock.bak
-    HC_UPDATE_SCHEMA=1 cargo test --locked -p orbix-core --test m0
+    OC_UPDATE_SCHEMA=1 cargo test --locked -p orbix-core --test m0
     cp schema/oc.openrpc.json schema/released.openrpc.json
     just check
     git add Cargo.lock crates/orbix-core/Cargo.toml schema

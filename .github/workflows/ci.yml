@@ -29,10 +29,10 @@ env:
   SAVE_CACHES: ${{ github.event_name != 'pull_request' && github.ref == 'refs/heads/master' }}
   # Each test binary aborts if it runs this long (a hang, not a slow test):
   # 30 s on our machines; GitHub's runners are slower.
-  HC_TEST_WATCHDOG_S: "120"
+  OC_TEST_WATCHDOG_S: "120"
   # A test that checks oc keeps a fixed timing (50 ms to finish a key
   # sequence) skips that check here: a loaded runner can't keep it.
-  HC_TEST_SLOW_RUNNER: "1"
+  OC_TEST_SLOW_RUNNER: "1"
 
 jobs:
   # Fast formatting/advisory checks and Windows clippy from Linux

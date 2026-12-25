@@ -126,7 +126,7 @@ fn reconnecting_a_machine_tells_document_readers_to_refetch() {
     let remote = Session::new();
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("rohan", &remote)]));
-    s.env.push(("HC_RECONNECT_MS".into(), "200".into()));
+    s.env.push(("OC_RECONNECT_MS".into(), "200".into()));
     s.json(&["machine", "add", "rohan"]);
     run(&s, &["sleep", "100"]);
     let mut events = s.connect();

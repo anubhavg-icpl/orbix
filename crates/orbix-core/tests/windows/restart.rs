@@ -6,21 +6,21 @@ fn planned_restarts_preserve_the_environment_for_new_terminals() {
     let exe = installed(&s);
     let started = cmd_at(&exe, &s.name, &s.root)
         .env_remove("NO_COLOR")
-        .env_remove("HC_UPDATER_ONLY")
-        .env("HC_SESSION_VALUE", "original")
+        .env_remove("OC_UPDATER_ONLY")
+        .env("OC_SESSION_VALUE", "original")
         .args(["server", "start"])
         .output()
         .unwrap();
     assert!(started.status.success(), "{}", String::from_utf8_lossy(&started.stderr));
     let probe =
-        s.file("environment.ps1", r#"Write-Output "ENV:$env:NO_COLOR|$env:HC_SESSION_VALUE|$env:HC_UPDATER_ONLY""#);
+        s.file("environment.ps1", r#"Write-Output "ENV:$env:NO_COLOR|$env:OC_SESSION_VALUE|$env:OC_UPDATER_ONLY""#);
     let new = release(&s.root.join("new"), "new-build");
     for args in [vec!["server", "restart"], vec!["update", "--from", new.to_str().unwrap()]] {
         let before = s.json(&["server", "status"])["pid"].clone();
         let out = cmd_at(&exe, &s.name, &s.root)
             .env("NO_COLOR", "1")
-            .env("HC_SESSION_VALUE", "updater")
-            .env("HC_UPDATER_ONLY", "leaked")
+            .env("OC_SESSION_VALUE", "updater")
+            .env("OC_UPDATER_ONLY", "leaked")
             .args(&args)
             .output()
             .unwrap();
@@ -36,7 +36,7 @@ fn planned_restarts_preserve_the_environment_for_new_terminals() {
             "terminal.run",
             json!({
                 "argv": ["powershell", "-NoProfile", "-File", probe],
-                "env": {"NO_COLOR": "1", "HC_SESSION_VALUE": "override"},
+                "env": {"NO_COLOR": "1", "OC_SESSION_VALUE": "override"},
             }),
         )
         .unwrap();
@@ -45,7 +45,7 @@ fn planned_restarts_preserve_the_environment_for_new_terminals() {
     s.json(&["server", "stop"]);
     let out = cmd_at(&exe, &s.name, &s.root)
         .env("NO_COLOR", "1")
-        .env("HC_SESSION_VALUE", "fresh")
+        .env("OC_SESSION_VALUE", "fresh")
         .args(["server", "start"])
         .output()
         .unwrap();
@@ -63,7 +63,7 @@ fn fresh_restart_uses_the_callers_environment_and_keeps_running_programs() {
     let s = Session::new();
     let started = cmd(&s.name, &s.root)
         .env("NO_COLOR", "1")
-        .env("HC_SESSION_VALUE", "dirty")
+        .env("OC_SESSION_VALUE", "dirty")
         .args(["server", "start"])
         .output()
         .unwrap();
@@ -72,13 +72,13 @@ fn fresh_restart_uses_the_callers_environment_and_keeps_running_programs() {
     let pid = s.json(&["get", &t])["pid"].clone();
     let out = cmd(&s.name, &s.root)
         .env_remove("NO_COLOR")
-        .env("HC_SESSION_VALUE", "fresh")
+        .env("OC_SESSION_VALUE", "fresh")
         .args(["server", "restart", "--fresh"])
         .output()
         .unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     assert_eq!(s.json(&["get", &t])["pid"], pid);
-    let probe = s.file("fresh.ps1", r#"Write-Output "ENV:$env:NO_COLOR|$env:HC_SESSION_VALUE""#);
+    let probe = s.file("fresh.ps1", r#"Write-Output "ENV:$env:NO_COLOR|$env:OC_SESSION_VALUE""#);
     let (code, out) = s.out(&["run", "--timeout", "15", "powershell", "-NoProfile", "-File", &probe]);
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("ENV:|fresh"), "{out}");
@@ -94,12 +94,12 @@ fn a_copied_disks_restart_environment_does_not_replace_the_new_machines() {
         "machine_id": format!("other-{machine}"),
         "boot_id": null,
         "written_ms": std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().as_millis() as u64,
-        "vars": [(std::ffi::OsString::from("HC_SESSION_VALUE"), std::ffi::OsString::from("copied-machine"))],
+        "vars": [(std::ffi::OsString::from("OC_SESSION_VALUE"), std::ffi::OsString::from("copied-machine"))],
     });
     std::fs::write(state.join("restart-env.json"), serde_json::to_vec(&snapshot).unwrap()).unwrap();
-    let out = cmd(&s.name, &s.root).env("HC_SESSION_VALUE", "new-machine").args(["server", "start"]).output().unwrap();
+    let out = cmd(&s.name, &s.root).env("OC_SESSION_VALUE", "new-machine").args(["server", "start"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let (code, out) = s.out(&["run", "cmd", "/d", "/c", "echo %HC_SESSION_VALUE%"]);
+    let (code, out) = s.out(&["run", "cmd", "/d", "/c", "echo %OC_SESSION_VALUE%"]);
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("new-machine"), "{out}");
 }
@@ -122,11 +122,11 @@ fn a_core_started_from_cmd_keeps_its_environment_across_restart() {
     }
     // cd records cmd.exe's hidden =C: working-directory entry for the drive.
     let script = format!("cd /d \"{}\" && \"{BIN}\" server start", s.root.display());
-    let out = launcher.env("HC_SESSION_VALUE", "saved-from-cmd").args(["/d", "/c"]).raw_arg(script).output().unwrap();
+    let out = launcher.env("OC_SESSION_VALUE", "saved-from-cmd").args(["/d", "/c"]).raw_arg(script).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let out = cmd(&s.name, &s.root).env("HC_SESSION_VALUE", "caller").args(["server", "restart"]).output().unwrap();
+    let out = cmd(&s.name, &s.root).env("OC_SESSION_VALUE", "caller").args(["server", "restart"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
-    let (code, out) = s.out(&["run", "cmd", "/d", "/c", "echo %HC_SESSION_VALUE%"]);
+    let (code, out) = s.out(&["run", "cmd", "/d", "/c", "echo %OC_SESSION_VALUE%"]);
     assert_eq!(code, 0, "{out}");
     assert!(out.contains("saved-from-cmd"), "{out}");
 }
@@ -183,7 +183,7 @@ fn takeover_cancels_an_old_holder_pipe_stalled_under_conpty_output() {
     let (dir, prefix) = platform::endpoints(&s.root);
     let socket = dir.join(format!("{prefix}{}-raw.sock", s.name));
     let holder = cmd(&s.name, &s.root)
-        .env("HC_HOLDER_GRACE_MS", "60000")
+        .env("OC_HOLDER_GRACE_MS", "60000")
         .arg("hold")
         .arg("--socket")
         .arg(&socket)

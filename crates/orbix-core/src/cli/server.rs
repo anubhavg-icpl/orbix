@@ -20,7 +20,7 @@ pub(super) enum ServerCmd {
 }
 
 pub(super) fn restart(paths: &Paths, fresh: bool) -> Result<(), RpcError> {
-    if fresh && std::env::var_os("HC_TERMINAL_ID").is_some() {
+    if fresh && std::env::var_os("OC_TERMINAL_ID").is_some() {
         eprintln!(
             "oc: this shell carries Orbix's environment; run --fresh from a terminal outside Orbix or unset unwanted variables first"
         );

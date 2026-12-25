@@ -81,7 +81,7 @@ fn env(
     token: &str,
     cwd: &str,
 ) -> BTreeMap<String, String> {
-    let hc_own = ["HC_TERMINAL_ID", crate::sweep::VAR, crate::sweep::RUNTIME];
+    let hc_own = ["OC_TERMINAL_ID", crate::sweep::VAR, crate::sweep::RUNTIME];
     let mut env: BTreeMap<String, String> = base
         .into_iter()
         .filter(|(k, _)| !crate::api::IDENTITY_VARS.contains(&k.as_str()) && !hc_own.contains(&k.as_str()))

@@ -150,14 +150,14 @@ fn the_schema_is_openrpc_and_the_committed_file_matches_the_code() {
     // The committed schema is the code's: an API change is always a visible diff.
     let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../schema/oc.openrpc.json");
     let generated = serde_json::to_string_pretty(&orbix_core::api::openrpc()).unwrap() + "\n";
-    if std::env::var_os("HC_UPDATE_SCHEMA").is_some() {
+    if std::env::var_os("OC_UPDATE_SCHEMA").is_some() {
         std::fs::create_dir_all(path.parent().unwrap()).unwrap();
         std::fs::write(&path, &generated).unwrap();
     }
     let committed = std::fs::read_to_string(&path).unwrap_or_default();
     assert!(
         committed == generated,
-        "schema/oc.openrpc.json is stale: review the API change, then HC_UPDATE_SCHEMA=1 cargo test"
+        "schema/oc.openrpc.json is stale: review the API change, then OC_UPDATE_SCHEMA=1 cargo test"
     );
     assert_eq!(full, serde_json::from_str::<Value>(&committed).unwrap(), "the core serves the same document");
 }

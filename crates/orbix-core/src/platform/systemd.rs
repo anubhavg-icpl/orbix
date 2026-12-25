@@ -658,7 +658,7 @@ mod tests {
     #[test]
     fn a_service_keeps_the_callers_paths_but_not_its_ssh_login() {
         let ssh = super::service_env(map(&[
-            ("HC_SESSION", "dev"),
+            ("OC_SESSION", "dev"),
             ("PATH", "/home/u/.local/bin"),
             ("SSH_CONNECTION", "100.1.1.1 1 100.2.2.2 22"),
             ("SSH_AUTH_SOCK", "/tmp/ssh-x/agent.1"),
@@ -666,7 +666,7 @@ mod tests {
             ("RUNTIME_DIRECTORY", "/run/user/1/oc-serve-12345678"),
             ("BASH_FUNC_f%%", "() { :; }"),
         ]));
-        assert_eq!(ssh.keys().collect::<Vec<_>>(), ["HC_SESSION", "PATH"]);
+        assert_eq!(ssh.keys().collect::<Vec<_>>(), ["OC_SESSION", "PATH"]);
         let desktop = super::service_env(map(&[("DISPLAY", ":0"), ("PATH", "/usr/bin")]));
         assert!(desktop.contains_key("DISPLAY"), "a desktop that doesn't tell systemd keeps its display");
     }
@@ -677,7 +677,7 @@ mod tests {
         let args = super::unit_args(
             "oc-hold-1",
             Path::new("/run/user/1/oc-hold-1/environment"),
-            &["HC_SCOPE"],
+            &["OC_SCOPE"],
             Path::new("/s/x.log"),
             Path::new("/"),
             259,
@@ -689,7 +689,7 @@ mod tests {
             "RuntimeDirectory=oc-hold-1",
             "RuntimeDirectoryMode=0700",
             "RuntimeDirectoryPreserve=restart",
-            "UnsetEnvironment=HC_SCOPE",
+            "UnsetEnvironment=OC_SCOPE",
             "OOMPolicy=continue",
             "WorkingDirectory=/",
             "--service-type=exec",
@@ -729,12 +729,12 @@ mod tests {
             let unit_arguments = super::unit_args(
                 "oc-serve-1",
                 Path::new("/run/user/1/oc-serve-1/environment"),
-                &["SSH_CONNECTION", "HC_SCOPE", "SSH_CONNECTION", "HC_SCOPE"],
+                &["SSH_CONNECTION", "OC_SCOPE", "SSH_CONNECTION", "OC_SCOPE"],
                 Path::new("/s/x.log"),
                 Path::new("/"),
                 systemd_version,
             );
-            assert!(unit_arguments.contains(&"UnsetEnvironment=HC_SCOPE SSH_CONNECTION".into()));
+            assert!(unit_arguments.contains(&"UnsetEnvironment=OC_SCOPE SSH_CONNECTION".into()));
         }
     }
 

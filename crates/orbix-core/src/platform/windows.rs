@@ -332,7 +332,7 @@ pub fn check_socket(socket: &Path) -> Result<(), crate::rpc::RpcError> {
     Err(crate::rpc::RpcError::new(
         "usage",
         format!("the pipe name {} has a folder in it, so core could not find its holders", socket.display()),
-        r"use a pipe name with no other \ after \\.\pipe\ (HC_SOCKET or socket in the config)",
+        r"use a pipe name with no other \ after \\.\pipe\ (OC_SOCKET or socket in the config)",
     ))
 }
 

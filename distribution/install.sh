@@ -6,12 +6,12 @@
 # Into ~/.local/bin/orbix-core, with `oc` beside it only if no `oc` exists
 # (some window managers ship one). An oc that is already there is swapped
 # the planned way (oc update --from): running terminals keep running. One
-# from a package manager is left to it. HC_VERSION=0.2.0 picks a version;
+# from a package manager is left to it. OC_VERSION=0.2.0 picks a version;
 # ORBIX_RELEASES_URL points elsewhere (tests).
 set -eu
 
 releases=${ORBIX_RELEASES_URL:-https://releases.herdr.dev}
-bin=${HC_INSTALL_DIR:-$HOME/.local/bin}
+bin=${OC_INSTALL_DIR:-$HOME/.local/bin}
 
 say() { printf '%s\n' "$*"; }
 fail() { say "oc: $*" >&2; exit 1; }
@@ -40,7 +40,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp" "$bin/orbix-core.staged"' EXIT
 
 manifest="$releases/core/latest.json"
-[ -n "${HC_VERSION:-}" ] && manifest="$releases/core/$HC_VERSION/manifest.json"
+[ -n "${OC_VERSION:-}" ] && manifest="$releases/core/$OC_VERSION/manifest.json"
 curl -fsSL "$manifest" -o "$tmp/manifest.json" || fail "cannot reach $manifest"
 # Read without jq: the manifest is flat enough for sed once spaces are gone.
 flat=$(tr -d '\n ' < "$tmp/manifest.json")
@@ -74,7 +74,7 @@ if ! "$core" --version >/dev/null 2>&1; then
   "$core" --version >/dev/null 2>&1 || fail "the downloaded oc does not run on this machine"
 fi
 # App completion must converge even before the first bundled release exists.
-if [ "${HC_BUNDLE_ONLY:-0}" = 1 ] && [ ! -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; then
+if [ "${OC_BUNDLE_ONLY:-0}" = 1 ] && [ ! -x "$tmp/Orbix Core.app/Contents/MacOS/orbix-core" ]; then
   exit 0
 fi
 mkdir -p "$bin"

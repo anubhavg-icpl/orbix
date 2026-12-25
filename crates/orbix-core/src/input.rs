@@ -340,11 +340,11 @@ pub(crate) fn env_ms(var: &str, default: u64) -> Duration {
 
 /// How long a person must have stopped typing before an agent's send goes in.
 pub fn quiet() -> Duration {
-    env_ms("HC_QUIET_MS", 3000)
+    env_ms("OC_QUIET_MS", 3000)
 }
 
 pub(crate) fn default_draft_timeout() -> Duration {
-    env_ms("HC_DRAFT_MS", 60_000)
+    env_ms("OC_DRAFT_MS", 60_000)
 }
 
 pub(crate) fn draft_timeout(config: &std::path::Path) -> Duration {
@@ -353,7 +353,7 @@ pub(crate) fn draft_timeout(config: &std::path::Path) -> Duration {
 
 /// How long `send` watches for the program to start working.
 fn started_window() -> Duration {
-    env_ms("HC_STARTED_MS", 5000)
+    env_ms("OC_STARTED_MS", 5000)
 }
 
 fn working(t: &Terminal) -> bool {
@@ -590,7 +590,7 @@ impl Core {
                     .map(|t| Duration::from_millis(crate::runtime::now_ms().saturating_sub(t.created_ms)));
                 age.is_none_or(|age| {
                     age >= Duration::from_millis(STARTUP_MS)
-                        || st.last_output.get(&id).map_or(age, Instant::elapsed) >= env_ms("HC_SETTLE_MS", 800)
+                        || st.last_output.get(&id).map_or(age, Instant::elapsed) >= env_ms("OC_SETTLE_MS", 800)
                 })
             };
             if ready {

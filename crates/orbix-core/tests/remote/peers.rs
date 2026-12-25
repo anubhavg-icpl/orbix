@@ -7,7 +7,7 @@ fn mutual_peer_names_follow_live_children() {
     let add = |s: &Session, name: &str, other: &Session| {
         let r = other.root.display();
         let via = format!(
-            "env -i HOME={r} PATH=/usr/bin:/bin HC_SESSION=test XDG_RUNTIME_DIR={r}/run XDG_STATE_HOME={r}/state XDG_CONFIG_HOME={r}/config sh -c 'exec {BIN} connect'"
+            "env -i HOME={r} PATH=/usr/bin:/bin OC_SESSION=test XDG_RUNTIME_DIR={r}/run XDG_STATE_HOME={r}/state XDG_CONFIG_HOME={r}/config sh -c 'exec {BIN} connect'"
         );
         s.json(&["machine", "add", "--via", &via, "--name", name]);
     };

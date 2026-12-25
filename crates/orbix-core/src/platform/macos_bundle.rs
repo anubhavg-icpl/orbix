@@ -248,7 +248,7 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
     } else if dest != active.join(EXECUTABLE) {
         // Aliases to active survive swaps; only migrate aliases from older layouts.
         let mut dirs = vec![home.join(".local/bin")];
-        if let Some(dir) = std::env::var_os("HC_INSTALL_DIR") {
+        if let Some(dir) = std::env::var_os("OC_INSTALL_DIR") {
             dirs.push(PathBuf::from(dir));
         }
         if let Some(path) = std::env::var_os("PATH") {

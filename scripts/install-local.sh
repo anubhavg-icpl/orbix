@@ -5,7 +5,7 @@
 set -eu
 cd "$(dirname "$0")/.."
 nice -n 10 cargo build --locked --release
-bin="${HC_INSTALL_DIR:-$HOME/.local/bin}"
+bin="${OC_INSTALL_DIR:-$HOME/.local/bin}"
 mkdir -p "$bin"
 if [ "$(uname -s)" = Darwin ]; then
   app="target/release/Orbix Core.app"

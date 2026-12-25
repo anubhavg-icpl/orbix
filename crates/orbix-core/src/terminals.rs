@@ -481,9 +481,9 @@ impl JsonSchema for Public {
     }
 }
 
-/// `RETAIN_MS`, or `HC_RETAIN_MS` (tests can't wait a day).
+/// `RETAIN_MS`, or `OC_RETAIN_MS` (tests can't wait a day).
 fn retain_ms() -> u64 {
-    std::env::var("HC_RETAIN_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(RETAIN_MS)
+    std::env::var("OC_RETAIN_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(RETAIN_MS)
 }
 
 fn default_true() -> bool {

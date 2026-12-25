@@ -63,7 +63,7 @@ fn concurrent_machine_adds_allocate_names_from_the_registered_machines() {
     )
     .unwrap();
     std::fs::set_permissions(&gate, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), gate.display().to_string()));
+    s.env.push(("OC_SSH".into(), gate.display().to_string()));
     let hosts = ["build-runner-staging-eu-west-3-node-07", "build-runner-staging-eu-west-3-node-08"];
     let children: Vec<_> = hosts
         .iter()
@@ -105,7 +105,7 @@ fn a_windows_shell_with_sh_on_path_retries_the_native_line() {
     )
     .unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let peer = rohan.json(&["server", "status"])["core"]["id"].clone();
     let added = s.json(&["machine", "add", "windows-msys"]);
     assert_eq!(added["id"], peer, "{added}");
@@ -127,7 +127,7 @@ fn powershell_with_git_sh_retries_after_a_mangled_script() {
     )
     .unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let added = s.json(&["machine", "add", "windows-powershell"]);
     assert_eq!(added["id"], rohan.json(&["server", "status"])["core"]["id"], "{added}");
     s.json(&["machine", "rm", "windows-powershell"]);
@@ -153,7 +153,7 @@ fn localized_windows_shells_connect_to_an_installed_core() {
         )
         .unwrap();
         std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-        s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+        s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
         let added = s.json(&["machine", "add", "localized-windows"]);
         assert_eq!(added["id"], rohan.json(&["server", "status"])["core"]["id"], "{added}");
         s.json(&["machine", "rm", "localized-windows"]);
@@ -174,7 +174,7 @@ fn a_missing_unix_core_does_not_try_the_windows_line() {
     )
     .unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let (_, missing) = s.err(&["--json", "machine", "add", "unix-no-core"]);
     assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");
     assert_eq!(std::fs::read_to_string(calls).unwrap(), "call\n");
@@ -196,7 +196,7 @@ fn an_ssh_connection_failure_does_not_try_the_windows_line() {
         let args = if via {
             vec!["--json", "machine", "add", "--via", &wrapper, "--name", "offline"]
         } else {
-            s.env.push(("HC_SSH".into(), wrapper.clone()));
+            s.env.push(("OC_SSH".into(), wrapper.clone()));
             vec!["--json", "machine", "add", "offline"]
         };
         let (_, error) = s.err(&args);
@@ -212,7 +212,7 @@ fn a_windows_probe_keeps_a_native_protocol_mismatch() {
     let wrapper = s.root.join("incompatible-ssh");
     std::fs::write(&wrapper, "#!/bin/sh\ncase \"$2\" in sh\\ *) exit 0;; esac\nprintf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"data\":{\"kind\":\"unsupported_generation\"}}}'\n").unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let (_, error) = s.err(&["--json", "machine", "add", "old-windows"]);
     assert_eq!(error["error"]["kind"], "incompatible", "{error}");
 }
@@ -223,7 +223,7 @@ fn a_windows_probe_keeps_native_core_errors() {
     let wrapper = s.root.join("unavailable-ssh");
     std::fs::write(&wrapper, "#!/bin/sh\ncase \"$2\" in sh\\ *) exit 0;; esac\nprintf '%s\\n' '{\"jsonrpc\":\"2.0\",\"id\":1,\"error\":{\"message\":\"native startup failed\",\"data\":{\"kind\":\"unavailable\"}}}'\n").unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let (_, error) = s.err(&["--json", "machine", "add", "unavailable-windows"]);
     assert_eq!(error["error"]["kind"], "unavailable", "{error}");
     assert_eq!(error["error"]["message"], "native startup failed", "{error}");
@@ -306,7 +306,7 @@ touch '{root}/copied'
             std::fs::set_permissions(file, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
         }
         s.env.push(("PATH".into(), format!("{}:{}", bin.display(), std::env::var("PATH").unwrap())));
-        s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+        s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
         s.env.push(("ORBIX_RELEASES_URL".into(), format!("file://{}", s.root.join("releases").display())));
         let (_, missing) = s.err(&["--json", "machine", "add", "windows-msys"]);
         assert_eq!(missing["error"]["kind"], "hc_missing", "{missing}");
@@ -327,7 +327,7 @@ fn a_failed_windows_probe_keeps_the_original_posix_error() {
     )
     .unwrap();
     std::fs::set_permissions(&wrapper, std::os::unix::fs::PermissionsExt::from_mode(0o755)).unwrap();
-    s.env.push(("HC_SSH".into(), wrapper.display().to_string()));
+    s.env.push(("OC_SSH".into(), wrapper.display().to_string()));
     let (_, error) = s.err(&["--json", "machine", "add", "posix"]);
     assert_eq!(error["error"]["kind"], "unreachable", "{error}");
     assert!(error["error"]["message"].as_str().unwrap().ends_with("the connection closed"), "{error}");
@@ -361,7 +361,7 @@ fn another_session_on_the_same_box_is_another_machine() {
     // A dial already on its way when the machine was removed can still start
     // that core (the fake ssh's `oc connect` outlives it): stop until none comes back.
     let stop = || {
-        let out = rohan.cmd().env("HC_SESSION", "scratch").args(["server", "stop"]).output().unwrap();
+        let out = rohan.cmd().env("OC_SESSION", "scratch").args(["server", "stop"]).output().unwrap();
         serde_json::from_slice::<serde_json::Value>(&out.stdout).unwrap()["stopped"] == true
     };
     wait_until("no scratch core comes back", || {
@@ -381,7 +381,7 @@ fn interactive_add_uses_the_same_ssh_target_for_login_and_install() {
     let (_, ssh) = fake_ssh(&s, &[("bare", &bare)]);
     let wrapper =
         executable(&s, &format!("#!/bin/sh\n[ \"$1\" = ssh://can@bare:2222 ] || exit 255\nexec {ssh} \"$@\"\n"));
-    s.env.push(("HC_SSH".into(), wrapper));
+    s.env.push(("OC_SSH".into(), wrapper));
     let t = run(&s, &["sh", "-c", &format!("{BIN} machine add can@bare:2222 --install; echo added-$?; sleep 100")]);
     wait_until("interactive add finished", || text(&s, &t).contains("added-"));
     let screen = text(&s, &t);
@@ -398,8 +398,8 @@ fn a_box_that_asks_for_a_code_is_added_from_a_terminal() {
     let (_, ssh) = fake_ssh(&s, &[("rohan", &rohan)]);
     let attempts = s.root.join("ssh-attempts");
     let wrapper = executable(&s, &format!("#!/bin/sh\necho dial >> {}\nexec {ssh} \"$@\"\n", attempts.display()));
-    s.env.push(("HC_SSH".into(), wrapper));
-    s.env.push(("HC_RECONNECT_MS".into(), "100".into()));
+    s.env.push(("OC_SSH".into(), wrapper));
+    s.env.push(("OC_RECONNECT_MS".into(), "100".into()));
     let (_, piped) = s.err(&["--json", "machine", "add", "otp-rohan"]);
     assert_eq!(piped["error"]["kind"], "needs_login", "{piped}");
 

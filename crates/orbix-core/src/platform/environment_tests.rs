@@ -4,37 +4,37 @@ fn a_restart_restores_settings_without_reusing_paths_or_lifecycle_marks() {
         |pairs: &[(&str, &str)]| pairs.iter().map(|(key, value)| ((*key).into(), (*value).into())).collect::<Vec<_>>();
     let saved = pairs(&[
         ("PATH", "saved-path"),
-        ("HC_VALUE", "saved"),
+        ("OC_VALUE", "saved"),
         ("HOME", "old-home"),
-        ("HC_SESSION", "old-session"),
-        ("HC_SCOPE", "old-sweep"),
-        ("HC_RUNTIME", "old-runtime"),
-        ("HC_LAUNCHD_DIRECT", "old-bypass"),
+        ("OC_SESSION", "old-session"),
+        ("OC_SCOPE", "old-sweep"),
+        ("OC_RUNTIME", "old-runtime"),
+        ("OC_LAUNCHD_DIRECT", "old-bypass"),
         ("INVOCATION_ID", "old-service"),
-        ("HC_SOCKET", "old-socket"),
+        ("OC_SOCKET", "old-socket"),
     ]);
     let current = pairs(&[
         ("PATH", "caller-path"),
-        ("HC_CALLER_ONLY", "must-not-leak"),
+        ("OC_CALLER_ONLY", "must-not-leak"),
         ("HOME", "new-home"),
-        ("HC_SESSION", "new-session"),
-        ("HC_SCOPE", "caller-sweep"),
-        ("HC_LAUNCHD_DETACH", "caller-bypass"),
+        ("OC_SESSION", "new-session"),
+        ("OC_SCOPE", "caller-sweep"),
+        ("OC_LAUNCHD_DETACH", "caller-bypass"),
         ("INVOCATION_ID", "new-service"),
-        ("HC_SOCKET", "new-socket"),
+        ("OC_SOCKET", "new-socket"),
     ]);
     let env = super::restored_environment(saved, current, false);
     for (key, value) in [
         ("PATH", "saved-path"),
-        ("HC_VALUE", "saved"),
+        ("OC_VALUE", "saved"),
         ("HOME", "new-home"),
-        ("HC_SESSION", "new-session"),
-        ("HC_SOCKET", "new-socket"),
-        ("HC_RUNTIME", "1"),
+        ("OC_SESSION", "new-session"),
+        ("OC_SOCKET", "new-socket"),
+        ("OC_RUNTIME", "1"),
     ] {
         assert_eq!(env.get(std::ffi::OsStr::new(key)), Some(&std::ffi::OsString::from(value)));
     }
-    for key in ["HC_CALLER_ONLY", "HC_SCOPE", "HC_LAUNCHD_DIRECT", "HC_LAUNCHD_DETACH"] {
+    for key in ["OC_CALLER_ONLY", "OC_SCOPE", "OC_LAUNCHD_DIRECT", "OC_LAUNCHD_DETACH"] {
         assert!(!env.contains_key(std::ffi::OsStr::new(key)), "{key}");
     }
     #[cfg(target_os = "linux")]

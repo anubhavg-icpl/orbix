@@ -148,7 +148,7 @@ enum Cmd {
     Schema,
     /// Speak the protocol over stdin/stdout (`ssh box oc connect`).
     Connect {
-        /// The oc session to reach, like HC_SESSION (one command that reads
+        /// The oc session to reach, like OC_SESSION (one command that reads
         /// the same in sh, cmd and PowerShell).
         #[arg(long)]
         session: Option<String>,
@@ -578,7 +578,7 @@ fn run(cmd: Option<Cmd>, json: bool, asked: bool) -> Result<Option<Out>, RpcErro
             let paths = match session {
                 Some(s) => {
                     // SAFETY: no other thread runs yet; a core this starts inherits it.
-                    unsafe { std::env::set_var("HC_SESSION", s) };
+                    unsafe { std::env::set_var("OC_SESSION", s) };
                     Paths::from_env()?
                 }
                 None => paths,

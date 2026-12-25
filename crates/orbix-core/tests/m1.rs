@@ -22,12 +22,12 @@ fn wait_finished(s: &Session, t: &str) -> Value {
 fn default_shells_are_login_shells_and_explicit_programs_inherit_login_exports() {
     let mut s = Session::new();
     s.env.push(("SHELL".into(), "/bin/zsh".into()));
-    std::fs::write(s.root.join(".zprofile"), "export HC_LOGIN_TEST=loaded\n").unwrap();
+    std::fs::write(s.root.join(".zprofile"), "export OC_LOGIN_TEST=loaded\n").unwrap();
     let t = run(&s, &[]);
-    s.json(&["send", &t, "print -r -- login=$options[login] profile=$HC_LOGIN_TEST"]);
+    s.json(&["send", &t, "print -r -- login=$options[login] profile=$OC_LOGIN_TEST"]);
     wait_text(&s, &t, "login=on profile=loaded");
 
-    let t = run(&s, &["/bin/zsh", "-c", "print -r -- login=$options[login] profile=$HC_LOGIN_TEST"]);
+    let t = run(&s, &["/bin/zsh", "-c", "print -r -- login=$options[login] profile=$OC_LOGIN_TEST"]);
     wait_finished(&s, &t);
     assert!(text(&s, &t).contains("login=off profile=loaded"), "explicit argv stays unchanged");
 }
@@ -109,7 +109,7 @@ fn ls_table_overrides_piped_output_without_changing_json_defaults() {
 #[test]
 fn finished_terminals_expire_even_when_nothing_else_happens() {
     let mut s = Session::new();
-    s.env.push(("HC_RETAIN_MS".into(), "300".into()));
+    s.env.push(("OC_RETAIN_MS".into(), "300".into()));
     s.json(&["server", "start"]);
     let mut events = s.connect();
     events.call(1, "events.subscribe", serde_json::json!({}));
@@ -203,7 +203,7 @@ fn child_gets_core_env_terminal_identity_cwd_and_its_own_address() {
     let here = test_tmp();
     let out = s
         .cmd()
-        .args(["run", "--bg", "sh", "-c", "echo id=$HC_TERMINAL_ID foo=$FOO tp=$TERM_PROGRAM pwd=$PWD; sleep 100"])
+        .args(["run", "--bg", "sh", "-c", "echo id=$OC_TERMINAL_ID foo=$FOO tp=$TERM_PROGRAM pwd=$PWD; sleep 100"])
         .env("FOO", "bar")
         .env("TERM_PROGRAM", "WezTerm")
         .current_dir(&here)
@@ -439,7 +439,7 @@ fn finished_terminals_and_ids_survive_server_stop() {
 #[test]
 fn a_failed_registry_write_does_not_hide_command_results() {
     let mut s = Session::new();
-    s.env.push(("HC_QUIET_MS".into(), "0".into()));
+    s.env.push(("OC_QUIET_MS".into(), "0".into()));
     let terminal = run(&s, &["sh", "-c", "trap '' INT; echo ready; exec cat"]);
     wait_text(&s, &terminal, "ready");
     let pid = get(&s, &terminal)["pid"].as_i64().unwrap();
@@ -540,7 +540,7 @@ fn a_turn_that_starts_and_ends_in_one_burst_survives_losing_the_holder() {
 #[test]
 fn holder_restarts_a_crashed_core_even_after_an_update() {
     let mut s = Session::new();
-    s.env.push(("HC_HOLDER_GRACE_MS".into(), "100".into()));
+    s.env.push(("OC_HOLDER_GRACE_MS".into(), "100".into()));
     s.bin = s.root.join("orbix-core");
     std::fs::copy(BIN, &s.bin).unwrap();
     run(&s, &["sleep", "100"]);

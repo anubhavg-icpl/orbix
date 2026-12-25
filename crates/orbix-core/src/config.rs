@@ -29,7 +29,7 @@ pub struct Config {
     pub history_mb: Option<f64>,
     /// After a kept program is lost, show its last saved screen above its replacement (default off).
     pub restore_screen: Option<bool>,
-    /// Where the core listens (default under $XDG_RUNTIME_DIR). `HC_SOCKET` wins.
+    /// Where the core listens (default under $XDG_RUNTIME_DIR). `OC_SOCKET` wins.
     pub socket: Option<String>,
     /// Seconds another machine gets to answer a call (a wait gets its own
     /// timeout on top), and to send anything at all before its line is

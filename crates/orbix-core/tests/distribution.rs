@@ -130,7 +130,7 @@ fn the_install_script_installs_and_then_updates_without_stopping_anything() {
         // A PATH without the oc this machine already has: else no `oc` link is added.
         let mut cmd = s.program("sh");
         cmd.arg(format!("{ROOT}/../../distribution/install.sh")).env("PATH", "/usr/bin:/bin");
-        let out = cmd.env("ORBIX_RELEASES_URL", &r.url).env("HC_INSTALL_DIR", &bin).output().unwrap();
+        let out = cmd.env("ORBIX_RELEASES_URL", &r.url).env("OC_INSTALL_DIR", &bin).output().unwrap();
         assert!(
             out.status.success(),
             "{}{}",
@@ -226,7 +226,7 @@ fn a_macos_system_install_uses_the_standalone_release() {
         .arg(format!("{ROOT}/../../distribution/install.sh"))
         .env("PATH", format!("{}:/usr/bin:/bin", tools.display()))
         .env("ORBIX_RELEASES_URL", &r.url)
-        .env("HC_INSTALL_DIR", s.root.join("system-bin"))
+        .env("OC_INSTALL_DIR", s.root.join("system-bin"))
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -246,8 +246,8 @@ fn bundle_completion_skips_releases_without_a_bundle() {
         .arg(format!("{ROOT}/../../distribution/install.sh"))
         .env("PATH", "/usr/bin:/bin")
         .env("ORBIX_RELEASES_URL", &r.url)
-        .env("HC_INSTALL_DIR", &bin)
-        .env("HC_BUNDLE_ONLY", "1")
+        .env("OC_INSTALL_DIR", &bin)
+        .env("OC_BUNDLE_ONLY", "1")
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -278,7 +278,7 @@ fn the_install_script_installs_when_the_temp_dir_cannot_execute() {
     let script = format!(
         "set -e; mount --make-rprivate /; mount -t tmpfs -o size=256M,noexec tmpfs {}; \
          export TAR_OPTIONS=--no-same-owner; \
-         export HC_INSTALL_DIR={} TMPDIR={} ORBIX_RELEASES_URL={}; \
+         export OC_INSTALL_DIR={} TMPDIR={} ORBIX_RELEASES_URL={}; \
          /usr/bin/sh {}/../../distribution/install.sh; \
          /usr/bin/sh {}/../../distribution/install.sh",
         tmp.display(),
@@ -444,7 +444,7 @@ fn a_bundle_update_preserves_read_only_aliases_to_the_active_executable() {
             .arg("--oc-install-bundle")
             .arg(&source)
             .arg(dest)
-            .env("HC_INSTALL_DIR", bin.parent().unwrap())
+            .env("OC_INSTALL_DIR", bin.parent().unwrap())
             .env("PATH", format!("{}:/usr/bin:/bin", path_bin.display()))
             .output()
             .unwrap()
@@ -500,7 +500,7 @@ fn a_bundle_install_preserves_an_unrelated_hc_symlink() {
         .arg(format!("{ROOT}/../../distribution/install.sh"))
         .env("PATH", "/usr/bin:/bin")
         .env("ORBIX_RELEASES_URL", &r.url)
-        .env("HC_INSTALL_DIR", &bin)
+        .env("OC_INSTALL_DIR", &bin)
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");
@@ -584,8 +584,8 @@ fn install_script_downloads(s: &Session, url: &str, releases: &str, installed: b
         .env("HOME", &s.root)
         .env("PATH", format!("{}:/usr/bin:/bin", stub.display()))
         .env("ORBIX_RELEASES_URL", releases)
-        .env_remove("HC_VERSION")
-        .env("HC_INSTALL_DIR", &bin)
+        .env_remove("OC_VERSION")
+        .env("OC_INSTALL_DIR", &bin)
         .output()
         .unwrap();
     assert!(

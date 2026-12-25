@@ -10,7 +10,7 @@ use serde_json::{Value, json};
 /// A short read time limit makes the "never quiet" case fast; others get a real one.
 fn session_with_limit(ms: &str) -> Session {
     let mut s = Session::new();
-    s.env.push(("HC_STITCH_MS".into(), ms.into()));
+    s.env.push(("OC_STITCH_MS".into(), ms.into()));
     let config = s.root.join("config/orbix-core/config.toml");
     std::fs::create_dir_all(config.parent().unwrap()).unwrap();
     std::fs::write(config, "headless = \"40x12\"\n").unwrap();

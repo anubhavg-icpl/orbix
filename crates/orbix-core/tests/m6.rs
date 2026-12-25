@@ -8,8 +8,8 @@ use std::time::Duration;
 
 fn session() -> Session {
     let mut s = Session::new();
-    s.env.push(("HC_QUIET_MS".into(), "300".into()));
-    s.env.push(("HC_STARTED_MS".into(), "1000".into()));
+    s.env.push(("OC_QUIET_MS".into(), "300".into()));
+    s.env.push(("OC_STARTED_MS".into(), "1000".into()));
     s
 }
 
@@ -22,9 +22,9 @@ fn run(s: &Session, extra: &[&str], body: &str) -> String {
     s.json(&args)["address"].as_str().unwrap().to_string()
 }
 
-/// `oc` as if typed inside terminal `t` (its HC_TERMINAL_ID).
+/// `oc` as if typed inside terminal `t` (its OC_TERMINAL_ID).
 fn hc_in(s: &Session, t: &str, args: &[&str]) -> Value {
-    let out = s.cmd().env("HC_TERMINAL_ID", t).args(args).output().unwrap();
+    let out = s.cmd().env("OC_TERMINAL_ID", t).args(args).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     serde_json::from_slice(&out.stdout).unwrap()
 }
@@ -33,7 +33,7 @@ fn hc_in(s: &Session, t: &str, args: &[&str]) -> Value {
 fn invalid_config_keeps_pending_parent_notes_responsive_and_uses_the_default_hold() {
     for setting in ["draft_wait", "notes_quiet"] {
         let mut s = session();
-        s.env.push(("HC_DRAFT_MS".into(), "2500".into()));
+        s.env.push(("OC_DRAFT_MS".into(), "2500".into()));
         let p = run(&s, &[], "stty -echo; r state=idle; while read -r l; do echo \"parent-got:$l\"; done");
         wait_until("parent ready", || get(&s, &p)["reported"] == true);
         let mut person = common::framed::Viewer::attach(&s, &p, 80, 24, json!({}));
@@ -75,7 +75,7 @@ fn invalid_config_keeps_pending_parent_notes_responsive_and_uses_the_default_hol
 #[test]
 fn a_parent_note_waits_for_a_draft_and_survives_a_dialog_while_waiting() {
     let mut s = session();
-    s.env.push(("HC_DRAFT_MS".into(), "3000".into()));
+    s.env.push(("OC_DRAFT_MS".into(), "3000".into()));
     let p = run(
         &s,
         &[],
@@ -104,7 +104,7 @@ fn a_parent_note_waits_for_a_draft_and_survives_a_dialog_while_waiting() {
 #[test]
 fn a_terminal_is_nobodys_caller_in_another_session() {
     let s = session();
-    let other = |args: &[&str]| s.cmd().env("HC_SESSION", "other").args(args).output().unwrap();
+    let other = |args: &[&str]| s.cmd().env("OC_SESSION", "other").args(args).output().unwrap();
     let stranger = String::from_utf8(other(&["run", "--bg", "sleep", "100"]).stdout).unwrap();
     assert!(stranger.contains("\"t1\""), "the other session has its own t1: {stranger}");
     let bin = s.bin.display().to_string();
@@ -112,7 +112,7 @@ fn a_terminal_is_nobodys_caller_in_another_session() {
         &s,
         &[],
         &format!(
-            "{bin} run --bg --name same sleep 100; HC_SESSION=other {bin} run --bg --name across sleep 100; sleep 100"
+            "{bin} run --bg --name same sleep 100; OC_SESSION=other {bin} run --bg --name across sleep 100; sleep 100"
         ),
     );
     assert_eq!(p, "t1");
@@ -249,7 +249,7 @@ fn only_news_the_parent_has_not_seen_becomes_a_note() {
 
     let waiting = {
         let mut cmd = s.cmd();
-        cmd.env("HC_TERMINAL_ID", &p).args(["wait", &waited, "--timeout", "10"]);
+        cmd.env("OC_TERMINAL_ID", &p).args(["wait", &waited, "--timeout", "10"]);
         std::thread::spawn(move || cmd.output().unwrap())
     };
     std::thread::sleep(Duration::from_millis(300));
@@ -308,7 +308,7 @@ fn every_wait_wakes_when_someone_messages_the_waiter() {
     // The child keeps working but reports in: the parent can't read it until its wait ends.
     let one = {
         let mut cmd = s.cmd();
-        cmd.env("HC_TERMINAL_ID", &p).args(["wait", &kid, "--timeout", "10"]);
+        cmd.env("OC_TERMINAL_ID", &p).args(["wait", &kid, "--timeout", "10"]);
         std::thread::spawn(move || serde_json::from_slice::<Value>(&cmd.output().unwrap().stdout).unwrap())
     };
     std::thread::sleep(Duration::from_millis(300));
@@ -399,7 +399,7 @@ fn no_notes_into_programs_that_are_not_agents() {
 /// `oc wait --children <mode>` inside `p`, in the background.
 fn wait_children(s: &Session, p: &str, mode: &str) -> std::thread::JoinHandle<Value> {
     let mut cmd = s.cmd();
-    cmd.env("HC_TERMINAL_ID", p).args(["wait", "--children", mode, "--timeout", "10"]);
+    cmd.env("OC_TERMINAL_ID", p).args(["wait", "--children", mode, "--timeout", "10"]);
     std::thread::spawn(move || serde_json::from_slice::<Value>(&cmd.output().unwrap().stdout).unwrap())
 }
 
@@ -501,7 +501,7 @@ fn rm_children_go_once_a_waiting_parent_has_the_exit_code() {
     let kid = run(&s, &["--parent", &p, "--rm"], "w a; exit 5");
     let waiting = {
         let mut cmd = s.cmd();
-        cmd.env("HC_TERMINAL_ID", &p).args(["wait", &kid, "--timeout", "10"]);
+        cmd.env("OC_TERMINAL_ID", &p).args(["wait", &kid, "--timeout", "10"]);
         std::thread::spawn(move || serde_json::from_slice::<Value>(&cmd.output().unwrap().stdout).unwrap())
     };
     std::thread::sleep(Duration::from_millis(300));

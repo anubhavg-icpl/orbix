@@ -16,7 +16,7 @@ fn with_rohan_env(env: &[(&str, &str)]) -> (Session, Session) {
     let rohan = Session::new();
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("rohan", &rohan)]));
-    s.env.push(("HC_RECONNECT_MS".into(), "200".into()));
+    s.env.push(("OC_RECONNECT_MS".into(), "200".into()));
     s.env.extend(env.iter().map(|(k, v)| (k.to_string(), v.to_string())));
     s.json(&["machine", "add", "rohan"]);
     (rohan, s)
@@ -30,7 +30,7 @@ fn recording_ssh(local: &Session, remote: &Session) -> (String, std::path::PathB
     std::fs::write(
         &ssh,
         format!(
-            "#!/bin/sh\necho $$ > {}\nexec env -i HOME={r} PATH=/usr/bin:/bin HC_SESSION=test \\
+            "#!/bin/sh\necho $$ > {}\nexec env -i HOME={r} PATH=/usr/bin:/bin OC_SESSION=test \\
          XDG_RUNTIME_DIR={r}/run XDG_STATE_HOME={r}/state XDG_CONFIG_HOME={r}/config {BIN} connect\n",
             line_pid.display(),
         ),
@@ -45,13 +45,13 @@ fn remote_sends_outlive_a_draft_but_not_a_lost_or_frozen_line() {
     use std::time::{Duration, Instant};
     let mut rohan = Session::new();
     rohan.env.extend(
-        [("HC_QUIET_MS", "0"), ("HC_DRAFT_MS", "1600"), ("HC_HEARTBEAT_MS", "100")].map(|(k, v)| (k.into(), v.into())),
+        [("OC_QUIET_MS", "0"), ("OC_DRAFT_MS", "1600"), ("OC_HEARTBEAT_MS", "100")].map(|(k, v)| (k.into(), v.into())),
     );
     let pid = rohan.json(&["server", "status"])["pid"].as_i64().unwrap() as i32;
     let mut s = Session::new();
     let (ssh, line_pid) = recording_ssh(&s, &rohan);
-    s.env.push(("HC_SSH".into(), ssh));
-    s.env.extend([("HC_RECONNECT_MS", "200"), ("HC_HEARTBEAT_MS", "100")].map(|(k, v)| (k.into(), v.into())));
+    s.env.push(("OC_SSH".into(), ssh));
+    s.env.extend([("OC_RECONNECT_MS", "200"), ("OC_HEARTBEAT_MS", "100")].map(|(k, v)| (k.into(), v.into())));
     let config = s.root.join("config/orbix-core/config.toml");
     std::fs::create_dir_all(config.parent().unwrap()).unwrap();
     std::fs::write(config, "machine_timeout = 0.5\n").unwrap();
@@ -124,14 +124,14 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
     use std::time::{Duration, Instant};
     let mut rohan = Session::new();
     rohan.env.extend(
-        [("HC_DRAFT_MS", "4000"), ("HC_QUIET_MS", "0"), ("HC_STARTED_MS", "0"), ("HC_HEARTBEAT_MS", "100")]
+        [("OC_DRAFT_MS", "4000"), ("OC_QUIET_MS", "0"), ("OC_STARTED_MS", "0"), ("OC_HEARTBEAT_MS", "100")]
             .map(|(k, v)| (k.into(), v.into())),
     );
     let mut s = Session::new();
     let (ssh, line_pid) = recording_ssh(&s, &rohan);
-    s.env.push(("HC_SSH".into(), ssh));
+    s.env.push(("OC_SSH".into(), ssh));
     s.env.extend(
-        [("HC_DRAFT_MS", "2500"), ("HC_QUIET_MS", "0"), ("HC_STARTED_MS", "0")].map(|(k, v)| (k.into(), v.into())),
+        [("OC_DRAFT_MS", "2500"), ("OC_QUIET_MS", "0"), ("OC_STARTED_MS", "0")].map(|(k, v)| (k.into(), v.into())),
     );
     let config = rohan.root.join("config/orbix-core/config.toml");
     std::fs::create_dir_all(config.parent().unwrap()).unwrap();
@@ -148,7 +148,7 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
     let start = Instant::now();
     let sender = {
         let mut cmd = rohan.cmd();
-        cmd.env("HC_TERMINAL_ID", "t1").args(["send", &parent_there, "reverse"]);
+        cmd.env("OC_TERMINAL_ID", "t1").args(["send", &parent_there, "reverse"]);
         std::thread::spawn(move || cmd.output().unwrap())
     };
     std::thread::sleep(Duration::from_millis(1100));
@@ -160,7 +160,7 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
     person.typed(b"draft before disconnect");
     let sender = {
         let mut cmd = rohan.cmd();
-        cmd.env("HC_TERMINAL_ID", "t1").args(["send", &parent_there, "disconnected"]);
+        cmd.env("OC_TERMINAL_ID", "t1").args(["send", &parent_there, "disconnected"]);
         std::thread::spawn(move || cmd.output().unwrap())
     };
     std::thread::sleep(Duration::from_millis(200));
@@ -178,7 +178,7 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
     person.typed(b"another draft");
     let sender = {
         let mut cmd = rohan.cmd();
-        cmd.env("HC_TERMINAL_ID", "t1").args(["send", &parent_there, "held"]);
+        cmd.env("OC_TERMINAL_ID", "t1").args(["send", &parent_there, "held"]);
         std::thread::spawn(move || cmd.output().unwrap())
     };
     std::thread::sleep(Duration::from_millis(200));
@@ -201,11 +201,11 @@ fn a_reverse_send_waits_for_a_draft_but_bounds_a_stuck_peer() {
 fn a_frozen_machine_never_freezes_hc() {
     // rohan answers heartbeats every 200 ms; here, 2 s is all a machine gets.
     let mut rohan = Session::new();
-    rohan.env.push(("HC_HEARTBEAT_MS".into(), "200".into()));
+    rohan.env.push(("OC_HEARTBEAT_MS".into(), "200".into()));
     let pid = rohan.json(&["server", "status"])["pid"].as_i64().unwrap() as i32;
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("rohan", &rohan)]));
-    s.env.extend([("HC_RECONNECT_MS", "200"), ("HC_HEARTBEAT_MS", "200")].map(|(k, v)| (k.into(), v.into())));
+    s.env.extend([("OC_RECONNECT_MS", "200"), ("OC_HEARTBEAT_MS", "200")].map(|(k, v)| (k.into(), v.into())));
     let config = s.root.join("config/orbix-core/config.toml");
     std::fs::create_dir_all(config.parent().unwrap()).unwrap();
     std::fs::write(config, "machine_timeout = 2\n").unwrap();
@@ -242,7 +242,7 @@ fn a_frozen_machine_never_freezes_hc() {
 #[test]
 fn a_big_answer_on_a_slow_link_is_not_mistaken_for_a_frozen_machine() {
     let mut rohan = Session::new();
-    rohan.env.push(("HC_HEARTBEAT_MS".into(), "200".into()));
+    rohan.env.push(("OC_HEARTBEAT_MS".into(), "200".into()));
     let mut s = Session::new();
     let (var, fake) = fake_ssh(&s, &[("rohan", &rohan)]);
     // Everything rohan sends comes at ~320 KB/s; 2.2 s of silence is all a machine gets.
@@ -254,7 +254,7 @@ fn a_big_answer_on_a_slow_link_is_not_mistaken_for_a_frozen_machine() {
     let config = s.root.join("config/orbix-core/config.toml");
     std::fs::create_dir_all(config.parent().unwrap()).unwrap();
     std::fs::write(config, "machine_timeout = 2\n").unwrap();
-    s.env.push(("HC_HEARTBEAT_MS".into(), "200".into()));
+    s.env.push(("OC_HEARTBEAT_MS".into(), "200".into()));
     rohan.json(&["server", "start"]);
     s.json(&["machine", "add", "rohan"]);
 
@@ -351,7 +351,7 @@ fn two_machines_that_added_each_other_never_echo_events_back() {
 
 #[test]
 fn terminals_on_another_machine_work_like_local_ones() {
-    let (rohan, s) = with_rohan_env(&[("HC_TEST_SSH_DELAY", "0.4")]); // a login as slow as a real one
+    let (rohan, s) = with_rohan_env(&[("OC_TEST_SSH_DELAY", "0.4")]); // a login as slow as a real one
     let local = run(&s, &["sh", "-c", "sleep 100"]);
     let t = run(&s, &["--on", "rohan", "--name", "echo", "sh", "-c", "pwd; while read l; do echo got-$l; done"]);
     assert_eq!(t, "rohan/t1");
@@ -381,7 +381,7 @@ fn parent_with_child_on_rohan(s: &Session, child: &str) -> (String, String) {
     wait_until("the parent reports", || get(s, &parent)["reported"] == true);
     let out = s
         .cmd()
-        .env("HC_TERMINAL_ID", &parent)
+        .env("OC_TERMINAL_ID", &parent)
         .args(["--json", "run", "--bg", "--on", "rohan", "sh", "-c", child])
         .output()
         .unwrap();
@@ -400,7 +400,7 @@ fn a_first_foreground_remote_child_can_reach_only_its_parent() {
     let probe = format!("{BIN} --json get {core_id}/{parent}");
     let out = s
         .cmd()
-        .env("HC_TERMINAL_ID", &parent)
+        .env("OC_TERMINAL_ID", &parent)
         .args(["--json", "run", "--on", "rohan", "--no-notify", "sh", "-c", &probe])
         .output()
         .unwrap();
@@ -425,7 +425,7 @@ fn failed_or_detached_remote_runs_do_not_grant_access_to_the_caller() {
         let parent = run(&s, &["sleep", "100"]);
         let out = s
             .cmd()
-            .env("HC_TERMINAL_ID", &parent)
+            .env("OC_TERMINAL_ID", &parent)
             .args(["--json", "run", "--on", "rohan", "--no-notify"])
             .args(&args)
             .output()
@@ -461,7 +461,7 @@ fn a_failed_remote_launch_preserves_a_concurrent_and_then_established_grant() {
     let probe = script(&rohan, &format!("touch '{}'; w release; {BIN} --json get {address}", started.display()));
     let mut foreground = s
         .cmd()
-        .env("HC_TERMINAL_ID", &parent)
+        .env("OC_TERMINAL_ID", &parent)
         .args(["--json", "run", "--on", "rohan", "--no-notify", "sh", "-c", &probe])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped())
@@ -477,7 +477,7 @@ fn a_failed_remote_launch_preserves_a_concurrent_and_then_established_grant() {
     for pending in [true, false] {
         let failed = s
             .cmd()
-            .env("HC_TERMINAL_ID", &parent)
+            .env("OC_TERMINAL_ID", &parent)
             .args(["--json", "run", "--on", "rohan", "missing-program-for-callback-test"])
             .output()
             .unwrap();
@@ -498,12 +498,12 @@ fn a_failed_remote_launch_preserves_a_concurrent_and_then_established_grant() {
 
 #[test]
 fn a_child_on_another_machine_reports_back_to_its_parent() {
-    let (rohan, s) = with_rohan_env(&[("HC_QUIET_MS", "0")]);
+    let (rohan, s) = with_rohan_env(&[("OC_QUIET_MS", "0")]);
     let (parent, child) = parent_with_child_on_rohan(&s, &script(&s, "r state=working; w go; exit 3"));
     let parent_there = get(&rohan, "t1")["parent"].as_str().unwrap().to_string();
     assert!(parent_there.ends_with(&format!("/{parent}")), "{parent_there}");
 
-    let said = rohan.cmd().env("HC_TERMINAL_ID", "t1").args(["send", &parent_there, "hi-parent"]).output().unwrap();
+    let said = rohan.cmd().env("OC_TERMINAL_ID", "t1").args(["send", &parent_there, "hi-parent"]).output().unwrap();
     assert!(said.status.success(), "{}", String::from_utf8_lossy(&said.stderr));
     wait_until("the child's message", || text(&s, &parent).contains(&format!("<oc from=\"{child}\">hi-parent</oc>")));
 
@@ -532,13 +532,13 @@ fn a_send_from_a_plain_shell_on_another_machine_arrives_as_is() {
 fn a_remote_templates_readiness_wait_leaves_its_child_able_to_report_back() {
     let mut rohan = Session::new();
     rohan.env.extend(
-        [("HC_READY_MS", "3000"), ("HC_STARTED_MS", "100"), ("HC_QUIET_MS", "0"), ("HC_HEARTBEAT_MS", "100")]
+        [("OC_READY_MS", "3000"), ("OC_STARTED_MS", "100"), ("OC_QUIET_MS", "0"), ("OC_HEARTBEAT_MS", "100")]
             .map(|(k, v)| (k.into(), v.into())),
     );
     let mut s = Session::new();
     s.env.push(fake_ssh(&s, &[("rohan", &rohan)]));
     s.env.extend(
-        [("HC_READY_MS", "3000"), ("HC_STARTED_MS", "0"), ("HC_QUIET_MS", "0"), ("HC_HEARTBEAT_MS", "100")]
+        [("OC_READY_MS", "3000"), ("OC_STARTED_MS", "0"), ("OC_QUIET_MS", "0"), ("OC_HEARTBEAT_MS", "100")]
             .map(|(k, v)| (k.into(), v.into())),
     );
     let config = s.root.join("config/orbix-core/config.toml");
@@ -560,7 +560,7 @@ fn a_remote_templates_readiness_wait_leaves_its_child_able_to_report_back() {
             .unwrap();
         let out = s
             .cmd()
-            .env("HC_TERMINAL_ID", &parent)
+            .env("OC_TERMINAL_ID", &parent)
             .args(["--json", "run", "--bg", "--on", "rohan", name, "task"])
             .output()
             .unwrap();
@@ -573,7 +573,7 @@ fn a_remote_templates_readiness_wait_leaves_its_child_able_to_report_back() {
         let child = started["address"].as_str().unwrap();
         let local = child.strip_prefix("rohan/").unwrap();
         let parent_there = get(&rohan, local)["parent"].as_str().unwrap().to_string();
-        let said = rohan.cmd().env("HC_TERMINAL_ID", local).args(["send", &parent_there, name]).output().unwrap();
+        let said = rohan.cmd().env("OC_TERMINAL_ID", local).args(["send", &parent_there, name]).output().unwrap();
         assert!(said.status.success(), "{}", String::from_utf8_lossy(&said.stderr));
         wait_until("child reports back", || text(&s, &parent).contains(&format!("<oc from=\"{child}\">{name}</oc>")));
     }
@@ -586,7 +586,7 @@ fn waiting_on_children_counts_the_ones_on_other_machines() {
     let wait = |mode: &str, timeout: &str| {
         let out = s
             .cmd()
-            .env("HC_TERMINAL_ID", &parent)
+            .env("OC_TERMINAL_ID", &parent)
             .args(["--json", "wait", "--children", mode, "--timeout", timeout])
             .output()
             .unwrap();
@@ -621,7 +621,7 @@ fn a_child_ends_with_its_parent_on_another_machine_too() {
     // `--rm`: the parent is forgotten at once, but its children there still hear.
     let parent = run(&s, &["--rm", "sh", "-c", &script(&s, "r state=idle; w go")]);
     let out =
-        s.cmd().env("HC_TERMINAL_ID", &parent).args(["run", "--bg", "--on", "rohan", "sleep", "100"]).output().unwrap();
+        s.cmd().env("OC_TERMINAL_ID", &parent).args(["run", "--bg", "--on", "rohan", "sleep", "100"]).output().unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     touch(&s, "go");
     wait_until("the child there ended", || get(&rohan, "t1")["state"] == "finished");
@@ -629,7 +629,7 @@ fn a_child_ends_with_its_parent_on_another_machine_too() {
 
 #[test]
 fn a_note_made_while_the_line_is_down_arrives_when_it_is_back() {
-    let (rohan, s) = with_rohan_env(&[("HC_QUIET_MS", "0")]);
+    let (rohan, s) = with_rohan_env(&[("OC_QUIET_MS", "0")]);
     let (parent, child) = parent_with_child_on_rohan(&s, &script(&s, "r state=working; w go; exit 4"));
     std::fs::write(s.root.join("down"), "").unwrap();
     rohan.oc(&["server", "restart"]);
@@ -681,7 +681,7 @@ fn the_picker_starts_a_shell_on_another_machine() {
     v.shows("new on rohan");
     v.typed(b"on rohan\r");
     wait_until("a shell there", || addresses(&s.json(&["ls"])).contains(&"rohan/t1".to_string()));
-    v.typed(b"echo hi-from-$HC_TERMINAL_ID\r");
+    v.typed(b"echo hi-from-$OC_TERMINAL_ID\r");
     v.shows("hi-from-t1"); // rohan's t1: here it would be t2
 }
 

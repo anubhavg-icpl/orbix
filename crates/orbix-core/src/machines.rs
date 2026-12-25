@@ -87,7 +87,7 @@ impl Reach<'_> {
             // A pipe from the detached core must not open a console of its own.
             cmd.creation_flags(windows_sys::Win32::System::Threading::CREATE_NO_WINDOW);
         }
-        if std::env::var_os("HC_SSH").is_none() {
+        if std::env::var_os("OC_SSH").is_none() {
             cmd.arg("-T");
         }
         cmd.arg(self.target).arg(line);
@@ -185,12 +185,12 @@ fn control_path(paths: &crate::paths::Paths, target: &str) -> std::path::PathBuf
 }
 
 /// `ssh` riding the shared login when there is one, with `extra` options; or
-/// `$HC_SSH` in its place (tests), which takes only the target and the remote
+/// `$OC_SSH` in its place (tests), which takes only the target and the remote
 /// command. Only `login` creates the shared login: one made by the line (or
 /// an install) would end with it, and take every connection riding it along
 /// (an update restarting oc there ended its own upload that way).
 fn ssh(paths: &crate::paths::Paths, target: &str, extra: &[&str]) -> std::process::Command {
-    if let Some(fake) = std::env::var_os("HC_SSH") {
+    if let Some(fake) = std::env::var_os("OC_SSH") {
         return std::process::Command::new(fake);
     }
     let mut ssh = std::process::Command::new("ssh");
@@ -229,7 +229,7 @@ pub fn login(paths: &crate::paths::Paths, to: Reach) -> Result<(), RpcError> {
 /// Ends the shared login to `target`, if one is up (a forgotten machine).
 pub fn logout(paths: &crate::paths::Paths, to: Reach) {
     let target = to.target;
-    if cfg!(unix) && std::env::var_os("HC_SSH").is_none() && !to.via {
+    if cfg!(unix) && std::env::var_os("OC_SSH").is_none() && !to.via {
         let mut cmd = ssh(paths, target, &[]);
         cmd.args(["-O", "exit", target])
             .stdin(std::process::Stdio::null())
@@ -267,7 +267,7 @@ fn pipe(
             "cmd /d /c \"if exist {WINDOWS_HC} ({WINDOWS_HC} connect{session}) else (echo {NOT_HERE} 1>&2 & exit /b 127)\""
         )
     } else {
-        let session = session.map(|s| format!("HC_SESSION={s} ")).unwrap_or_default();
+        let session = session.map(|s| format!("OC_SESSION={s} ")).unwrap_or_default();
         format!(
             "sh -c 'p=$(command -v orbix-core) || p=$HOME/.local/bin/orbix-core; [ -x \"$p\" ] || {{ echo \"{NOT_HERE}\" >&2; exit 127; }}; {session}exec \"$p\" connect'"
         )
@@ -546,7 +546,7 @@ pub fn install(paths: &crate::paths::Paths, to: Reach, session: Option<&str>) ->
     };
     let (exe, bundled) = install_payload(&bin, &scratch.0)?;
     let n = exe.len();
-    let session = session.map(|s| format!("HC_SESSION={s} ")).unwrap_or_default();
+    let session = session.map(|s| format!("OC_SESSION={s} ")).unwrap_or_default();
     if bundled {
         let script = format!(
             "set -e; d=$HOME/.local/bin; mkdir -p \"$d\"; t=$(mktemp -d); trap \"rm -rf \\\"$t\\\"\" EXIT; \

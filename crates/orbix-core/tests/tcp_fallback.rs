@@ -10,7 +10,7 @@ use std::path::PathBuf;
 
 fn tcp_session() -> Session {
     let mut s = Session::new();
-    s.env.push(("HC_TRANSPORT".into(), "tcp".into()));
+    s.env.push(("OC_TRANSPORT".into(), "tcp".into()));
     s
 }
 

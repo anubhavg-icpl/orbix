@@ -9,7 +9,7 @@ of them and take over. Exact flags: `oc <command> --help`.
 
 - **Terminal.** Every program runs in its own terminal with an address like
   `t7`, a name you choose, or `vps/t7` on another machine. It keeps running
-  when you stop watching. `$HC_TERMINAL_ID` is your own address. In `oc ls`,
+  when you stop watching. `$OC_TERMINAL_ID` is your own address. In `oc ls`,
   the `where` field shows the app space/tab name (e.g. `app / tab`) when a
   terminal has no explicit `name`.
   In `oc get` JSON, `cwd` is the launch folder and `foreground.cwd` is the
@@ -41,7 +41,7 @@ of them and take over. Exact flags: `oc <command> --help`.
    until you're sure you have no more questions, then kill and remove it.
 
 ```sh
-oc run --bg --name review --cwd ~/app reviewer "Review src/x.rs for bugs. Read-only. Report with oc send $HC_TERMINAL_ID."
+oc run --bg --name review --cwd ~/app reviewer "Review src/x.rs for bugs. Read-only. Report with oc send $OC_TERMINAL_ID."
 oc wait --children any
 oc send review "Which of those bugs matters most?"
 oc kill review; oc rm review
@@ -125,6 +125,6 @@ Both commands require updated Cores on both ends and do not use SSH.
   `oc ls` shows everyone's work, not just yours.
 - Never stop or restart the user's core (`oc server ...`) unless asked; it
   affects every terminal.
-- Tests that need their own core use their own `HC_SESSION` and scratch
+- Tests that need their own core use their own `OC_SESSION` and scratch
   XDG folders.
 - Errors come as `{error: {kind, message, hint}}`; the hint says what to do.

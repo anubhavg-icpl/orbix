@@ -212,7 +212,7 @@ const RESTORE_MAX: Duration = Duration::from_secs(10);
 const MAX_PACE: Duration = Duration::from_secs(1);
 
 fn limit() -> Duration {
-    Duration::from_millis(std::env::var("HC_STITCH_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(15_000))
+    Duration::from_millis(std::env::var("OC_STITCH_MS").ok().and_then(|v| v.parse().ok()).unwrap_or(15_000))
 }
 
 /// A stitched read's text, whether it is complete, and if not, why.

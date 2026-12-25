@@ -22,12 +22,12 @@ fn kept_terminals_close_only_on_exit_or_kill() {
 #[test]
 fn lost_kept_terminal_restarts_in_place_in_its_last_folder() {
     let mut s = Session::new();
-    s.env.push(("HC_FOREGROUND_MS".into(), "30".into()));
+    s.env.push(("OC_FOREGROUND_MS".into(), "30".into()));
     s.env.push(("TERM".into(), "vt100".into()));
     s.env.push(("TERM_PROGRAM".into(), "keep-test".into()));
     s.env.push(("COLORTERM".into(), "".into()));
     s.env.push(("TERM_PROGRAM_VERSION".into(), "1".into()));
-    s.env.push(("HC_KEEP_TEST".into(), "preserved".into()));
+    s.env.push(("OC_KEEP_TEST".into(), "preserved".into()));
     s.json(&["server", "start"]);
     let dir = s.root.join("last");
     std::fs::create_dir(&dir).unwrap();
@@ -60,7 +60,7 @@ fn lost_kept_terminal_restarts_in_place_in_its_last_folder() {
     s.json(&[
         "send",
         &t,
-        "printf 'kept-env:%s:%s:%s:%s:%s\\n' \"$TERM\" \"$COLORTERM\" \"$TERM_PROGRAM\" \"${TERM_PROGRAM_VERSION-}\" \"$HC_KEEP_TEST\"",
+        "printf 'kept-env:%s:%s:%s:%s:%s\\n' \"$TERM\" \"$COLORTERM\" \"$TERM_PROGRAM\" \"${TERM_PROGRAM_VERSION-}\" \"$OC_KEEP_TEST\"",
     ]);
     viewer.shows(&format!("kept-env:xterm-256color:truecolor:ghostty:{version}:preserved"));
     assert_eq!(s.json(&["ls"])["terminals"].as_array().unwrap().len(), 1);
@@ -118,7 +118,7 @@ fn failed_shell_restart_stays_live_and_retries() {
 #[test]
 fn recovery_saves_only_client_overrides_and_refreshes_the_core_environment() {
     let mut s = Session::new();
-    s.env.push(("HC_KEEP_BASE".into(), "old-secret".into()));
+    s.env.push(("OC_KEEP_BASE".into(), "old-secret".into()));
     s.json(&["server", "start"]);
     let mut conn = s.connect();
     let started = conn.call(
@@ -126,23 +126,23 @@ fn recovery_saves_only_client_overrides_and_refreshes_the_core_environment() {
         "terminal.run",
         serde_json::json!({
             "argv": ["sleep", "100"], "keep": true,
-            "env": {"HC_KEEP_OVERRIDE": "saved", "TERM": "vt100"}
+            "env": {"OC_KEEP_OVERRIDE": "saved", "TERM": "vt100"}
         }),
     );
     let t = started["result"]["address"].as_str().unwrap();
     let state = std::fs::read_to_string(s.root.join("state/orbix-core/test/terminals.json")).unwrap();
-    assert!(!state.contains("HC_KEEP_BASE") && !state.contains("old-secret"), "{state}");
+    assert!(!state.contains("OC_KEEP_BASE") && !state.contains("old-secret"), "{state}");
     let state: serde_json::Value = serde_json::from_str(&state).unwrap();
     assert_eq!(
         state["terminals"]["1"]["restart_env"],
-        serde_json::json!({"HC_KEEP_OVERRIDE": "saved", "TERM": "vt100"})
+        serde_json::json!({"OC_KEEP_OVERRIDE": "saved", "TERM": "vt100"})
     );
     s.json(&["server", "stop"]);
-    s.env.retain(|(k, _)| k != "HC_KEEP_BASE");
-    s.env.push(("HC_KEEP_BASE".into(), "fresh".into()));
+    s.env.retain(|(k, _)| k != "OC_KEEP_BASE");
+    s.env.push(("OC_KEEP_BASE".into(), "fresh".into()));
     s.json(&["server", "start"]);
     wait_until("recovery with fresh environment", || get(&s, t)["pid"].is_number());
-    s.json(&["send", t, "printf 'recovery:%s:%s:%s\\n' \"$HC_KEEP_BASE\" \"$HC_KEEP_OVERRIDE\" \"$TERM\""]);
+    s.json(&["send", t, "printf 'recovery:%s:%s:%s\\n' \"$OC_KEEP_BASE\" \"$OC_KEEP_OVERRIDE\" \"$TERM\""]);
     wait_until("fresh base and saved overrides", || text(&s, t).contains("recovery:fresh:saved:vt100"));
 }
 
@@ -298,7 +298,7 @@ fn waits_end_when_a_kept_program_is_lost() {
 #[test]
 fn a_kept_run_timeout_retains_the_claim_until_the_holder_answers() {
     let mut s = Session::new();
-    s.env.push(("HC_SPAWN_MS".into(), "50".into()));
+    s.env.push(("OC_SPAWN_MS".into(), "50".into()));
     run(&s, &["sleep", "100"]);
     let holder = s.json(&["server", "status"])["holder"]["pid"].as_i64().unwrap() as i32;
     unsafe {
@@ -345,7 +345,7 @@ fn children_waits_also_end_on_program_loss() {
 fn late_initial_spawn_failure_is_handled_after_timeout_even_after_keep_off() {
     for keep in [false, true] {
         let mut s = Session::new();
-        s.env.push(("HC_SPAWN_MS".into(), "50".into()));
+        s.env.push(("OC_SPAWN_MS".into(), "50".into()));
         run(&s, &["sleep", "100"]);
         let holder = s.json(&["server", "status"])["holder"]["pid"].as_i64().unwrap() as i32;
         unsafe {

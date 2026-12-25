@@ -33,10 +33,10 @@ Do not expose the socket or forward the raw API to people you would not trust wi
 ## Sessions
 
 The default session is named default.
-Setting `HC_SESSION` selects a separate core, terminals, and state directory:
+Setting `OC_SESSION` selects a separate core, terminals, and state directory:
 
 ```sh
-HC_SESSION=scratch oc ls
+OC_SESSION=scratch oc ls
 ```
 
 Sessions are useful for tests and separate sets of work.
@@ -72,7 +72,7 @@ Otherwise core uses `/run/user/<uid>/orbix-core/` if that runtime directory exis
 The client socket is named `<session>.sock`; holder sockets sit beside it.
 On Windows, pipe names include the account name and session.
 
-`HC_SOCKET` overrides the client endpoint. Otherwise the socket setting in config can override it.
+`OC_SOCKET` overrides the client endpoint. Otherwise the socket setting in config can override it.
 A custom endpoint does not move the state directory.
 Keep Unix socket paths short; the OS limits their length.
 

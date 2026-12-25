@@ -23,4 +23,4 @@ if [ ! -x "$bin" ]; then
     git -C "$root" worktree remove --force "$src"
 fi
 cd "$root"
-HC_OLD_BIN="$bin" cargo test --locked -q --test upgrade -- --nocapture
+OC_OLD_BIN="$bin" cargo test --locked -q --test upgrade -- --nocapture

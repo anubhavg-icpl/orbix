@@ -38,7 +38,7 @@ executables are independently signed and notarized.
 
 The installer and new `oc update` stage and verify the complete bundle, check
 that it runs, then atomically exchange it with the installed bundle. They do
-not re-sign, strip, or add quarantine. Entry points in `HC_INSTALL_DIR` (default
+not re-sign, strip, or add quarantine. Entry points in `OC_INSTALL_DIR` (default
 `~/.local/bin`) resolve to the newest bundle at the fixed physical path
 `~/.local/share/orbix-core/active/Orbix Core.app`, via the `current` symlink.
 Previous bundles are kept aside while their cores or holders run; later installs
@@ -66,7 +66,7 @@ embedded identity. Compile `crates/orbix-core/tests/macos-dyld.c` with `cc`
 for a non-Apple probe: with no arguments it checks that DYLD_LIBRARY_PATH equals
 `/herdr-identity-test`; with core PID and caller PID arguments it checks their
 coalitions differ. Start only an isolated core with scratch XDG paths and
-HC_SESSION, set that DYLD value on startup, then run the probe using both
+OC_SESSION, set that DYLD value on startup, then run the probe using both
 `oc exec` and `oc run`. Reject a smoke if its core.log contains
 `launchd startup failed`, even if child commands succeed.
 

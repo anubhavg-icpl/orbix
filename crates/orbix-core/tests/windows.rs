@@ -68,7 +68,7 @@ impl Session {
         // Abort a hung test binary after the watchdog deadline.
         WATCHDOG.call_once(|| {
             std::thread::spawn(|| {
-                let limit = std::env::var("HC_TEST_WATCHDOG_S").ok().and_then(|s| s.parse().ok()).unwrap_or(90);
+                let limit = std::env::var("OC_TEST_WATCHDOG_S").ok().and_then(|s| s.parse().ok()).unwrap_or(90);
                 std::thread::sleep(Duration::from_secs(limit));
                 eprintln!("test binary still running after {limit} s: stopping its cores and aborting");
                 // Each stop gets 10 s: the hang may be in stop itself.
@@ -154,12 +154,12 @@ fn cmd_at(exe: &Path, session: &str, root: &Path) -> Command {
     cmd.current_dir(root)
         .env("LOCALAPPDATA", root.join("local"))
         .env("USERPROFILE", root)
-        .env("HC_SESSION", session)
+        .env("OC_SESSION", session)
         .env("XDG_STATE_HOME", root.join("state"))
         .env("XDG_CONFIG_HOME", root.join("config"))
-        .env("HC_SETTLE_MS", "0")
-        .env_remove("HC_TERMINAL_ID")
-        .env_remove("HC_SOCKET")
+        .env("OC_SETTLE_MS", "0")
+        .env_remove("OC_TERMINAL_ID")
+        .env_remove("OC_SOCKET")
         .env_remove("SSH_CONNECTION")
         .env_remove("SSH_CLIENT")
         .env_remove("SSH_TTY");
@@ -190,7 +190,7 @@ fn sessions_select_distinct_pipes_even_with_the_same_state_home() {
     };
     let first = status(&a.name);
     let second = status(&b.name);
-    assert_ne!(first["pid"], second["pid"], "HC_SESSION must select the pipe, not just state");
+    assert_ne!(first["pid"], second["pid"], "OC_SESSION must select the pipe, not just state");
     assert_eq!(status(&a.name)["pid"], first["pid"]);
 }
 
@@ -217,7 +217,7 @@ fn ssh_reaches_the_host_without_a_control_socket() {
         }
         false
     });
-    let output = cmd(&s.name, &s.root).env_remove("HC_SSH").args(["machine", "add", &target]).output().unwrap();
+    let output = cmd(&s.name, &s.root).env_remove("OC_SSH").args(["machine", "add", &target]).output().unwrap();
     finished.store(true, Ordering::Relaxed);
     assert!(server.join().unwrap(), "{}", String::from_utf8_lossy(&output.stderr));
 }
@@ -227,7 +227,7 @@ fn ssh_auth_failure_points_to_keys_instead_of_repeating_login() {
     let s = Session::new();
     let ssh =
         s.file("ssh-denied.cmd", "@echo off\r\necho Permission denied (publickey,password). 1>&2\r\nexit /b 255\r\n");
-    let output = cmd(&s.name, &s.root).env("HC_SSH", &ssh).args(["machine", "add", "example"]).output().unwrap();
+    let output = cmd(&s.name, &s.root).env("OC_SSH", &ssh).args(["machine", "add", "example"]).output().unwrap();
     let error: Value = serde_json::from_slice(&output.stderr)
         .unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&output.stderr)));
     assert_eq!(error["error"]["kind"], "needs_login", "{error}");
@@ -252,7 +252,7 @@ if ($request.method -ne 'hello') { exit 2 }
         "ssh-console.cmd",
         &format!("@echo off\r\npowershell.exe -NoProfile -ExecutionPolicy Bypass -File \"{probe}\"\r\n"),
     );
-    let output = cmd(&s.name, &s.root).env("HC_SSH", &ssh).args(["machine", "add", "example"]).output().unwrap();
+    let output = cmd(&s.name, &s.root).env("OC_SSH", &ssh).args(["machine", "add", "example"]).output().unwrap();
     let error: Value = serde_json::from_slice(&output.stderr)
         .unwrap_or_else(|e| panic!("{e}: {}", String::from_utf8_lossy(&output.stderr)));
     assert_eq!(error["error"]["kind"], "probe", "{error}");
@@ -509,16 +509,16 @@ fn status_does_not_start_a_core() {
 fn new_terminals_refresh_windows_settings_without_losing_runtime_variables() {
     let s = Session::new();
     let out = cmd(&s.name, &s.root)
-        .env("PATH", r"C:\Windows\System32;HC_STALE_PATH")
-        .env("HC_PROCESS_ONLY", "preserved")
+        .env("PATH", r"C:\Windows\System32;OC_STALE_PATH")
+        .env("OC_PROCESS_ONLY", "preserved")
         .args(["server", "start"])
         .output()
         .unwrap();
     assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
     let (code, output) =
-        s.out(&["run", "--timeout", "20", "cmd", "/c", "echo %PATH% & echo %HC_PROCESS_ONLY% & echo %HC_SESSION%"]);
+        s.out(&["run", "--timeout", "20", "cmd", "/c", "echo %PATH% & echo %OC_PROCESS_ONLY% & echo %OC_SESSION%"]);
     assert_eq!(code, 0, "{output}");
-    assert!(!output.contains("HC_STALE_PATH"), "{output}");
+    assert!(!output.contains("OC_STALE_PATH"), "{output}");
     assert!(output.contains("preserved"), "{output}");
     assert!(output.contains(&s.name), "{output}");
 }
@@ -527,16 +527,16 @@ fn new_terminals_refresh_windows_settings_without_losing_runtime_variables() {
 fn an_implicit_windows_start_uses_the_user_environment() {
     let s = Session::new();
     let out = cmd(&s.name, &s.root)
-        .env("PATH", r"C:\Windows\System32;HC_STALE_PATH")
-        .env("HC_PROCESS_ONLY", "should-not-leak")
+        .env("PATH", r"C:\Windows\System32;OC_STALE_PATH")
+        .env("OC_PROCESS_ONLY", "should-not-leak")
         .args(["ls"])
         .output()
         .unwrap();
     assert!(out.status.success(), "{out:?}");
     let (code, output) = s.out(&["exec", "cmd", "/d", "/c", "set"]);
     assert_eq!(code, 0, "{output}");
-    assert!(!output.contains("HC_PROCESS_ONLY") && !output.contains("HC_STALE_PATH"), "{output}");
-    assert!(output.contains(&format!("HC_SESSION={}", s.name)), "{output}");
+    assert!(!output.contains("OC_PROCESS_ONLY") && !output.contains("OC_STALE_PATH"), "{output}");
+    assert!(output.contains(&format!("OC_SESSION={}", s.name)), "{output}");
 }
 
 #[test]
@@ -594,7 +594,7 @@ fn registry_changes_after_start_are_seen_by_each_new_terminal() {
         }
     }
     let s = Session::new();
-    let setting = Setting(format!("HC_ENV_{}", s.name.replace('-', "_")));
+    let setting = Setting(format!("OC_ENV_{}", s.name.replace('-', "_")));
     s.json(&["server", "start"]);
     for value in ["first", "second"] {
         setting.set(Some(&format!("%SystemRoot%\\{value}")));

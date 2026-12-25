@@ -6,8 +6,8 @@
 # ConPTY beside it), added to your PATH, with oc.exe linked to it only if no
 # `oc` exists. An oc that is already there is swapped the planned way (oc
 # update --from): running terminals keep running. No admin needed.
-# HC_VERSION=0.2.0 picks a version; ORBIX_RELEASES_URL points elsewhere
-# (tests); HC_INSTALL_DIR installs elsewhere.
+# OC_VERSION=0.2.0 picks a version; ORBIX_RELEASES_URL points elsewhere
+# (tests); OC_INSTALL_DIR installs elsewhere.
 #
 # `-File install.ps1 <release zip> [session]` installs from a zip already
 # here, checked by whoever put it here, and removes both files after
@@ -16,7 +16,7 @@
 # Its own scope: under `irm | iex` it would otherwise set the caller's variables.
 & {
 $zip, $session = $args
-if ($session) { $env:HC_SESSION = $session }
+if ($session) { $env:OC_SESSION = $session }
 $ErrorActionPreference = "Stop"
 $ProgressPreference = "SilentlyContinue"
 
@@ -24,7 +24,7 @@ $ProgressPreference = "SilentlyContinue"
 function Fail($why) { throw "oc: $why" }
 
 $releases = if ($env:ORBIX_RELEASES_URL) { $env:ORBIX_RELEASES_URL.TrimEnd("/") } else { "https://releases.herdr.dev" }
-$dir = if ($env:HC_INSTALL_DIR) { $env:HC_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\orbix-core" }
+$dir = if ($env:OC_INSTALL_DIR) { $env:OC_INSTALL_DIR } else { Join-Path $env:LOCALAPPDATA "Programs\orbix-core" }
 $arch = if ($env:PROCESSOR_ARCHITEW6432) { $env:PROCESSOR_ARCHITEW6432 } else { $env:PROCESSOR_ARCHITECTURE }
 if ($arch -ne "AMD64") { Fail "no build for $arch Windows yet (x64 only)" }
 $target = "windows-x86_64"
@@ -40,7 +40,7 @@ try {
   if ($zip) {
     Copy-Item $zip "$tmp\oc.zip"
   } else {
-    $manifest = if ($env:HC_VERSION) { "$releases/core/$($env:HC_VERSION)/manifest.json" } else { "$releases/core/latest.json" }
+    $manifest = if ($env:OC_VERSION) { "$releases/core/$($env:OC_VERSION)/manifest.json" } else { "$releases/core/latest.json" }
     curl.exe -fsSL $manifest -o "$tmp\manifest.json"
     if ($LASTEXITCODE) { Fail "cannot reach $manifest" }
     $m = Get-Content -Raw "$tmp\manifest.json" | ConvertFrom-Json
@@ -92,8 +92,8 @@ try {
         $kind = if ($key.GetValueNames() -contains "Path") { $key.GetValueKind("Path") } else { [Microsoft.Win32.RegistryValueKind]::ExpandString }
         $key.SetValue("Path", $(if ($raw) { "$($raw.TrimEnd(';'));$dir" } else { $dir }), $kind)
         # Setting any user variable tells running programs the environment changed.
-        [Environment]::SetEnvironmentVariable("HC_INSTALLING", "1", "User")
-        [Environment]::SetEnvironmentVariable("HC_INSTALLING", $null, "User")
+        [Environment]::SetEnvironmentVariable("OC_INSTALLING", "1", "User")
+        [Environment]::SetEnvironmentVariable("OC_INSTALLING", $null, "User")
         Write-Host "Added $dir to your PATH: new terminals have oc."
     }
     $key.Close()

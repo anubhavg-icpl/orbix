@@ -84,7 +84,7 @@ fn launchd_core_and_program_survive_the_launcher_and_leave_no_job() {
 
     let id = run(
         &s,
-        &["sh", "-c", "printf '%s %s %s\\n' $$ \"${HC_LAUNCHD_DETACH-unset}\" \"$XPC_SERVICE_NAME\"; exec sleep 300"],
+        &["sh", "-c", "printf '%s %s %s\\n' $$ \"${OC_LAUNCHD_DETACH-unset}\" \"$XPC_SERVICE_NAME\"; exec sleep 300"],
     );
     let mut line = String::new();
     wait_until("program output", || {
@@ -128,7 +128,7 @@ fn a_direct_serve_from_an_old_launcher_relaunches_before_taking_the_lock() {
     let s = Session::new();
     // An old binary may have passed an earlier fallback marker on. It is
     // scoped to its original launcher, not permission to skip future escapes.
-    let mut launcher = s.cmd().env("HC_LAUNCHD_DIRECT", "0").arg("serve").spawn().unwrap();
+    let mut launcher = s.cmd().env("OC_LAUNCHD_DIRECT", "0").arg("serve").spawn().unwrap();
     wait_until("core listening", || s.connect_ok());
     let pid = s.json(&["server", "status"])["pid"].as_i64().unwrap();
     if !independent(&s, pid) {
@@ -149,7 +149,7 @@ fn launchd_preserves_environment_bytes_and_hard_file_limit_without_its_own_varia
     let mut cmd = s.cmd();
     cmd.args(["server", "start"])
         .env("LESS_TERMCAP_md", "\x1b[1m\r")
-        .env("HC_TEST_NONUTF8", OsString::from_vec(vec![0xff]));
+        .env("OC_TEST_NONUTF8", OsString::from_vec(vec![0xff]));
     let limit = libc::rlimit { rlim_cur: 512, rlim_max: 1024 };
     unsafe {
         cmd.pre_exec(move || {
@@ -165,7 +165,7 @@ fn launchd_preserves_environment_bytes_and_hard_file_limit_without_its_own_varia
     if !independent(&s, status["pid"].as_i64().unwrap()) {
         return;
     }
-    let out = s.oc(&["exec", "sh", "-c", "ulimit -Sn; ulimit -Hn; printf '%s' \"$LESS_TERMCAP_md\"; printf '\\n%s %s %s' \"${HC_LAUNCHD_DETACH-unset}\" \"${HC_LAUNCHD_DIRECT-unset}\" \"$XPC_SERVICE_NAME\""]);
+    let out = s.oc(&["exec", "sh", "-c", "ulimit -Sn; ulimit -Hn; printf '%s' \"$LESS_TERMCAP_md\"; printf '\\n%s %s %s' \"${OC_LAUNCHD_DETACH-unset}\" \"${OC_LAUNCHD_DIRECT-unset}\" \"$XPC_SERVICE_NAME\""]);
     assert!(out.status.success(), "{out:?}");
     assert_eq!(out.stdout, b"1024\n1024\n\x1b[1m\r\nunset unset 0");
 }
@@ -298,8 +298,8 @@ fn an_old_core_hands_over_to_an_independent_fixed_core() {
     if !gui() {
         return;
     }
-    let Some(old) = std::env::var_os("HC_OLD_BIN") else {
-        eprintln!("skipping: no HC_OLD_BIN");
+    let Some(old) = std::env::var_os("OC_OLD_BIN") else {
+        eprintln!("skipping: no OC_OLD_BIN");
         return;
     };
     let mut s = Session::new();

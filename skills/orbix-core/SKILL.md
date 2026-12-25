@@ -7,7 +7,7 @@ This skill is for orbix-core, whose command is `oc`. It is not `herdr`,
 the older terminal multiplexer: that has its own `herdr` command and skill.
 Use `oc` here, never `herdr`.
 
-If `$HC_TERMINAL_ID` is set, you're running inside orbix-core: use oc.
+If `$OC_TERMINAL_ID` is set, you're running inside orbix-core: use oc.
 If not, ask the user once this session whether to use oc for this work.
 
 Before using oc, run `oc --skill` and follow it.
