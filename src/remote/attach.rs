@@ -1707,7 +1707,7 @@ pub(super) fn discover_remote_api_metadata(
             return Err(command_failed("remote SSH connection failed", &probe));
         }
         if probe.status.success()
-            && String::from_utf8_lossy(&probe.stdout).trim() == "herdr-api-bridge-v1"
+            && String::from_utf8_lossy(&probe.stdout).trim() == "orbix-api-bridge-v1"
         {
             return Ok(crate::client::endpoint::SshMachineMetadata {
                 os: "windows".into(),
@@ -2898,7 +2898,7 @@ for candidate in $candidates; do
         *) continue ;;
     esac
     [ -x "$candidate" ] || continue
-    if capability=$("$candidate" --session {session} remote-api-bridge --check </dev/null 2>/dev/null) && [ "$capability" = herdr-api-bridge-v1 ]; then
+    if capability=$("$candidate" --session {session} remote-api-bridge --check </dev/null 2>/dev/null) && [ "$capability" = orbix-api-bridge-v1 ]; then
         printf '%s\n' "$candidate"
         exit 0
     fi
@@ -2920,7 +2920,7 @@ pub(super) fn cached_remote_api_command(
         let path = crate::platform::quote_powershell_arg(&metadata.executable);
         let session_arg = crate::platform::quote_powershell_arg(session);
         let probe = format!(
-            "$capability = & {path} --session {session_arg} remote-api-bridge --check 2>$null; if ($LASTEXITCODE -ne 0 -or $capability -ne 'herdr-api-bridge-v1') {{ [Console]::Error.WriteLine('{STALE_API_METADATA}'); exit 78 }}; "
+            "$capability = & {path} --session {session_arg} remote-api-bridge --check 2>$null; if ($LASTEXITCODE -ne 0 -or $capability -ne 'orbix-api-bridge-v1') {{ [Console]::Error.WriteLine('{STALE_API_METADATA}'); exit 78 }}; "
         );
         return windows_powershell_script_command(&format!(
             "{probe}{}",
@@ -2933,7 +2933,7 @@ pub(super) fn cached_remote_api_command(
     let path = shell_quote(&metadata.executable);
     let session = shell_quote(session);
     let script = format!(
-        "if capability=$({path} --session {session} remote-api-bridge --check </dev/null 2>/dev/null) && [ \"$capability\" = herdr-api-bridge-v1 ]; then\n{}\nelse\n    printf '%s\\n' '{STALE_API_METADATA}' >&2\n    exit 78\nfi",
+        "if capability=$({path} --session {session} remote-api-bridge --check </dev/null 2>/dev/null) && [ \"$capability\" = orbix-api-bridge-v1 ]; then\n{}\nelse\n    printf '%s\\n' '{STALE_API_METADATA}' >&2\n    exit 78\nfi",
         posix_remote_output_command(&format!(
             "exec {path} --session {session} remote-api-bridge <&3"
         )),
@@ -5055,7 +5055,7 @@ mod tests {
             )
             .expect("UTF-8 script");
             assert!(script.contains(&shell_quote(executable)), "{script}");
-            assert!(script.contains("herdr-api-bridge-v1"), "{script}");
+            assert!(script.contains("orbix-api-bridge-v1"), "{script}");
             assert!(script.contains(STALE_API_METADATA), "{script}");
             assert!(script.contains("remote-api-bridge <&3"), "{script}");
         }
@@ -5076,7 +5076,7 @@ mod tests {
             &executable,
             "#!/bin/sh\n\
              if [ \"$1\" = \"--session\" ] && [ \"$3\" = \"remote-api-bridge\" ]; then\n\
-             \x20 if [ \"$4\" = \"--check\" ]; then printf 'herdr-api-bridge-v1\\n'; exit 0; fi\n\
+             \x20 if [ \"$4\" = \"--check\" ]; then printf 'orbix-api-bridge-v1\\n'; exit 0; fi\n\
              \x20 cat\n\
              \x20 exit 23\n\
              fi\n\

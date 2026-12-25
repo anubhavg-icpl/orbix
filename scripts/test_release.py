@@ -75,7 +75,7 @@ class ReleaseTests(unittest.TestCase):
             "src/main.rs": "fn main() { panic!(); }\n",
             "Cargo.toml": '[package]\nname = "herdr"\nversion = "1.0.1"\n[dependencies]\nserde = "2"\n',
             "Cargo.lock": Path("Cargo.lock").read_text().replace('name = "serde"\nversion = "1.0.0"', 'name = "serde"\nversion = "2.0.0"'),
-            "docs/next/api/herdr-api.schema.json": "{}\n",
+            "docs/next/api/orbix-api.schema.json": "{}\n",
             ".github/workflows/release.yml": "changed\n",
         }
         for path, content in cases.items():

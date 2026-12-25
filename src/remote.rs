@@ -20,7 +20,7 @@ pub(crate) fn run_remote_api_bridge(args: &[String]) -> std::io::Result<()> {
                 std::io::Error::new(
                     error.kind(),
                     format!(
-                        "failed to connect to remote Herdr API socket {}: {error}",
+                        "failed to connect to remote Orbix API socket {}: {error}",
                         path.display()
                     ),
                 )
@@ -28,7 +28,7 @@ pub(crate) fn run_remote_api_bridge(args: &[String]) -> std::io::Result<()> {
             crate::platform::forward_remote_bridge_stdio(stream, false)
         }
         [flag] if flag == "--check" => {
-            println!("herdr-api-bridge-v1");
+            println!("orbix-api-bridge-v1");
             Ok(())
         }
         _ => Err(std::io::Error::new(

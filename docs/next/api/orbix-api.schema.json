@@ -2365,7 +2365,7 @@
             "position": {
               "anyOf": [
                 {
-                  "$ref": "#/schemas/request/$defs/ToastHerdrPosition"
+                  "$ref": "#/schemas/request/$defs/ToastOrbixPosition"
                 },
                 {
                   "type": "null"
@@ -3110,7 +3110,7 @@
         },
         "PaneRightClickTarget": {
           "enum": [
-            "herdr",
+            "orbix",
             "pane"
           ],
           "type": "string"
@@ -3242,7 +3242,7 @@
             },
             "right_click": {
               "$ref": "#/schemas/request/$defs/PaneRightClickTarget",
-              "default": "herdr"
+              "default": "orbix"
             },
             "target_pane_id": {
               "type": [
@@ -4357,7 +4357,7 @@
           ],
           "type": "object"
         },
-        "ToastHerdrPosition": {
+        "ToastOrbixPosition": {
           "enum": [
             "top-left",
             "top-right",
@@ -10755,5 +10755,5 @@
       "type": "object"
     }
   },
-  "title": "Herdr API"
+  "title": "Orbix API"
 }

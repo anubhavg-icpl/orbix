@@ -571,7 +571,7 @@ fn config_diagnostic_offsets_only_the_pane_rows_it_overlaps() {
             workspace_id: None,
             tab_id: None,
             pane_id: None,
-            position: Some(crate::config::ToastHerdrPosition::TopRight),
+            position: Some(crate::config::ToastOrbixPosition::TopRight),
         },
         deadline: std::time::Instant::now(),
     });
@@ -599,7 +599,7 @@ fn config_diagnostic_offsets_only_the_pane_rows_it_overlaps() {
         .as_mut()
         .expect("visible notification")
         .event
-        .position = Some(crate::config::ToastHerdrPosition::BottomRight);
+        .position = Some(crate::config::ToastOrbixPosition::BottomRight);
     state.compose(106, 20).expect("bottom notification frame");
     assert_eq!(state.hits.notification_toast.bottom(), 19);
 }

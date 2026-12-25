@@ -489,7 +489,7 @@ fn api_schema_default_output_is_a_short_summary() {
 
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    assert!(stdout.contains("Herdr API schema"), "stdout: {stdout}");
+    assert!(stdout.contains("Orbix API schema"), "stdout: {stdout}");
     assert!(
         stdout.contains("Use `herdr api schema --json`"),
         "stdout: {stdout}"
@@ -561,7 +561,7 @@ fn api_snapshot_prints_live_session_snapshot() {
 fn api_schema_output_writes_bundled_schema_to_file() {
     let base = unique_test_dir();
     fs::create_dir_all(&base).unwrap();
-    let schema_path = base.join("herdr-api.schema.json");
+    let schema_path = base.join("orbix-api.schema.json");
 
     let output = Command::new(env!("CARGO_BIN_EXE_orbix"))
         .args(["api", "schema", "--output"])

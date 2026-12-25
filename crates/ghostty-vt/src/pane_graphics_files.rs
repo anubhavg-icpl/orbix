@@ -25,8 +25,8 @@ fn clone_native_image_source(
     ))
 }
 
-// Herdr's default log filter is `herdr=info`; keep these warnings under its target.
-const LOG_TARGET: &str = "herdr::pane_graphics_files";
+// Herdr's default log filter is `orbix=info`; keep these warnings under its target.
+const LOG_TARGET: &str = "orbix::pane_graphics_files";
 
 #[cfg(unix)]
 const DIRECTORY_MODE: u32 = 0o700;

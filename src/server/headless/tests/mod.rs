@@ -7348,7 +7348,7 @@ fn notification_show_uses_client_shell_policy_independent_of_server_delivery() {
         api::schema::NotificationShowParams {
             title: "plugin title".into(),
             body: Some("plugin body".into()),
-            position: Some(crate::config::ToastHerdrPosition::TopLeft),
+            position: Some(crate::config::ToastOrbixPosition::TopLeft),
             sound: api::schema::NotificationShowSound::Done,
         },
     );
@@ -7372,7 +7372,7 @@ fn notification_show_uses_client_shell_policy_independent_of_server_delivery() {
             workspace_id: None,
             tab_id: None,
             pane_id: None,
-            position: Some(crate::config::ToastHerdrPosition::TopLeft),
+            position: Some(crate::config::ToastOrbixPosition::TopLeft),
         })
     );
 }
@@ -7631,7 +7631,7 @@ fn notification_show_api_forwards_one_semantic_client_notification() {
             method: api::schema::Method::NotificationShow(api::schema::NotificationShowParams {
                 title: "build failed".into(),
                 body: Some("api workspace".into()),
-                position: Some(crate::config::ToastHerdrPosition::TopLeft),
+                position: Some(crate::config::ToastOrbixPosition::TopLeft),
                 sound: api::schema::NotificationShowSound::Request,
             }),
         },

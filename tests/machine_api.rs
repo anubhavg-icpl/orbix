@@ -105,7 +105,7 @@ impl Harness {
         fs::write(
             &remote_wrapper,
             r#"#!/bin/sh
-if [ "$TEST_MODE" = old ]; then printf 'herdr-api-bridge-v1\n'; exit 2; fi
+if [ "$TEST_MODE" = old ]; then printf 'orbix-api-bridge-v1\n'; exit 2; fi
 case "$*" in
     *'--check')
         if IFS= read -r request; then

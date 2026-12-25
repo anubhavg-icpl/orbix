@@ -324,14 +324,14 @@ mod tests {
                 vec!["pane", "--right-click", "herdr"],
                 "cli:pane:input:set",
                 "pane.input.set",
-                json!({"pane_id": "pane", "right_click": "herdr"}),
+                json!({"pane_id": "pane", "right_click": "orbix"}),
             ),
             (
                 "split",
                 vec!["pane", "--direction", "down"],
                 "cli:pane:split",
                 "pane.split",
-                json!({"target_pane_id": "pane", "direction": "down", "focus": false, "right_click": "herdr"}),
+                json!({"target_pane_id": "pane", "direction": "down", "focus": false, "right_click": "orbix"}),
             ),
             (
                 "swap",
@@ -498,7 +498,7 @@ mod tests {
         assert_eq!(params.target_pane_id, Some("issue-1".into()));
         assert_eq!(params.direction, SplitDirection::Right);
         assert_eq!(params.ratio, Some(0.333));
-        assert_eq!(params.right_click, PaneRightClickTarget::Herdr);
+        assert_eq!(params.right_click, PaneRightClickTarget::Orbix);
     }
 
     #[test]

@@ -72,7 +72,7 @@ pub enum ToastDelivery {
     Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize, schemars::JsonSchema, Default,
 )]
 #[serde(rename_all = "kebab-case")]
-pub enum ToastHerdrPosition {
+pub enum ToastOrbixPosition {
     TopLeft,
     TopRight,
     BottomLeft,
@@ -206,7 +206,7 @@ pub struct ToastConfig {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
 #[serde(default)]
 pub struct HerdrToastConfig {
-    pub position: ToastHerdrPosition,
+    pub position: ToastOrbixPosition,
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
@@ -1260,7 +1260,7 @@ impl Default for ToastConfig {
 impl Default for HerdrToastConfig {
     fn default() -> Self {
         Self {
-            position: ToastHerdrPosition::BottomRight,
+            position: ToastOrbixPosition::BottomRight,
         }
     }
 }
@@ -1887,7 +1887,7 @@ position = "top-center"
         let config: Config = toml::from_str(toml).unwrap();
         assert_eq!(config.ui.toast.delivery, ToastDelivery::Terminal);
         assert_eq!(config.ui.toast.delay_seconds, 2);
-        assert_eq!(config.ui.toast.herdr.position, ToastHerdrPosition::TopLeft);
+        assert_eq!(config.ui.toast.herdr.position, ToastOrbixPosition::TopLeft);
         assert!(!config.ui.toast.clipboard.enabled);
         assert_eq!(
             config.ui.toast.clipboard.position,
@@ -1902,7 +1902,7 @@ position = "top-center"
         assert_eq!(config.ui.toast.delay_seconds, 1);
         assert_eq!(
             config.ui.toast.herdr.position,
-            ToastHerdrPosition::BottomRight
+            ToastOrbixPosition::BottomRight
         );
         assert!(config.ui.toast.clipboard.enabled);
         assert_eq!(
