@@ -2,6 +2,9 @@
 
 Terminal based agent runtime for coding agents.
 
+This repository is a monorepo: `orbix-core/` and `orbix-app/` are independent projects with their own `AGENTS.md`.
+The rest of this file describes the main project at the repository root only.
+
 ## Scope and Audience
 
 These instructions are layered.
