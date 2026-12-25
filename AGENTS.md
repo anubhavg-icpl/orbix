@@ -11,8 +11,7 @@ Read the code. This file only holds what reading won't tell you: the rules,
 the traps, and the handful of decisions that look arbitrary until you know
 why.
 
-Can (`ogulcancelik`) maintains it. The code is authoritative; ask the
-maintainer about conflicting requirements.
+The code is authoritative; ask the maintainer about conflicting requirements.
 
 `oc --skill` prints the manual in `crates/orbix-core/src/SKILL.md`. The
 installable skill is the short stub in `skills/orbix-core/SKILL.md`: it says
@@ -71,9 +70,9 @@ layout or a workspace to return to, it does not belong here.
 
 ## Contributing
 
-Work on a branch and open a pull request to `master`. CI must pass and Can
-approves; merges are squashed. Commit messages: lowercase conventional
-commits, single line, no AI co-author lines. Only Can releases (a `v*` tag).
+Work on a branch and open a pull request to `master`. CI must pass and the
+maintainer approves; merges are squashed. Commit messages: lowercase conventional
+commits, single line, no AI co-author lines. Only the maintainer releases (a `v*` tag).
 CHANGELOG.md: every release gets a `## [x.y.z] - YYYY-MM-DD` section
 (`### New` / `### Fixed`), written at release time from the commits since the
 last tag; `just release-prepare` refuses without it. One line per change, in
