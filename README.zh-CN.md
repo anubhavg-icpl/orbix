@@ -14,11 +14,6 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-666666?labelColor=333333" alt="Apache 2.0 license" /></a>
-  <a href="https://github.com/anubhavg-icpl/orbix/releases"><img src="https://img.shields.io/github/downloads/herdrdev/orbix/total?labelColor=333333&color=666666" alt="total GitHub release downloads" /></a>
-  <a href="https://github.com/anubhavg-icpl/orbix/stargazers"><img src="https://img.shields.io/github/stars/herdrdev/orbix?labelColor=333333&color=666666&logo=github" alt="GitHub stars" /></a>
-  <a href="https://github.com/anubhavg-icpl/orbix/releases/latest"><img src="https://img.shields.io/github/v/release/herdrdev/orbix?label=release&labelColor=333333&color=666666" alt="latest stable release" /></a>
-  <a href="https://formulae.brew.sh/formula/orbix"><img src="https://img.shields.io/homebrew/v/orbix?label=homebrew&labelColor=333333&color=666666" alt="Homebrew version" /></a>
-  <a href="https://x.com/herdrdev"><img src="https://img.shields.io/badge/follow-%40herdrdev-000000?logo=x&logoColor=white" alt="follow @herdrdev on X" /></a>
 </p>
 
 ---
