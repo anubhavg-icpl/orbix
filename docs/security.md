@@ -105,7 +105,7 @@ Do not assume every downloaded build is signed.
 Only use a build you trust. The updater's compatibility checks are not a review of its code.
 
 On macOS, a release that ships `Orbix Core.app` installs as that bundle when oc is installed under your home folder and not as root.
-With the default release service, the installer and `oc update` refuse the bundle unless `codesign` finds it signed by Orbix's Apple team (`2W9652Q7QR`) with identifier `dev.orbix.core`.
+The installer and `oc update` require a valid signature with identifier `dev.orbix.core` on the bundle: a release's Developer ID signature, or an ad-hoc one from a local build.
+Whoever published the build, a release service or a `--from` file, is trusted as it is.
 Once oc runs from the bundle, an update will not replace it with a bare executable.
 As root or outside your home folder, they install the plain `orbix-core` executable, checked only by its SHA-256.
-With another `ORBIX_RELEASES_URL`, or `oc update --from` a bundle, an ad-hoc signature with that identifier is enough, so that service or file is trusted as it is.

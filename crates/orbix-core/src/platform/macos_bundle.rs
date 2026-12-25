@@ -5,8 +5,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 pub const EXECUTABLE: &str = "Contents/MacOS/orbix-core";
-const REQUIREMENT: &str =
-    "=identifier \"dev.orbix.core\" and anchor apple generic and certificate leaf[subject.OU] = \"2W9652Q7QR\"";
+const IDENTIFIER: &str = "dev.orbix.core";
 const LSREGISTER: &str =
     "/System/Library/Frameworks/CoreServices.framework/Frameworks/LaunchServices.framework/Support/lsregister";
 
@@ -24,24 +23,17 @@ fn checked(program: &str, args: &[&std::ffi::OsStr]) -> io::Result<()> {
     }
 }
 
-pub fn verify(path: &Path, local: bool) -> io::Result<()> {
-    let verify = |requirement: &str| {
-        checked(
-            "/usr/bin/codesign",
-            &["--verify".as_ref(), "--strict".as_ref(), "-R".as_ref(), requirement.as_ref(), path.as_os_str()],
-        )
-    };
-    if verify(REQUIREMENT).is_ok() {
-        return Ok(());
-    }
-    // Explicit local builds can be ad-hoc, but another team's signature is never ours.
-    if local {
-        let out = Command::new("/usr/bin/codesign").arg("-dv").arg(path).output()?;
-        if String::from_utf8_lossy(&out.stderr).lines().any(|line| line == "Signature=adhoc") {
-            return verify("=identifier \"dev.orbix.core\"");
-        }
-    }
-    Err(io::Error::other("expected Orbix's Developer ID signature (dev.orbix.core, team 2W9652Q7QR)"))
+/// The bundle carries a valid signature with our identifier: a release's
+/// Developer ID or a local build's ad-hoc signature. Whoever published the
+/// build (the release service `ORBIX_RELEASES_URL` names, a `--from` file) is
+/// trusted as it is: no release service is built in, so none is pinned to a team.
+pub fn verify(path: &Path) -> io::Result<()> {
+    let requirement = format!("=identifier \"{IDENTIFIER}\"");
+    checked(
+        "/usr/bin/codesign",
+        &["--verify".as_ref(), "--strict".as_ref(), "-R".as_ref(), requirement.as_ref(), path.as_os_str()],
+    )
+    .map_err(|e| io::Error::other(format!("expected a signature with identifier {IDENTIFIER}: {e}")))
 }
 
 struct Link {
@@ -187,13 +179,13 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
         )));
     }
     let source = bundle(source).ok_or_else(|| io::Error::other("source is not a core app bundle"))?;
-    verify(source, true)?;
+    verify(source)?;
     let enclosing_app = dest.ancestors().find(|p| p.extension().is_some_and(|e| e == "app"));
     if let Some(app) = enclosing_app {
         if bundle(dest) != Some(app) {
             return Err(io::Error::other("refusing to replace a host application"));
         }
-        verify(app, true)?;
+        verify(app)?;
     }
     let home = std::env::var_os("HOME").ok_or_else(|| io::Error::other("HOME is unset"))?;
     let home = PathBuf::from(home);
@@ -231,7 +223,7 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
         && !legacy.is_symlink()
         && !live.iter().any(|exe| exe.starts_with(&legacy))
     {
-        verify(&legacy, true)?;
+        verify(&legacy)?;
         std::fs::remove_dir_all(&legacy)?;
     }
     let _ = reclaim(&versions, live);
@@ -270,7 +262,7 @@ pub fn install(source: &Path, dest: &Path, works: impl Fn(&Path) -> bool) -> io:
     let mut activated = false;
     let result = (|| {
         checked("/usr/bin/ditto", &[source.as_os_str(), staged.as_os_str()])?;
-        verify(&staged, true)?;
+        verify(&staged)?;
         if !works(&staged.join(EXECUTABLE)) {
             return Err(io::ErrorKind::InvalidData.into());
         }
@@ -317,7 +309,7 @@ pub fn core_executable(exe: &Path) -> PathBuf {
     if let Some(root) = bundle(exe) {
         let base = base_directory(root);
         let current = base.join("current").join(EXECUTABLE);
-        if current.is_file() && verify(&base.join("current"), true).is_ok() {
+        if current.is_file() && verify(&base.join("current")).is_ok() {
             return current;
         }
     }
@@ -349,7 +341,7 @@ pub fn needs_bundle_update() -> bool {
             && !exe.ancestors().any(|p| p.extension().is_some_and(|e| e == "app"))
             && bundle_destination(&exe)
             && crate::client::installed_by().is_none()
-            && verify(&exe, false).is_ok()
+            && verify(&exe).is_ok()
     })
 }
 
@@ -420,7 +412,7 @@ mod tests {
 
     #[test]
     fn another_vendor_is_not_a_core_release() {
-        assert!(verify(Path::new("/bin/ls"), true).is_err());
+        assert!(verify(Path::new("/bin/ls")).is_err());
     }
 
     #[test]
