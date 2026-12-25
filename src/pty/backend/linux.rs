@@ -12,7 +12,9 @@ fn child_pidfd(child: &dyn Child) -> std::io::Result<AsyncFd<OwnedFd>> {
     if fd < 0 {
         return Err(std::io::Error::last_os_error());
     }
-    AsyncFd::new(unsafe { OwnedFd::from_raw_fd(fd as _) })
+    // SAFETY: `fd` is a freshly opened, exclusively owned pidfd wrapped in `OwnedFd`,
+    // so it remains valid for the lifetime of the `AsyncFd`.
+    Ok(unsafe { AsyncFd::register(OwnedFd::from_raw_fd(fd as _)) }?)
 }
 
 pub(crate) async fn wait_for_child(
