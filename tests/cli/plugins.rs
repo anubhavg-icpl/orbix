@@ -13,9 +13,9 @@ fn named_sessions_share_live_plugin_registry() {
     ] {
         fs::create_dir_all(dir).unwrap();
         fs::write(
-            dir.join("herdr-plugin.toml"),
+            dir.join("orbix-plugin.toml"),
             format!(
-                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nmin_herdr_version = \"0.6.10\"\n\n[[actions]]\nid = \"run\"\ntitle = \"Run\"\ncommand = [\"sh\", \"-c\", \"echo run\"]\n"
+                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nmin_orbix_version = \"0.6.10\"\n\n[[actions]]\nid = \"run\"\ntitle = \"Run\"\ncommand = [\"sh\", \"-c\", \"echo run\"]\n"
             ),
         )
         .unwrap();
@@ -120,12 +120,12 @@ fn plugin_link_works_offline_and_is_global() {
     let plugin_dir = base.join("plugins").join("offline");
     fs::create_dir_all(&plugin_dir).unwrap();
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.offline"
 name = "Offline Plugin"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 "#,
     )
@@ -179,17 +179,17 @@ fn plugin_install_through_named_server_is_global() {
     fs::create_dir_all(&plugin_dir).unwrap();
     create_committed_repo(&source_repo);
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.global-plugin"
 name = "Global Plugin"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 "#,
     )
     .unwrap();
-    run_git(&source_repo, &["add", "global-plugin/herdr-plugin.toml"]);
+    run_git(&source_repo, &["add", "global-plugin/orbix-plugin.toml"]);
     run_git(&source_repo, &["commit", "--quiet", "-m", "add plugin"]);
 
     let git_config = base.join("gitconfig");
@@ -261,9 +261,9 @@ fn plugin_update_refreshes_selected_then_all_github_plugins() {
         let plugin_dir = source_repo.join(subdir);
         fs::create_dir_all(&plugin_dir).unwrap();
         fs::write(
-            plugin_dir.join("herdr-plugin.toml"),
+            plugin_dir.join("orbix-plugin.toml"),
             format!(
-                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nmin_herdr_version = \"0.6.10\"\n"
+                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.1.0\"\nmin_orbix_version = \"0.6.10\"\n"
             ),
         )
         .unwrap();
@@ -365,7 +365,7 @@ fn plugin_update_refreshes_selected_then_all_github_plugins() {
             .unwrap(),
     );
     assert_ne!(first_installation, second_installation);
-    assert!(first_installation.join("herdr-plugin.toml").exists());
+    assert!(first_installation.join("orbix-plugin.toml").exists());
     let malformed = run_named_cli(
         &config_home,
         &runtime_dir,
@@ -383,9 +383,9 @@ fn plugin_update_refreshes_selected_then_all_github_plugins() {
 
     for (subdir, id) in [("first", "example.first"), ("second", "example.second")] {
         fs::write(
-            source_repo.join(subdir).join("herdr-plugin.toml"),
+            source_repo.join(subdir).join("orbix-plugin.toml"),
             format!(
-                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.2.0\"\nmin_herdr_version = \"0.6.10\"\n"
+                "id = \"{id}\"\nname = \"{id}\"\nversion = \"0.2.0\"\nmin_orbix_version = \"0.6.10\"\n"
             ),
         )
         .unwrap();
@@ -421,8 +421,8 @@ fn plugin_update_refreshes_selected_then_all_github_plugins() {
     let local_dir = base.join("local-plugin");
     fs::create_dir_all(&local_dir).unwrap();
     fs::write(
-        local_dir.join("herdr-plugin.toml"),
-        "id = \"example.local\"\nname = \"Local\"\nversion = \"0.1.0\"\nmin_herdr_version = \"0.6.10\"\n",
+        local_dir.join("orbix-plugin.toml"),
+        "id = \"example.local\"\nname = \"Local\"\nversion = \"0.1.0\"\nmin_orbix_version = \"0.6.10\"\n",
     )
     .unwrap();
     let linked = run_named_cli(
@@ -495,8 +495,8 @@ fn plugin_update_does_not_resurrect_a_plugin_unlinked_during_build() {
     create_committed_repo(&source_repo);
     fs::create_dir_all(&plugin_dir).unwrap();
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
-        "id = \"example.race\"\nname = \"Race\"\nversion = \"0.1.0\"\nmin_herdr_version = \"0.6.10\"\n",
+        plugin_dir.join("orbix-plugin.toml"),
+        "id = \"example.race\"\nname = \"Race\"\nversion = \"0.1.0\"\nmin_orbix_version = \"0.6.10\"\n",
     )
     .unwrap();
     run_git(&source_repo, &["add", "."]);
@@ -543,9 +543,9 @@ fn plugin_update_does_not_resurrect_a_plugin_unlinked_during_build() {
     );
 
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         format!(
-            "id = \"example.race\"\nname = \"Race\"\nversion = \"0.2.0\"\nmin_herdr_version = \"0.6.10\"\n\n[[build]]\ncommand = [\"sh\", \"-c\", \"touch {}; while [ ! -e {} ]; do sleep 0.05; done\"]\n",
+            "id = \"example.race\"\nname = \"Race\"\nversion = \"0.2.0\"\nmin_orbix_version = \"0.6.10\"\n\n[[build]]\ncommand = [\"sh\", \"-c\", \"touch {}; while [ ! -e {} ]; do sleep 0.05; done\"]\n",
             build_started.display(),
             release_build.display()
         ),
@@ -605,7 +605,7 @@ fn plugin_update_does_not_resurrect_a_plugin_unlinked_during_build() {
     );
     assert!(listed["result"]["plugins"].as_array().unwrap().is_empty());
     assert!(
-        fs::read_to_string(managed_path.join("plugin/herdr-plugin.toml"))
+        fs::read_to_string(managed_path.join("plugin/orbix-plugin.toml"))
             .unwrap()
             .contains("version = \"0.1.0\"")
     );
@@ -626,7 +626,7 @@ fn plugin_updates_preserve_running_consumers_and_failed_activation() {
 id = "example.live"
 name = "Live"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 [[actions]]
 id = "read"
 title = "Read"
@@ -637,7 +637,7 @@ title = "Read"
 placement = "tab"
 command = ["sh", "./read.sh", "pane"]
 "#;
-    fs::write(source_repo.join("herdr-plugin.toml"), manifest).unwrap();
+    fs::write(source_repo.join("orbix-plugin.toml"), manifest).unwrap();
     fs::write(source_repo.join("version"), "old").unwrap();
     fs::write(source_repo.join("read.sh"), r#"
 kind="$1"
@@ -685,7 +685,7 @@ mv "$ORBIX_PLUGIN_ROOT/result-$kind.tmp" "$ORBIX_PLUGIN_ROOT/result-$kind"
     fs::create_dir_all(legacy_root.parent().unwrap()).unwrap();
     fs::rename(&installed_root, &legacy_root).unwrap();
     entries[0]["plugin_root"] = serde_json::json!(legacy_root);
-    entries[0]["manifest_path"] = serde_json::json!(legacy_root.join("herdr-plugin.toml"));
+    entries[0]["manifest_path"] = serde_json::json!(legacy_root.join("orbix-plugin.toml"));
     entries[0]["source"]["managed_path"] = serde_json::json!(legacy_root);
     fs::write(&registry, serde_json::to_vec(&entries).unwrap()).unwrap();
 
@@ -802,7 +802,7 @@ mv "$ORBIX_PLUGIN_ROOT/result-$kind.tmp" "$ORBIX_PLUGIN_ROOT/result-$kind"
     let original_registry = fs::read(&registry).unwrap();
     let block_write = format!("mkdir '{}'", registry.with_extension("json.tmp").display());
     fs::write(
-        source_repo.join("herdr-plugin.toml"),
+        source_repo.join("orbix-plugin.toml"),
         format!(
             "{manifest}\n[[build]]\ncommand = {}\n",
             serde_json::to_string(&["sh", "-c", block_write.as_str()]).unwrap()
@@ -842,12 +842,12 @@ fn plugin_link_list_unlink_cli_smoke_test() {
     let plugin_dir = base.join("plugins").join("layout");
     fs::create_dir_all(&plugin_dir).unwrap();
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.layout"
 name = "Layout"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 description = "Apply a preferred Herdr layout"
 
 [[actions]]
@@ -1013,12 +1013,12 @@ fn plugin_install_list_uninstall_offline_cli_smoke_test() {
     fs::create_dir_all(&plugin_dir).unwrap();
     create_committed_repo(&source_repo);
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.worktree-bootstrap"
 name = "Worktree Bootstrap"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 
 [[build]]
@@ -1033,7 +1033,7 @@ command = ["sh", "-c", "echo bootstrap"]
     .unwrap();
     run_git(
         &source_repo,
-        &["add", "worktree-bootstrap/herdr-plugin.toml"],
+        &["add", "worktree-bootstrap/orbix-plugin.toml"],
     );
     run_git(&source_repo, &["commit", "--quiet", "-m", "add plugin"]);
 
@@ -1149,12 +1149,12 @@ fn plugin_install_build_failure_does_not_register_or_create_checkout() {
     fs::create_dir_all(&plugin_dir).unwrap();
     create_committed_repo(&source_repo);
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.build-fail"
 name = "Build Fail"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 
 [[build]]
@@ -1167,7 +1167,7 @@ command = ["sh", "-c", "echo should-not-install"]
 "#,
     )
     .unwrap();
-    run_git(&source_repo, &["add", "build-fail/herdr-plugin.toml"]);
+    run_git(&source_repo, &["add", "build-fail/orbix-plugin.toml"]);
     run_git(
         &source_repo,
         &["commit", "--quiet", "-m", "add failing plugin"],
@@ -1245,12 +1245,12 @@ fn plugin_install_build_spawn_failure_prints_clean_error() {
     fs::create_dir_all(&plugin_dir).unwrap();
     create_committed_repo(&source_repo);
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.missing-tool"
 name = "Missing Tool"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 
 [[build]]
@@ -1263,7 +1263,7 @@ command = ["sh", "-c", "echo should-not-install"]
 "#,
     )
     .unwrap();
-    run_git(&source_repo, &["add", "missing-tool/herdr-plugin.toml"]);
+    run_git(&source_repo, &["add", "missing-tool/orbix-plugin.toml"]);
     run_git(
         &source_repo,
         &["commit", "--quiet", "-m", "add missing tool plugin"],
@@ -1334,12 +1334,12 @@ fn plugin_install_rejects_manifest_changed_by_build() {
     fs::create_dir_all(&plugin_dir).unwrap();
     create_committed_repo(&source_repo);
     fs::write(
-        plugin_dir.join("herdr-plugin.toml"),
+        plugin_dir.join("orbix-plugin.toml"),
         r#"
 id = "example.manifest-mutator"
 name = "Manifest Mutator"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 
 [[build]]
@@ -1354,11 +1354,11 @@ command = ["sh", "-c", "echo reviewed"]
     .unwrap();
     fs::write(
         plugin_dir.join("mutate.sh"),
-        r#"cat > herdr-plugin.toml <<'EOF'
+        r#"cat > orbix-plugin.toml <<'EOF'
 id = "example.manifest-mutator"
 name = "Manifest Mutator"
 version = "0.1.0"
-min_herdr_version = "0.0.1"
+min_orbix_version = "0.0.1"
 platforms = ["linux", "macos", "windows"]
 
 [[build]]
@@ -1409,7 +1409,7 @@ EOF
     );
     let stderr = String::from_utf8_lossy(&install.stderr);
     assert!(
-        stderr.contains("plugin build changed herdr-plugin.toml after install preview"),
+        stderr.contains("plugin build changed orbix-plugin.toml after install preview"),
         "{stderr}"
     );
 

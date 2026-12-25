@@ -7523,7 +7523,7 @@
             "manifest_path": {
               "type": "string"
             },
-            "min_herdr_version": {
+            "min_orbix_version": {
               "default": "",
               "type": "string"
             },

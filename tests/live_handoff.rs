@@ -313,12 +313,12 @@ fn wait_for_api(socket_path: &Path, timeout: Duration) {
 fn write_plugin_manifest(root: &Path, plugin_id: &str) {
     fs::create_dir_all(root).unwrap();
     fs::write(
-        root.join("herdr-plugin.toml"),
+        root.join("orbix-plugin.toml"),
         format!(
             r#"id = "{plugin_id}"
 name = "Live handoff test"
 version = "0.1.0"
-min_herdr_version = "0.6.10"
+min_orbix_version = "0.6.10"
 platforms = ["linux", "macos", "windows"]
 "#
         ),
