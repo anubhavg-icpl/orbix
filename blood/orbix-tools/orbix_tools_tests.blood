@@ -1,0 +1,455 @@
+namespace orbix_tools
+
+// ============================================================================
+// Deterministic MemFs Tests: `grep`
+// ============================================================================
+
+test "grep under MemFs: case-sensitive, -i, --count, --json, and binary/.git skipping" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/ws/src/core")?
+        std.sys.Fs.make_dir_all("/ws/.git")?
+        std.sys.Fs.make_dir_all("/ws/target")?
+        std.sys.Fs.make_dir_all("/ws/node_modules")?
+        std.sys.Fs.make_dir_all("/ws/.blood")?
+        std.sys.Fs.make_dir_all("/ws/build")?
+        std.sys.Fs.make_dir_all("/ws/bin")?
+
+        // Long lines (> 96 bytes) ensure both 64-byte (2x u8x32) and 32-byte SIMD paths run.
+        let alpha_text = "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef ERROR first hit and ERROR second hit\nall clear on line two\nlowercase error appears on line three\n"
+        std.sys.write_text("/ws/src/alpha.log", alpha_text)?
+        std.sys.write_text("/ws/src/core/worker.log", "boot ok\nOrbix ERROR detected in pane-7\n")?
+
+        // Skipped directories: must never be scanned.
+        std.sys.write_text("/ws/.git/HEAD", "ERROR inside .git\n")?
+        std.sys.write_text("/ws/target/out.log", "ERROR inside target\n")?
+        std.sys.write_text("/ws/node_modules/pkg.log", "ERROR inside node_modules\n")?
+        std.sys.write_text("/ws/.blood/cache.log", "ERROR inside .blood\n")?
+        std.sys.write_text("/ws/build/app.log", "ERROR inside build\n")?
+        std.sys.write_text("/ws/bin/tool.log", "ERROR inside bin\n")?
+
+        // Binary file containing NUL byte after 40 bytes (tests SIMD NUL detector too).
+        let bin_bytes: Vec<u8> = []
+        for _ in 0u64..40u64 {
+            bin_bytes.push(65u8)
+        }
+        bin_bytes.push(0u8)
+        for b in b"ERROR binary payload" {
+            bin_bytes.push(b)
+        }
+        std.sys.Fs.write("/ws/src/blob.bin", bin_bytes)?
+
+        // 1. Case-sensitive search.
+        let cs = grep_paths(["/ws"], "ERROR", GrepOptions {})?
+        assert cs.files_scanned == 2u64
+        assert cs.files_skipped_binary == 1u64
+        assert cs.files_matched == 2u64
+        assert cs.matching_lines == 2u64
+        assert cs.total_matches == 3u64
+        assert cs.matches.len() == 2u64
+        assert cs.matches[0u64].path == "/ws/src/alpha.log"
+        assert cs.matches[0u64].line == 1u64
+        assert cs.matches[0u64].spans.len() == 2u64
+        assert cs.matches[1u64].path == "/ws/src/core/worker.log"
+        assert cs.matches[1u64].line == 2u64
+
+        // Verify Bloodhound-Red ANSI escapes for path, match highlight, text, and reset.
+        let ansi = render_grep_ansi(cs)
+        assert ansi.contains("\x1b[38;2;217;4;41m/ws/src/alpha.log")
+        assert ansi.contains("\x1b[38;2;255;26;45mERROR")
+        assert ansi.contains("\x1b[38;2;247;232;235m")
+        assert ansi.contains("\x1b[0m")
+        assert !ansi.contains(".git")
+        assert !ansi.contains("blob.bin")
+
+        // 2. Case-insensitive (-i) search picks up "lowercase error" on line 3.
+        let ci = grep_paths(["/ws"], "ERROR", GrepOptions { ignore_case: true })?
+        assert ci.files_scanned == 2u64
+        assert ci.files_skipped_binary == 1u64
+        assert ci.matching_lines == 3u64
+        assert ci.total_matches == 4u64
+        assert ci.matches[1u64].path == "/ws/src/alpha.log"
+        assert ci.matches[1u64].line == 3u64
+
+        // 3. --count (-c) fast counting mode.
+        let cnt = grep_paths(["/ws"], "ERROR", GrepOptions { ignore_case: true, count_only: true })?
+        assert cnt.count_only
+        assert cnt.files_matched == 2u64
+        assert cnt.matching_lines == 3u64
+        assert cnt.matches.is_empty()
+        assert cnt.counts.len() == 2u64
+        assert cnt.counts[0u64].path == "/ws/src/alpha.log"
+        assert cnt.counts[0u64].count == 2u64
+        assert cnt.counts[1u64].path == "/ws/src/core/worker.log"
+        assert cnt.counts[1u64].count == 1u64
+
+        let cnt_ansi = render_grep_ansi(cnt)
+        assert cnt_ansi.contains("\x1b[38;2;217;4;41m/ws/src/alpha.log")
+        assert cnt_ansi.contains("\x1b[38;2;255;26;45m2\x1b[0m")
+
+        // 4. --json structured serialization round-trip.
+        let json_out = render_grep_json(cs)
+        let decoded = std.json.decode<GrepReport>(json_out)?
+        assert decoded.pattern == "ERROR"
+        assert decoded.files_scanned == 2u64
+        assert decoded.files_skipped_binary == 1u64
+        assert decoded.total_matches == 3u64
+        assert decoded.matches.len() == 2u64
+    }
+}
+
+test "grep CLI dispatch under MemFs + Stdio.Capture supports -i, -c, and --json" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Fs.make_dir_all("/proj")?
+        std.sys.write_text("/proj/notes.txt", "Alpha Beta\nbeta gamma\n")?
+
+        let code1 = run_with_args(["grep", "-i", "--json", "BETA", "/proj"])
+        assert code1 == 0u8
+        let out1 = std.sys.Stdio.Capture.stdout_text()?
+        let rep = std.json.decode<GrepReport>(out1)?
+        assert rep.ignore_case
+        assert rep.matching_lines == 2u64
+        assert rep.total_matches == 2u64
+
+        std.sys.Stdio.Capture.clear_stdout()
+        let code2 = run_with_args(["grep", "-c", "Beta", "/proj"])
+        assert code2 == 0u8
+        let out2 = std.sys.Stdio.Capture.stdout_text()?
+        assert out2.contains("/proj/notes.txt")
+        assert out2.contains("1")
+    }
+}
+
+// ============================================================================
+// Deterministic MemFs Tests: `jq`
+// ============================================================================
+
+test "jq under MemFs: raw array, agents wrapper, and Orbix CLI envelope queries" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Fs.make_dir_all("/payloads")?
+
+        // 1. Orbix CLI envelope {"result": {"agents": [...]}}
+        let cli_envelope = r#"{"id":"cli:agent:list","result":{"type":"agent_list","agents":[{"pane_id":"pane-9","agent":"claude","display_agent":"Claude Code","agent_status":"blocked","workspace_id":"ws-core","title":"awaiting bash approval"},{"pane_id":"pane-2","agent":"codex","agent_status":"working","workspace_id":"ws-ui","summary":"compiling assets"},{"pane_id":"pane-5","agent":"gemini","agent_status":"done","workspace_id":"ws-docs","summary":"readme updated"},{"pane_id":"pane-1","agent":"claude","agent_status":"idle","workspace_id":"ws-core","cwd":"/repo/orbix"}]}}"#
+        std.sys.write_text("/payloads/cli.json", cli_envelope)?
+
+        // Query .blocked via CLI --input --compact
+        let rc_blocked = run_with_args(["jq", ".blocked", "--input", "/payloads/cli.json", "--compact"])
+        assert rc_blocked == 0u8
+        let blocked_json = std.sys.Stdio.Capture.stdout_text()?
+        let blocked_rows = std.json.decode<Vec<AgentRecord>>(blocked_json)?
+        assert blocked_rows.len() == 1u64
+        assert blocked_rows[0u64].pane_id == "pane-9"
+        assert blocked_rows[0u64].agent == "Claude Code"
+        assert blocked_rows[0u64].status == "blocked"
+        assert blocked_rows[0u64].workspace == "ws-core"
+        assert blocked_rows[0u64].summary == "awaiting bash approval"
+
+        // Query .summary via CLI --input --pretty
+        std.sys.Stdio.Capture.clear_stdout()
+        let rc_summary = run_with_args(["jq", ".summary", "--input", "/payloads/cli.json", "--pretty"])
+        assert rc_summary == 0u8
+        let summary_json = std.sys.Stdio.Capture.stdout_text()?
+        assert summary_json.contains("\n  \"total\": 4")
+        let summary = std.json.decode<AgentSummary>(summary_json)?
+        assert summary.total == 4u64
+        assert summary.blocked == 1u64
+        assert summary.working == 1u64
+        assert summary.done == 1u64
+        assert summary.idle == 1u64
+        assert summary.other == 0u64
+
+        // Query .count via CLI --input
+        std.sys.Stdio.Capture.clear_stdout()
+        let rc_count = run_with_args(["jq", ".count", "--input", "/payloads/cli.json"])
+        assert rc_count == 0u8
+        let count_text = std.text.trim(std.sys.Stdio.Capture.stdout_text()?)
+        assert count_text == "4"
+
+        // Query .agents --table verifies Bloodhound-Red ANSI escapes & rows
+        std.sys.Stdio.Capture.clear_stdout()
+        let rc_table = run_with_args(["jq", ".agents", "--input", "/payloads/cli.json", "--table"])
+        assert rc_table == 0u8
+        let table = std.sys.Stdio.Capture.stdout_text()?
+        assert table.contains("\x1b[38;2;217;4;41m")
+        assert table.contains("\x1b[38;2;255;26;45m")
+        assert table.contains("\x1b[38;2;247;232;235m")
+        assert table.contains("\x1b[0m")
+        assert table.contains("ORBIX JQ")
+        assert table.contains("pane-9")
+        assert table.contains("pane-2")
+        assert table.contains("pane-5")
+        assert table.contains("pane-1")
+
+        // 2. Wrapped object {"agents": [...]} via stdin capture
+        std.sys.Stdio.Capture.clear_stdout()
+        let wrapped = r#"{"agents":[{"pane_id":"p-1","agent":"codex","status":"working","workspace":"w1","summary":"testing"},{"pane_id":"p-2","agent":"gemini","status":"done","workspace":"w1","summary":"shipped"}]}"#
+        std.sys.Stdio.Capture.feed_text(wrapped)
+        let rc_working = run_with_args(["jq", ".working", "--compact"])
+        assert rc_working == 0u8
+        let working_rows = std.json.decode<Vec<AgentRecord>>(std.sys.Stdio.Capture.stdout_text()?)?
+        assert working_rows.len() == 1u64
+        assert working_rows[0u64].pane_id == "p-1"
+
+        // 3. Raw JSON array [...] for .done and .idle
+        let raw_arr = r#"[{"pane_id":"a-2","agent":"claude","status":"idle","workspace":"ws","summary":"ready"},{"pane_id":"a-1","agent":"codex","status":"done","workspace":"ws","summary":"green"}]"#
+        let done_out = run_jq_query(raw_arr, ".done", .Compact)?
+        let done_rows = std.json.decode<Vec<AgentRecord>>(done_out)?
+        assert done_rows.len() == 1u64 && done_rows[0u64].pane_id == "a-1"
+
+        let idle_out = run_jq_query(raw_arr, ".idle", .Compact)?
+        let idle_rows = std.json.decode<Vec<AgentRecord>>(idle_out)?
+        assert idle_rows.len() == 1u64 && idle_rows[0u64].pane_id == "a-2"
+
+        let summary_table = run_jq_query(raw_arr, ".summary", .Table)?
+        assert summary_table.contains("ORBIX JQ SUMMARY")
+        assert summary_table.contains("TOTAL")
+    }
+}
+
+// ============================================================================
+// Deterministic MemFs Tests: `find`
+// ============================================================================
+
+test "find under MemFs: --ext, --name, skipped dirs, deterministic sort, and --json" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        std.sys.Fs.make_dir_all("/repo/src/zeta")?
+        std.sys.Fs.make_dir_all("/repo/src/alpha")?
+        std.sys.Fs.make_dir_all("/repo/.git")?
+        std.sys.Fs.make_dir_all("/repo/target")?
+        std.sys.Fs.make_dir_all("/repo/node_modules")?
+        std.sys.Fs.make_dir_all("/repo/.blood")?
+        std.sys.Fs.make_dir_all("/repo/build")?
+        std.sys.Fs.make_dir_all("/repo/bin")?
+
+        // Create files intentionally out of lexicographic order.
+        std.sys.write_text("/repo/src/zeta/pane_tools.blood", "")?
+        std.sys.write_text("/repo/src/alpha/agent_tools.blood", "")?
+        std.sys.write_text("/repo/src/alpha/config.toml", "")?
+        std.sys.write_text("/repo/README.md", "")?
+
+        // Files in skipped directories must be excluded.
+        std.sys.write_text("/repo/.git/agent_tools.blood", "")?
+        std.sys.write_text("/repo/target/agent_tools.blood", "")?
+        std.sys.write_text("/repo/node_modules/agent_tools.blood", "")?
+        std.sys.write_text("/repo/.blood/agent_tools.blood", "")?
+        std.sys.write_text("/repo/build/agent_tools.blood", "")?
+        std.sys.write_text("/repo/bin/agent_tools.blood", "")?
+
+        // 1. All files sorted deterministically.
+        let all = find_files("/repo", .None, .None)?
+        assert all.count == 4u64
+        assert all.files[0u64] == "/repo/README.md"
+        assert all.files[1u64] == "/repo/src/alpha/agent_tools.blood"
+        assert all.files[2u64] == "/repo/src/alpha/config.toml"
+        assert all.files[3u64] == "/repo/src/zeta/pane_tools.blood"
+
+        // 2. --ext filter (both "blood" and ".blood").
+        let by_ext1 = find_files("/repo", .Some("blood"), .None)?
+        let by_ext2 = find_files("/repo", .Some(".blood"), .None)?
+        assert by_ext1.count == 2u64
+        assert by_ext1.files == by_ext2.files
+        assert by_ext1.files[0u64] == "/repo/src/alpha/agent_tools.blood"
+        assert by_ext1.files[1u64] == "/repo/src/zeta/pane_tools.blood"
+
+        // 3. --name filter + Bloodhound-Red ANSI highlight.
+        let by_name = find_files("/repo", .Some("blood"), .Some("agent"))?
+        assert by_name.count == 1u64
+        assert by_name.files[0u64] == "/repo/src/alpha/agent_tools.blood"
+        let ansi = render_find_ansi(by_name)
+        assert ansi.contains("\x1b[38;2;217;4;41m/repo/src/alpha")
+        assert ansi.contains("\x1b[38;2;255;26;45magent")
+        assert ansi.contains("\x1b[38;2;247;232;235m_tools.blood")
+        assert ansi.contains("\x1b[0m")
+
+        // 4. CLI --json round-trip.
+        let rc = run_with_args(["find", "--ext", "blood", "--json", "/repo"])
+        assert rc == 0u8
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        let decoded = std.json.decode<FindReport>(out)?
+        assert decoded.count == 2u64
+        assert decoded.files[0u64] == "/repo/src/alpha/agent_tools.blood"
+        assert decoded.files[1u64] == "/repo/src/zeta/pane_tools.blood"
+    }
+}
+
+test "help subcommand emits Bloodhound-Red usage guide" {
+    provide { std.sys.MemFs, std.sys.Stdio.Capture } {
+        let rc = run_with_args(["--help"])
+        assert rc == 0u8
+        let out = std.sys.Stdio.Capture.stdout_text()?
+        assert out.contains("orbix-tools")
+        assert out.contains("grep")
+        assert out.contains("jq")
+        assert out.contains("find")
+        assert out.contains("\x1b[38;2;217;4;41m")
+        assert out.contains("\x1b[0m")
+    }
+}
+
+// ============================================================================
+// Shrinking `std.Tape` Property Tests: SIMD vs Naive Scalar Reference
+// ============================================================================
+
+priv fn test_contains_nul_naive(data: [u8]) -> bool {
+    for i in 0u64..data.len() {
+        if data[i] == 0u8 {
+            return true
+        }
+    }
+    false
+}
+
+priv fn test_simd_find_all_bytes(haystack: [u8], needle: [u8], ignore_case: bool) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let nlen = needle.len()
+    let hlen = haystack.len()
+    if nlen == 0u64 || nlen > hlen {
+        return out
+    }
+    let pos: u64 = 0u64
+    while pos + nlen <= hlen {
+        let hit = simd_find_bytes(haystack, pos, hlen, needle, ignore_case)
+        if hit >= hlen {
+            break
+        }
+        out.push(hit)
+        pos = hit + 1u64
+    }
+    out
+}
+
+priv fn test_naive_find_all_bytes(haystack: [u8], needle: [u8], ignore_case: bool) -> Vec<u64> {
+    let out: Vec<u64> = []
+    let nlen = needle.len()
+    let hlen = haystack.len()
+    if nlen == 0u64 || nlen > hlen {
+        return out
+    }
+    let limit = hlen - nlen
+    for i in 0u64..=limit {
+        let matched = for j in 0u64..nlen {
+            let hb = haystack[i + j]
+            let nb = needle[j]
+            let same = if ignore_case {
+                ascii_lower_byte(hb) == ascii_lower_byte(nb)
+            } else {
+                hb == nb
+            }
+            if !same {
+                break false
+            }
+        } else {
+            true
+        }
+        if matched {
+            out.push(i)
+        }
+    }
+    out
+}
+
+test "property: SIMD byte search matches naive scalar search across arbitrary byte slices and needles" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let hay = t.bytes(160u64)
+    let nlen = t.pick(8u64)
+    let needle: Vec<u8> = []
+    for _ in 0u64..nlen {
+        needle.push(t.pick(256u64).to_u8())
+    }
+
+    // Case-sensitive exact equivalence.
+    let simd_cs = test_simd_find_all_bytes(hay, needle, false)
+    let naive_cs = test_naive_find_all_bytes(hay, needle, false)
+    assert simd_cs.len() == naive_cs.len()
+    for i in 0u64..simd_cs.len() {
+        assert simd_cs[i] == naive_cs[i]
+    }
+
+    // Case-insensitive ASCII equivalence.
+    let simd_ci = test_simd_find_all_bytes(hay, needle, true)
+    let naive_ci = test_naive_find_all_bytes(hay, needle, true)
+    assert simd_ci.len() == naive_ci.len()
+    for i in 0u64..simd_ci.len() {
+        assert simd_ci[i] == naive_ci[i]
+    }
+
+    // SIMD NUL detector equivalence.
+    assert contains_nul_simd(hay) == test_contains_nul_naive(hay)
+}
+
+test "property: SIMD search matches naive reference on dense mixed-case haystacks crossing 32B and 64B lanes" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    // Small alphabet of mixed uppercase/lowercase ASCII letters creates heavy SIMD lane collisions
+    // across 0..31, 32..63, and 64..160 byte boundaries.
+    let hlen = t.pick(161u64)
+    let nlen = t.pick(7u64)
+    let alpha = 2u64 + t.pick(4u64) // 2..=5 base letters
+
+    let hay: Vec<u8> = []
+    for _ in 0u64..hlen {
+        let base = if t.bool() { 65u64 } else { 97u64 }
+        hay.push((base + t.pick(alpha)).to_u8())
+    }
+    let needle: Vec<u8> = []
+    for _ in 0u64..nlen {
+        let base = if t.bool() { 65u64 } else { 97u64 }
+        needle.push((base + t.pick(alpha)).to_u8())
+    }
+
+    let simd_cs = test_simd_find_all_bytes(hay, needle, false)
+    let naive_cs = test_naive_find_all_bytes(hay, needle, false)
+    assert simd_cs == naive_cs
+
+    let simd_ci = test_simd_find_all_bytes(hay, needle, true)
+    let naive_ci = test_naive_find_all_bytes(hay, needle, true)
+    assert simd_ci == naive_ci
+}
+
+test "property: SIMD line-match counter agrees with scalar line-by-line counting" (
+    seed: u64,
+    mut t: std.Tape,
+) {
+    let _ = seed
+    let num_lines = t.pick(12u64)
+    let buf = std.bytes.Bytes.new()
+    for _ in 0u64..num_lines {
+        let line_len = t.pick(45u64)
+        for _ in 0u64..line_len {
+            let base = if t.bool() { 65u64 } else { 97u64 }
+            buf.push_byte((base + t.pick(4u64)).to_u8())
+        }
+        if t.bool() {
+            buf.push_byte(13u8)
+        }
+        buf.push_byte(10u8)
+    }
+    let data = std.bytes.Bytes.into_vec(move buf)
+
+    let nlen = 1u64 + t.pick(4u64)
+    let needle: Vec<u8> = []
+    for _ in 0u64..nlen {
+        let base = if t.bool() { 65u64 } else { 97u64 }
+        needle.push((base + t.pick(4u64)).to_u8())
+    }
+    let ignore_case = t.bool()
+
+    let fast_count = simd_count_lines_matching(data, needle, ignore_case)
+
+    // Scalar reference count using next_line + test_naive_find_all_bytes.
+    let ref_count: u64 = 0u64
+    let at: u64 = 0u64
+    while at < data.len() {
+        let start = at
+        let end = std.bytes.next_line(data, mut at)
+        let line = data[start..end]
+        if !test_naive_find_all_bytes(line, needle, ignore_case).is_empty() {
+            ref_count = ref_count + 1u64
+        }
+    }
+    assert fast_count == ref_count
+}
