@@ -61,11 +61,11 @@ pub fn note_fonts(cx: &gpui::App) {
     *FONTS.lock().unwrap() = names;
 }
 
-/// The app's home: `$HERDR_APP_HOME` (tests, experiments), else
+/// The app's home: `$ORBIX_APP_HOME` (tests, experiments), else
 /// `$XDG_CONFIG_HOME/orbix-app`, else `~/.config/orbix-app`, on every OS.
 pub fn app_dir() -> PathBuf {
     let env = |k: &str| std::env::var_os(k).filter(|v| !v.is_empty()).map(PathBuf::from);
-    env("HERDR_APP_HOME").unwrap_or_else(|| env("XDG_CONFIG_HOME").unwrap_or_else(|| os_home().join(".config")).join("orbix-app"))
+    env("ORBIX_APP_HOME").unwrap_or_else(|| env("XDG_CONFIG_HOME").unwrap_or_else(|| os_home().join(".config")).join("orbix-app"))
 }
 
 pub fn mods_dir() -> PathBuf {

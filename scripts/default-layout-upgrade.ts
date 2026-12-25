@@ -10,12 +10,12 @@ assert(process.platform === "linux", "This test needs the Linux sandbox.");
 const name = "default-upgrade-" + process.pid;
 const home = "/var/tmp/orbix-app-" + name + "/home";
 const offlineSession = name + "-offline";
-const env = { ...process.env, HERDR_APP_SANDBOX: name, HERDR_APP_HOME: home };
+const env = { ...process.env, ORBIX_APP_SANDBOX: name, ORBIX_APP_HOME: home };
 let binary = released;
 
 function sandbox(...args: string[]) {
   const out = Bun.spawnSync(["scripts/sandbox", ...args], {
-    env: { ...env, HERDR_APP_BIN: binary }, stderr: "inherit",
+    env: { ...env, ORBIX_APP_BIN: binary }, stderr: "inherit",
     stdout: args[0] === "restart" || args[0] === "down" ? "inherit" : "pipe",
   });
   const stdout = out.stdout?.toString() ?? "";

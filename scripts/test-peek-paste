@@ -2,8 +2,8 @@
 # Linux UI regression: paste/copy follow a peek's keyboard focus, not its source pane.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export HERDR_APP_SANDBOX="peek-paste-test-$$"
-root="/var/tmp/orbix-app-$HERDR_APP_SANDBOX"
+export ORBIX_APP_SANDBOX="peek-paste-test-$$"
+root="/var/tmp/orbix-app-$ORBIX_APP_SANDBOX"
 sandbox() { scripts/sandbox "$@"; }
 trap 'sandbox down' EXIT
 sandbox up

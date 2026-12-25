@@ -2,11 +2,11 @@
 # Linux regression using the app and a real core in an isolated sandbox.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-export HERDR_APP_SANDBOX="${HERDR_APP_SANDBOX:-lifetime-$$}"
-root="/var/tmp/orbix-app-$HERDR_APP_SANDBOX"
-export HERDR_APP_HOME="$root/home" XDG_CONFIG_HOME="$root/config"
+export ORBIX_APP_SANDBOX="${ORBIX_APP_SANDBOX:-lifetime-$$}"
+root="/var/tmp/orbix-app-$ORBIX_APP_SANDBOX"
+export ORBIX_APP_HOME="$root/home" XDG_CONFIG_HOME="$root/config"
 unset OC_SOCKET OC_TERMINAL_ID OC_TERMINAL_SOCKET OC_SCOPE
-app=${HERDR_APP_BIN:-./target/debug/orbix-app}
+app=${ORBIX_APP_BIN:-./target/debug/orbix-app}
 sandbox() { scripts/sandbox "$@"; }
 trap 'sandbox down' EXIT
 sandbox up

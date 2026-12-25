@@ -1,6 +1,6 @@
 //! `orbix-app do <command> [--arg value ... | json]`, `orbix-app ls`, `orbix-app commands`
 //! and `orbix-app status`: drive a running window from a shell (agents, tests)
-//! over `$HERDR_APP_HOME/orbix-app.sock`, one JSON line each way.
+//! over `$ORBIX_APP_HOME/orbix-app.sock`, one JSON line each way.
 
 use crate::mods::{self, Request};
 use serde_json::{Value, json};

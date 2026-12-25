@@ -77,7 +77,7 @@ quit and reopen Herdr to use the new build. Windows recipes use PowerShell by de
 `just --shell pwsh --shell-arg -Command <recipe>` uses pwsh.
 
 Never run a bare `target/*/orbix-app` (no arguments) on a machine where you
-also use the app without `HERDR_APP_HOME` pointing at a scratch home: it
+also use the app without `ORBIX_APP_HOME` pointing at a scratch home: it
 opens a second window on your real setup. Subcommands and `--help` only
 talk.
 

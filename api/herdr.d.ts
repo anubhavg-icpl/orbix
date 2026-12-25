@@ -18,7 +18,7 @@ export function oc(args: string[]): Promise<ExecResult>;
 
 /** The user's home directory. */
 export function home(): string;
-/** The app's folder (`~/.config/orbix-app`, or `$HERDR_APP_HOME`): settings.json, keys.json, layouts/. */
+/** The app's folder (`~/.config/orbix-app`, or `$ORBIX_APP_HOME`): settings.json, keys.json, layouts/. */
 export function appHome(): string;
 /** True while `orbix-app check` loads this mod: `init()` runs for real there
  *  (exec and writeTextFile included), so guard process side effects. */
@@ -406,7 +406,7 @@ export function updates(): {
   notes: { version: string; date: string; items: { headline: string; detail: string; fixed: boolean; media: { path: string; width: number; height: number }[] }[]; spotlight: boolean }[];
   core: { version: string | null; managed: string | null; ready: string | null; updating: boolean; error: string | null };
   mode: "auto" | "notify" | "off";
-  off_because: "HERDR_APP_NO_UPDATE" | null;
+  off_because: "ORBIX_APP_NO_UPDATE" | null;
   checked: number | null;
   check_failed: boolean;
   checks: boolean;

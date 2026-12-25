@@ -81,7 +81,7 @@ async function clip(scene: string, v: string) {
   if (!await Bun.file(script).exists()) throw new Error(`unknown scene: ${scene}`);
   const name = `notes-clip-${scene}-${process.pid}`;
   const sandboxRoot = `/var/tmp/orbix-app-${name}`;
-  const env = { ...process.env, HERDR_APP_SANDBOX: name, HERDR_APP_HOME: join(sandboxRoot, "home"), HERDR_APP_SANDBOX_USER_HOME: join(sandboxRoot, "user") };
+  const env = { ...process.env, ORBIX_APP_SANDBOX: name, ORBIX_APP_HOME: join(sandboxRoot, "home"), ORBIX_APP_SANDBOX_USER_HOME: join(sandboxRoot, "user") };
   const frames = await mkdtemp("/var/tmp/herdr-notes-frames-");
   const pointerFile = join(frames, "pointer.json");
   const crop = (await Bun.$`bash ${script} crop`.cwd(root).quiet().text()).trim();

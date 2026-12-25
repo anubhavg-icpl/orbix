@@ -7,7 +7,7 @@
 //! after a swap runs `oc update` for the core.
 //!
 //! A build from source never updates: only `scripts/package` (the release
-//! builds) sets `HERDR_APP_RELEASE`. `scripts/install-macos` makes a
+//! builds) sets `ORBIX_APP_RELEASE`. `scripts/install-macos` makes a
 //! Herdr.app too, so the install's shape alone can't tell.
 //!
 //! The core is checked on the same clock (`core/latest.json`): a newer core
@@ -106,12 +106,12 @@ pub fn set_core(version: Option<String>, managed: Option<String>) {
 }
 
 fn checks_app() -> Option<PathBuf> {
-    root().filter(|_| option_env!("HERDR_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some())
+    root().filter(|_| option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some())
 }
 
 /// A release build checks the core; a source build only when pointed at a test release server.
 fn checks_core() -> bool {
-    option_env!("HERDR_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some()
+    option_env!("ORBIX_APP_RELEASE").is_some() || std::env::var_os("HERDR_RELEASES_URL").is_some()
 }
 
 #[derive(Default)]
@@ -140,7 +140,7 @@ struct Updater {
 static UPDATER: LazyLock<Updater> = LazyLock::new(Updater::default);
 
 static OFF_BY_ENV: LazyLock<bool> = LazyLock::new(|| {
-    env_disables_updates(std::env::var_os("HERDR_APP_NO_UPDATE").as_deref())
+    env_disables_updates(std::env::var_os("ORBIX_APP_NO_UPDATE").as_deref())
 });
 
 fn env_disables_updates(value: Option<&std::ffi::OsStr>) -> bool {
@@ -375,7 +375,7 @@ pub fn status() -> serde_json::Value {
         "notes": crate::update_notes::notes(ready.as_deref()),
         "core": core(),
         "mode": mode,
-        "off_because": disabled_by_env().then_some("HERDR_APP_NO_UPDATE"),
+        "off_because": disabled_by_env().then_some("ORBIX_APP_NO_UPDATE"),
         "checked": checked,
         "check_failed": failed,
         "checks": checks,
@@ -673,11 +673,11 @@ pub fn leave_install_folder() {
 /// Recover a staged hotfix even when the previous window never quit cleanly.
 /// The inherited expected version allows only one automatic relaunch.
 pub fn apply_on_startup() -> bool {
-    let expected = std::env::var("HERDR_APP_UPDATE_EXPECTED").ok();
+    let expected = std::env::var("ORBIX_APP_UPDATE_EXPECTED").ok();
     if let Some(expected) = &expected {
         // SAFETY: startup runs before any app threads. Do not leak the guard
         // into the core's environment and every terminal it later starts.
-        unsafe { std::env::remove_var("HERDR_APP_UPDATE_EXPECTED") };
+        unsafe { std::env::remove_var("ORBIX_APP_UPDATE_EXPECTED") };
         if expected != env!("CARGO_PKG_VERSION") {
             tracing::warn!("update: relaunched as {}, expected {expected}; not retrying", env!("CARGO_PKG_VERSION"));
         }
@@ -796,7 +796,7 @@ fn relaunch_expected(expected: Option<&str>) -> bool {
     let script = format!("Wait-Process -Id {} -ErrorAction SilentlyContinue; Start-Process '{exe}'", std::process::id());
     let mut command = crate::spawn::command("powershell");
     if let Some(expected) = expected {
-        command.env("HERDR_APP_UPDATE_EXPECTED", expected);
+        command.env("ORBIX_APP_UPDATE_EXPECTED", expected);
     }
     let spawned = command
         .args(["-NoProfile", "-NonInteractive", "-Command", &script])
@@ -826,14 +826,14 @@ fn relaunch_expected(expected: Option<&str>) -> bool {
         use std::os::unix::process::CommandExt;
         let mut command = Command::new("sh");
         if let Some(expected) = expected {
-            command.env("HERDR_APP_UPDATE_EXPECTED", expected);
+            command.env("ORBIX_APP_UPDATE_EXPECTED", expected);
         }
         command
             .arg("-c")
             .arg(script)
             .arg(std::process::id().to_string());
-        if bundle && let Some(value) = std::env::var_os("HERDR_APP_NO_UPDATE") {
-            let mut assignment = std::ffi::OsString::from("HERDR_APP_NO_UPDATE=");
+        if bundle && let Some(value) = std::env::var_os("ORBIX_APP_NO_UPDATE") {
+            let mut assignment = std::ffi::OsString::from("ORBIX_APP_NO_UPDATE=");
             assignment.push(value);
             command.arg("--env").arg(assignment);
         }

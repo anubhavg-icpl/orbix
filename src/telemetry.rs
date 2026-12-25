@@ -11,7 +11,7 @@
 //!
 //! On unless settings.json says `"telemetry": false` (that also deletes the
 //! id and anything not sent yet). `DO_NOT_TRACK`, `HERDR_TELEMETRY=0` and CI
-//! turn it off for one run. Only release builds (`HERDR_APP_RELEASE`) send,
+//! turn it off for one run. Only release builds (`ORBIX_APP_RELEASE`) send,
 //! or a build pointed at a test server with `HERDR_TELEMETRY_URL`: a build
 //! from source and the sandbox collect and show, but never send.
 
@@ -101,7 +101,7 @@ fn read_env_off() -> Option<&'static str> {
 fn endpoint() -> Option<String> {
     match std::env::var("HERDR_TELEMETRY_URL").ok().filter(|u| !u.is_empty()) {
         Some(url) => Some(url),
-        None => option_env!("HERDR_APP_RELEASE").map(|_| ENDPOINT.to_owned()),
+        None => option_env!("ORBIX_APP_RELEASE").map(|_| ENDPOINT.to_owned()),
     }
 }
 

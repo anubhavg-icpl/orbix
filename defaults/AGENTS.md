@@ -73,7 +73,7 @@ images, overlays, popups and floats. It captures the app, not the desktop,
 at the window’s physical pixel size, even when covered or minimized. No
 screen-recording permission is needed. Herdr must be running; before its
 first frame or during GPU recovery it reports an error instead of a PNG.
-`HERDR_APP_HOME` selects which running window to ask, as with `status`.
+`ORBIX_APP_HOME` selects which running window to ask, as with `status`.
 
 ## The files
 
@@ -1001,7 +1001,7 @@ What's about the user, never a look:
   generation and keeps its terminals running. `"notify"` checks hourly and
   offers Download when an app update is available. `"off"` checks only on
   Check now or `app.check_updates`. In both modes, choose Download and then Restart
-  to update. Core updates are manual. A nonempty `HERDR_APP_NO_UPDATE` value
+  to update. Core updates are manual. A nonempty `ORBIX_APP_NO_UPDATE` value
   other than `0` or `false` overrides the setting and disables in-app updates.
   On macOS, Finder and Dock launches don’t inherit shell environment variables.
   Set `"updates": "off"` in `settings.json` for GUI installs, including Homebrew casks.

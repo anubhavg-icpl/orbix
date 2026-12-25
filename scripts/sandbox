@@ -15,13 +15,13 @@
 #   scripts/sandbox oc <args>     oc against the sandbox core
 #   scripts/sandbox down          stop everything and delete it
 #
-# HERDR_APP_SANDBOX=<name> runs a second one side by side. HERDR_APP_BIN runs
+# ORBIX_APP_SANDBOX=<name> runs a second one side by side. ORBIX_APP_BIN runs
 # another orbix-app (an installed copy, to try updates) instead of this build.
-# HERDR_APP_SANDBOX_USER_HOME gives the window a separate OS home.
+# ORBIX_APP_SANDBOX_USER_HOME gives the window a separate OS home.
 set -euo pipefail
 
 here=$(cd "$(dirname "$0")" && pwd)
-name=${HERDR_APP_SANDBOX:-sandbox}
+name=${ORBIX_APP_SANDBOX:-sandbox}
 root=/var/tmp/orbix-app-$name
 # A worktree can have the same name as its sandbox. In particular, down
 # must never treat that checkout as disposable.
@@ -30,18 +30,18 @@ if [[ -e $root/.git ]]; then
   echo "sandbox directory is a git checkout: $root" >&2
   exit 1
 fi
-bin=${HERDR_APP_BIN:-$here/../target/debug/orbix-app}
-export OC_SESSION=orbix-app-$name HERDR_APP_HOME=$root/home
+bin=${ORBIX_APP_BIN:-$here/../target/debug/orbix-app}
+export OC_SESSION=orbix-app-$name ORBIX_APP_HOME=$root/home
 # The core's state (machines, terminals) lives and dies with the sandbox:
 # a machine added in one run must not follow the next one there.
 export XDG_STATE_HOME=$root/state
 # Sounds would play on the real speakers.
-export HERDR_APP_NO_SOUND=1
+export ORBIX_APP_NO_SOUND=1
 
 # The private X display, once started (Weston picks the number).
 if [[ -f $root/display ]]; then export DISPLAY=$(cat "$root/display"); fi
 
-ours() { { tr '\0' '\n' <"/proc/$1/environ"; } 2>/dev/null | grep -qx "HERDR_APP_HOME=$HERDR_APP_HOME"; }
+ours() { { tr '\0' '\n' <"/proc/$1/environ"; } 2>/dev/null | grep -qx "ORBIX_APP_HOME=$ORBIX_APP_HOME"; }
 
 start_display() {
   mkdir -p "$root"
@@ -78,14 +78,14 @@ stop_window() {
 start_window() {
   (cd "$here/.." && cargo build --locked)
   start_display
-  mkdir -p "$HERDR_APP_HOME" "$root/bin"
-  if [[ -n ${HERDR_APP_SANDBOX_USER_HOME:-} ]]; then mkdir -p "$HERDR_APP_SANDBOX_USER_HOME"; fi
+  mkdir -p "$ORBIX_APP_HOME" "$root/bin"
+  if [[ -n ${ORBIX_APP_SANDBOX_USER_HOME:-} ]]; then mkdir -p "$ORBIX_APP_SANDBOX_USER_HOME"; fi
   # Opening a link would reach the real browser: log it instead (`scripts/sandbox opened`).
   for opener in xdg-open open; do
     printf '#!/bin/sh\nprintf "%%s\\n" "$*" >>%q\n' "$root/opened" >"$root/bin/$opener"
     chmod +x "$root/bin/$opener"
   done
-  HOME=${HERDR_APP_SANDBOX_USER_HOME:-$HOME} PATH=$root/bin:$PATH WAYLAND_DISPLAY= setsid "$bin" >"$root/app.log" 2>&1 </dev/null &
+  HOME=${ORBIX_APP_SANDBOX_USER_HOME:-$HOME} PATH=$root/bin:$PATH WAYLAND_DISPLAY= setsid "$bin" >"$root/app.log" 2>&1 </dev/null &
   echo $! >"$root/pid"
   for _ in $(seq 100); do
     "$bin" status >/dev/null 2>&1 && { echo "sandbox $name is up on $DISPLAY (log: $root/app.log)"; return 0; }

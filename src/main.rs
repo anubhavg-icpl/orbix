@@ -64,7 +64,7 @@ The terminals run in herdr-core (`oc`), which keeps them alive when the
 window closes. `oc --help`: start, read, wait on and talk to terminals and
 agents. The app shows them and arranges them in spaces and tabs.
 
-Home: ~/.config/orbix-app (HERDR_APP_HOME picks another).
+Home: ~/.config/orbix-app (ORBIX_APP_HOME picks another).
 ";
 
 /// The folder tests put their scratch data in: `HERDR_TEST_TMPDIR` if set, else /var/tmp.
@@ -157,7 +157,7 @@ fn main() {
     core_bin::fill_path();
     tracing_subscriber::fmt()
         .with_env_filter(
-            tracing_subscriber::EnvFilter::try_from_env("HERDR_APP_LOG")
+            tracing_subscriber::EnvFilter::try_from_env("ORBIX_APP_LOG")
                 // Keep gpui_shell=info for JS console logs (SCRIPT_TARGET = "gpui_shell::script").
                 .unwrap_or_else(|_| "warn,orbix_app=info,orbix_shell=info,gpui_shell=info".into()),
         )
@@ -280,7 +280,7 @@ pub fn open_main(core: std::sync::Arc<oc::Core>, requests: async_channel::Receiv
                 // it to 20x20; turning it on later (a "system" layout) is fine.
                 window_decorations: Some(WindowDecorations::Client),
                 // Herdr Dev and other side-by-side builds get their own dock icon.
-                app_id: Some(std::env::var("HERDR_APP_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "orbix-app".into())),
+                app_id: Some(std::env::var("ORBIX_APP_ID").ok().filter(|s| !s.is_empty()).unwrap_or_else(|| "orbix-app".into())),
                 ..Default::default()
             };
             cx.open_window(options, |window, cx| cx.new(|cx| window::AppWindow::new(core, requests, window, cx)))
