@@ -26,7 +26,7 @@ const STABLE_UPDATE_MANIFEST_URL: &str =
     "https://raw.githubusercontent.com/anubhavg-icpl/orbix/master/distribution/latest.json";
 const PREVIEW_UPDATE_MANIFEST_URL: &str =
     "https://raw.githubusercontent.com/anubhavg-icpl/orbix/master/distribution/preview.json";
-const HOMEBREW_FORMULA_API_URL: &str = "https://formulae.brew.sh/api/formula/herdr.json";
+const HOMEBREW_FORMULA_API_URL: &str = "https://formulae.brew.sh/api/formula/orbix.json";
 const ORBIX_UPDATE_COMMAND: &str = "herdr update";
 const HOMEBREW_UPDATE_COMMAND: &str = "brew update && brew upgrade herdr";
 const MISE_UPDATE_COMMAND: &str = "mise upgrade herdr";
