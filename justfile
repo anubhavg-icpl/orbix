@@ -50,7 +50,7 @@ pre-release: test docs-check
 build:
     cargo build --locked
 
-# Vendored gpui-base unit tests (Linux only; CI runs this on Linux alongside herdr-shell).
+# Vendored gpui-base unit tests (Linux only; CI runs this on Linux alongside orbix-shell).
 [linux]
 test-base *args:
     bash scripts/test-base {{args}}
@@ -59,7 +59,7 @@ test-base *args:
 test:
     bun install --frozen-lockfile
     bun run test:scripts
-    cargo test --locked -p orbix-app -p herdr-shell
+    cargo test --locked -p orbix-app -p orbix-shell
     bash scripts/test-base
 
 [macos]
@@ -67,7 +67,7 @@ test:
 test:
     bun install --frozen-lockfile
     bun run test:scripts
-    cargo test --locked -p orbix-app -p herdr-shell
+    cargo test --locked -p orbix-app -p orbix-shell
 
 docs-generate: build
     bun scripts/docs.ts generate

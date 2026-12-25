@@ -133,7 +133,7 @@ fn main() {
                 }
             }
         }
-        herdr_shell::host::main_with_components(herdr_shell::FrozenComponentRegistry::default());
+        orbix_shell::host::main_with_components(orbix_shell::FrozenComponentRegistry::default());
         return;
     }
     if matches!(args.get(1).map(String::as_str), Some("do" | "status" | "ls" | "commands" | "feedback" | "shot")) {
@@ -159,7 +159,7 @@ fn main() {
         .with_env_filter(
             tracing_subscriber::EnvFilter::try_from_env("HERDR_APP_LOG")
                 // Keep gpui_shell=info for JS console logs (SCRIPT_TARGET = "gpui_shell::script").
-                .unwrap_or_else(|_| "warn,orbix_app=info,herdr_shell=info,gpui_shell=info".into()),
+                .unwrap_or_else(|_| "warn,orbix_app=info,orbix_shell=info,gpui_shell=info".into()),
         )
         .init();
 
@@ -205,7 +205,7 @@ fn main() {
 
     gpui_platform::application()
         // Mods run programs already; the user's own links (dotfiles, Nix) may point out.
-        .with_assets(herdr_shell::AppAssets::new(mods::app_dir()).following_links())
+        .with_assets(orbix_shell::AppAssets::new(mods::app_dir()).following_links())
         .run(move |cx| {
             cx.set_app_identity("dev.herdr.app", "Herdr");
             let fonts = settings::BUNDLED_FONTS.iter().map(|f| std::borrow::Cow::Borrowed(*f)).collect();

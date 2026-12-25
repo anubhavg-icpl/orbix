@@ -107,12 +107,12 @@ jobs:
         run: scripts/ci-sources restore
       # Compile the screenshot harness everywhere, even without a desktop.
       # Disable optimized dev dependencies in CI to reduce test compile time.
-      # herdr-shell's own tests run on Linux only until their macOS and
+      # orbix-shell's own tests run on Linux only until their macOS and
       # Windows failures (which predate running them anywhere) are sorted out.
       - name: Pick packages
         run: |
           if [ "$RUNNER_OS" = Linux ]; then
-            echo "PKGS=-p orbix-app -p herdr-shell" >>"$GITHUB_ENV"
+            echo "PKGS=-p orbix-app -p orbix-shell" >>"$GITHUB_ENV"
           else
             echo "PKGS=-p orbix-app" >>"$GITHUB_ENV"
           fi
@@ -120,7 +120,7 @@ jobs:
         run: |
           cargo test --locked $PKGS \
             --config 'profile.dev.package."*".opt-level=0' \
-            --config 'profile.dev.package.herdr-shell.opt-level=0' \
+            --config 'profile.dev.package.orbix-shell.opt-level=0' \
             --no-run
           if [ "$RUNNER_OS" = Linux ]; then
             bash scripts/test-base --no-opt --no-run
@@ -150,7 +150,7 @@ jobs:
           fi
           cargo test --locked $PKGS \
             --config 'profile.dev.package."*".opt-level=0' \
-            --config 'profile.dev.package.herdr-shell.opt-level=0' \
+            --config 'profile.dev.package.orbix-shell.opt-level=0' \
             "${only[@]}" "${threads[@]}"
       - name: Test Windows installer and uninstaller
         if: runner.os == 'Windows'
@@ -168,7 +168,7 @@ jobs:
         run: |
           cargo test --locked $PKGS \
             --config 'profile.dev.package."*".opt-level=0' \
-            --config 'profile.dev.package.herdr-shell.opt-level=0' \
+            --config 'profile.dev.package.orbix-shell.opt-level=0' \
             --test shot_pixels
       - name: Test vendored gpui-base
         if: matrix.platform == 'linux-x86_64'

@@ -3,7 +3,7 @@
 
 use crate::{layout::Node, links};
 use gpui::App;
-use herdr_shell::{Capabilities, ExecuteGrant, HostError, HostModule, HostObject, HostValue, NetworkGrant};
+use orbix_shell::{Capabilities, ExecuteGrant, HostError, HostModule, HostObject, HostValue, NetworkGrant};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use std::cell::{Cell, RefCell};
@@ -106,7 +106,7 @@ pub fn write_workspace() -> std::io::Result<()> {
         let _ = std::fs::remove_file(dir.join("CLAUDE.md"));
     }
     write_if_changed(&dir.join("herdr.d.ts"), DECLARATIONS)?;
-    let types = herdr_shell::type_declarations(&herdr_shell::FrozenComponentRegistry::default());
+    let types = orbix_shell::type_declarations(&orbix_shell::FrozenComponentRegistry::default());
     write_if_changed(&dir.join("gpui-kit.d.ts"), &types)?;
     let _ = std::fs::remove_dir_all(frame_dir());
     for (path, bytes) in FRAME_MODS {
@@ -131,7 +131,7 @@ fn import_shipped_store(
     }
     let source = home.join("data").join(legacy).join("store.json");
     use std::io::Read as _;
-    // Match herdr-shell's storage limits so the new store can be opened.
+    // Match orbix-shell's storage limits so the new store can be opened.
     const MAX_STORE_BYTES: u64 = 8 * 1024 * 1024;
     const MAX_VALUE_BYTES: usize = 1024 * 1024;
 
@@ -950,7 +950,7 @@ fn read(reads: &RefCell<LiveReads>, key: &'static str, f: impl FnOnce(&Snapshot)
             let background = snapshot.program_backgrounds.get(id).map(|&crate::vt::Rgb(r, g, b)| format!("#{r:02x}{g:02x}{b:02x}"));
             pane["program_background"] = json!(background);
         }
-        herdr_shell::with_current_app(|cx| {
+        orbix_shell::with_current_app(|cx| {
             PANE_VIEWS.with_borrow(|views| {
                 for pane in panes.as_array_mut().into_iter().flatten() {
                     let id = pane["pane"].as_str().unwrap_or_default();
@@ -966,11 +966,11 @@ fn read(reads: &RefCell<LiveReads>, key: &'static str, f: impl FnOnce(&Snapshot)
     })
 }
 
-fn terminal_rows(args: &herdr_shell::HostArguments) -> herdr_shell::HostResult {
+fn terminal_rows(args: &orbix_shell::HostArguments) -> orbix_shell::HostResult {
     let terminal = args.string(0)?;
     let from = u64::try_from(args.integer(1)?).map_err(|_| HostError::new("from must be nonnegative"))?;
     let count = u64::try_from(args.integer(2)?).map_err(|_| HostError::new("count must be nonnegative"))?;
-    let rows = herdr_shell::with_current(|window, cx| {
+    let rows = orbix_shell::with_current(|window, cx| {
         SNAPSHOT.with_borrow(|snapshot| {
             let own_pane = snapshot.panes.as_array().into_iter().flatten()
                 .find(|p| p["terminal"].as_str() == Some(terminal)).and_then(|p| p["pane"].as_str());
@@ -1000,7 +1000,7 @@ fn terminal_rows(args: &herdr_shell::HostArguments) -> herdr_shell::HostResult {
     ]))
 }
 
-fn reader(reads: Rc<RefCell<LiveReads>>, key: &'static str, f: fn(&Snapshot) -> &Value) -> impl Fn(&herdr_shell::HostArguments) -> herdr_shell::HostResult {
+fn reader(reads: Rc<RefCell<LiveReads>>, key: &'static str, f: fn(&Snapshot) -> &Value) -> impl Fn(&orbix_shell::HostArguments) -> orbix_shell::HostResult {
     move |_| Ok(read(&reads, key, f))
 }
 
@@ -1444,7 +1444,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .function("feedbackPasteImage", move |_| {
             if !feedback_frame { return Err(HostError::new("feedback screenshots are frame-only")); }
-            let bytes = herdr_shell::with_current_app(|cx| {
+            let bytes = orbix_shell::with_current_app(|cx| {
                 cx.read_from_clipboard()?.entries().iter().find_map(|e| match e {
                     gpui::ClipboardEntry::Image(i) => Some(i.bytes.clone()),
                     _ => None,
@@ -1462,7 +1462,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .async_function("feedbackPickImages", move |_| {
             if !feedback_frame { return Err(HostError::new("feedback screenshots are frame-only")); }
-            let picked = herdr_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = orbix_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: true, directories: false, multiple: true, prompt: Some("Add".into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1486,7 +1486,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         })
         .async_function("pickFolder", |a| {
             let prompt = a.get(0).map(from_host).and_then(|v| v.get("prompt").and_then(Value::as_str).map(str::to_owned)).unwrap_or_else(|| "Open".into());
-            let picked = herdr_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = orbix_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: false, directories: true, multiple: false, prompt: Some(prompt.into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1502,7 +1502,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
             let options = a.get(0);
             let prompt = opt_str(options, "prompt").unwrap_or_else(|| "Open".into());
             let multiple = options.and_then(|o| o.get("multiple")).and_then(HostValue::as_bool).unwrap_or(false);
-            let picked = herdr_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
+            let picked = orbix_shell::with_current_app(|cx| cx.prompt_for_paths(gpui::PathPromptOptions {
                 files: true, directories: false, multiple, prompt: Some(prompt.into()),
             })).ok_or_else(|| HostError::new("no window to pick from"))?;
             Ok(async move {
@@ -1660,7 +1660,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
         .cancellable_async_function("watchFolder", HostValue::Array(vec![]), |a| {
             let path = a.string(0)?.to_owned();
             let executor = if crate::wsl::active().is_some() {
-                Some(herdr_shell::with_current_app(|cx| cx.background_executor().clone())
+                Some(orbix_shell::with_current_app(|cx| cx.background_executor().clone())
                     .ok_or_else(|| HostError::new("no app to watch folders"))?)
             } else {
                 None
@@ -1696,7 +1696,7 @@ fn module(inst: Instance, copy: u64) -> HostModule {
 
 /// The runtime's base layer, themed from settings.json.
 pub fn init(cx: &mut App) {
-    herdr_shell::init(cx);
+    orbix_shell::init(cx);
     apply_theme(cx);
 }
 
@@ -1758,7 +1758,7 @@ pub fn install_check_policy() {
 
 /// What mods may touch, and the `herdr` module they import.
 pub fn install_policy() -> async_channel::Receiver<Request> {
-    herdr_shell::policy::update_default(|p| {
+    orbix_shell::policy::update_default(|p| {
         p.with_capabilities(capabilities())
             .with_host_module(module(Instance { name: String::new(), props: Value::Null }, 0))
             .expect("herdr module is valid")
@@ -1775,18 +1775,18 @@ pub fn install_policy() -> async_channel::Receiver<Request> {
 /// Readies the next load of `inst`; returns the copy's number (for commands).
 pub fn prepare_load(inst: &Instance) -> u64 {
     let (copy, policy) = mod_policy(inst);
-    herdr_shell::policy::set_default(policy);
+    orbix_shell::policy::set_default(policy);
     copy
 }
 
-fn mod_policy(inst: &Instance) -> (u64, herdr_shell::policy::Policy) {
+fn mod_policy(inst: &Instance) -> (u64, orbix_shell::policy::Policy) {
     let copy = COPY_SEQ.with(|s| {
         s.set(s.get() + 1);
         s.get()
     });
     let path = mod_store_path(&app_dir(), inst);
     let _ = std::fs::create_dir_all(path.parent().unwrap());
-    let policy = herdr_shell::policy::Policy::new()
+    let policy = orbix_shell::policy::Policy::new()
         .with_application(inst.key())
         // The shipped palette reads manifests even when the app home is outside the login home.
         .with_capabilities(capabilities_at(home(), app_dir(), inst.name == "frame-palette"))
@@ -1817,7 +1817,7 @@ pub fn handle_link(
 ) -> impl std::future::Future<Output = anyhow::Result<String>> + use<> {
     use std::{future::{Future, poll_fn}, pin::pin, task::Poll};
     let (_, policy) = mod_policy(&Instance { name: name.to_owned(), props: Value::Null });
-    let call = herdr_shell::ShellRuntime::call_module(dir, "link.js", "handleLink", click, Rc::new(policy), window, cx);
+    let call = orbix_shell::ShellRuntime::call_module(dir, "link.js", "handleLink", click, Rc::new(policy), window, cx);
     let timeout = cx.background_executor().timer(Duration::from_secs(30));
     async move {
         let mut call = pin!(call);
@@ -1839,12 +1839,12 @@ pub fn check_link_mod(dir: &Path) -> anyhow::Result<bool> {
     anyhow::ensure!(rules.is_empty() || has_link, "mod.json declares link_handlers but link.js is missing");
     let handles_links = standalone || !rules.is_empty();
     if handles_links {
-        herdr_shell::ShellRuntime::check_module(dir, "link.js", "handleLink")?;
+        orbix_shell::ShellRuntime::check_module(dir, "link.js", "handleLink")?;
     }
     Ok(handles_links)
 }
 
-fn picked_files(paths: Option<Vec<PathBuf>>) -> herdr_shell::HostResult {
+fn picked_files(paths: Option<Vec<PathBuf>>) -> orbix_shell::HostResult {
     let Some(paths) = paths.filter(|paths| !paths.is_empty()) else {
         return Ok(HostValue::Null);
     };

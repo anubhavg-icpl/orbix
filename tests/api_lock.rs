@@ -13,7 +13,7 @@ fn repo_root() -> PathBuf {
 }
 
 fn current_gpui_kit_dts() -> String {
-    herdr_shell::type_declarations(&herdr_shell::FrozenComponentRegistry::default())
+    orbix_shell::type_declarations(&orbix_shell::FrozenComponentRegistry::default())
         .replace("\r\n", "\n")
 }
 

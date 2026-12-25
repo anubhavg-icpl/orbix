@@ -6,7 +6,7 @@
 //! errors in view lifecycle/handlers/`cx.spawn`/timers/`close`, render/materialization
 //! errors, or shell `WARN`s ("draws nothing", "drives nothing", `View.close`
 //! failures, etc.). Note: bare detached `Promise.reject(...)` outside `cx.spawn`
-//! is not logged by `herdr-shell`.
+//! is not logged by `orbix-shell`.
 //!
 //! Coverage split (kept explicit):
 //! - Static coverage (every non-style `NativeElement` method, interface method,
@@ -23,7 +23,7 @@ use gpui::{
     PinchEvent, ScrollDelta, ScrollEvent, TestAppContext, TouchPhase, VisualTestContext,
     WindowBounds, WindowOptions, bounds, point, px, size,
 };
-use herdr_shell::{
+use orbix_shell::{
     Capabilities, HostModule, HostValue, RenderSnapshot, ScriptView, ShellRoot, ShellRuntime,
     policy::Policy,
 };
@@ -58,7 +58,7 @@ impl tracing::Subscriber for DiagnosticCollector {
             return;
         }
         let target = event.metadata().target();
-        if !target.starts_with("herdr_shell") && !target.starts_with("gpui_shell") {
+        if !target.starts_with("orbix_shell") && !target.starts_with("gpui_shell") {
             return;
         }
         struct Visitor(String);
@@ -392,7 +392,7 @@ fn build_herdr_stub(state: Rc<RefCell<StubState>>) -> HostModule {
             HostValue::Array(vec![]),
             move |_| {
                 state.borrow_mut().called.insert("watchFolder".into());
-                Ok(std::future::pending::<herdr_shell::HostResult>())
+                Ok(std::future::pending::<orbix_shell::HostResult>())
             },
         );
     }
@@ -462,7 +462,7 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
         issues: issues.clone(),
     });
 
-    cx.update(herdr_shell::init);
+    cx.update(orbix_shell::init);
 
     let stub_state = Rc::new(RefCell::new(StubState::default()));
     let scratch = ScratchDir::new("main");
@@ -477,7 +477,7 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
         .with_shared_storage_path(scratch.0.join("store.json"))
         .with_host_module(build_herdr_stub(stub_state.clone()))
         .expect("herdr stub matches defaults/herdr.d.ts");
-    herdr_shell::policy::set_default(policy);
+    orbix_shell::policy::set_default(policy);
 
     let fixture_src = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures/kitchen-sink");
     // Stage into a scratch directory so ShellRuntime::try_load does not write
@@ -715,7 +715,7 @@ fn kitchen_sink_mod_loads_renders_and_handles_events(cx: &mut TestAppContext) {
 }
 
 /// Negative test: proves that a JS exception thrown inside `async close(cx)`
-/// (which `herdr-shell` logs at `WARN`) is captured by `DiagnosticCollector`
+/// (which `orbix-shell` logs at `WARN`) is captured by `DiagnosticCollector`
 /// even if the mod already wrote its completion marker before throwing.
 #[gpui::test]
 fn close_js_error_is_captured_by_harness(cx: &mut TestAppContext) {
@@ -724,13 +724,13 @@ fn close_js_error_is_captured_by_harness(cx: &mut TestAppContext) {
         issues: issues.clone(),
     });
 
-    cx.update(herdr_shell::init);
+    cx.update(orbix_shell::init);
     let stub_state = Rc::new(RefCell::new(StubState::default()));
     let policy = Policy::new()
         .with_application("kitchen-sink-close-err")
         .with_host_module(build_herdr_stub(stub_state.clone()))
         .expect("herdr stub valid");
-    herdr_shell::policy::set_default(policy);
+    orbix_shell::policy::set_default(policy);
 
     let scratch = ScratchDir::new("close-err");
     std::fs::write(

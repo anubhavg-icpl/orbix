@@ -1,5 +1,5 @@
 use gpui::*;
-use herdr_shell::action::ShellAction;
+use orbix_shell::action::ShellAction;
 
 actions!(herdr, [Quit, Hide, HideOthers, ShowAll, Settings]);
 
