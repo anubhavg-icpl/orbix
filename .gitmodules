@@ -1,0 +1,7 @@
+[submodule "orbix-core/vendor/ghostty"]
+	path = orbix-core/vendor/ghostty
+	url = https://github.com/ghostty-org/ghostty
+	shallow = true
+[submodule "orbix-app/vendor/ghostty"]
+	path = orbix-app/vendor/ghostty
+	url = https://github.com/ghostty-org/ghostty
