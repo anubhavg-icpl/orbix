@@ -765,8 +765,7 @@ fn status_with(
         let relays = match state {
             Some(s) => relay_endpoints_for(&local.mode, s).into_iter().map(|r| r.url).collect(),
             None => match &local.mode {
-                NetworkMode::Hosted { relays, .. } if !relays.is_empty() => relays.clone(),
-                NetworkMode::Hosted { .. } => super::DEFAULT_PUBLIC_RELAYS.iter().map(|s| (*s).into()).collect(),
+                NetworkMode::Hosted { relays, .. } => relays.clone(),
                 NetworkMode::SelfHosted { mirror_url, .. } => vec![mirror_url.clone()],
             },
         };

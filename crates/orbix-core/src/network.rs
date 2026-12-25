@@ -43,7 +43,6 @@ use tokio::io::{AsyncBufReadExt, AsyncReadExt, BufReader};
 
 pub(crate) const TARGET: &str = "net:";
 pub(crate) const FEATURE: &str = "network";
-pub(crate) const DEFAULT_PUBLIC_RELAYS: &[&str] = &["https://relay-eu1.herdr.dev", "https://relay-us1.herdr.dev"];
 
 const REMOVED_MSG: &str = "network membership removed";
 
@@ -762,19 +761,11 @@ pub(super) fn hosted_qad_port(url: &str) -> Option<u16> {
 pub(super) fn relay_endpoints_for(mode: &store::NetworkMode, state: &chain::NetworkState) -> Vec<chain::RelayEndpoint> {
     match mode {
         // Hosted mode strictly uses cloud-supplied relay inventory, never chain SetRelays.
-        store::NetworkMode::Hosted { relays, .. } => {
-            let urls: Vec<String> = if relays.is_empty() {
-                DEFAULT_PUBLIC_RELAYS.iter().map(|s| (*s).into()).collect()
-            } else {
-                relays.clone()
-            };
-            urls.into_iter()
-                .map(|url| {
-                    let qad_port = hosted_qad_port(&url);
-                    chain::RelayEndpoint { url, qad_port, ca_sha256: None }
-                })
-                .collect()
-        }
+        // None supplied means none: there is no public relay to fall back to.
+        store::NetworkMode::Hosted { relays, .. } => relays
+            .iter()
+            .map(|url| chain::RelayEndpoint { url: url.clone(), qad_port: hosted_qad_port(url), ca_sha256: None })
+            .collect(),
         store::NetworkMode::SelfHosted { .. } => state.relays.clone(),
     }
 }
@@ -858,8 +849,9 @@ mod tests {
         assert_eq!(hosted_qad_port("http://127.0.0.1:8080"), None);
         assert_eq!(hosted_qad_port("https://[::1]:8443"), Some(8443));
 
+        // No relays from the cloud means none: peers are tried directly.
         let hosted_empty = store::NetworkMode::Hosted { cloud_url: "https://cloud.example.com".into(), relays: vec![] };
-        assert_eq!(relay_endpoints_for(&hosted_empty, &state).len(), DEFAULT_PUBLIC_RELAYS.len());
+        assert!(relay_endpoints_for(&hosted_empty, &state).is_empty());
 
         let self_hosted = store::NetworkMode::SelfHosted {
             mirror_url: "https://untrusted-chain-relay.example".into(),

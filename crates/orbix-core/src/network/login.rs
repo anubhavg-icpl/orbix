@@ -3,13 +3,18 @@ use super::client::{ClientError, HttpClient, LoginPollResponse, LoginStartReques
 use super::net::{self, error};
 use super::store::{self, CachedTicket, LocalNetwork, NetworkMode, PendingClaim, PendingLogin};
 use super::supervisor::notify_core;
-use super::{DEFAULT_PUBLIC_RELAYS, random_bytes, removed_error};
+use super::{random_bytes, removed_error};
 use crate::paths::Paths;
 use iroh::SecretKey;
 use schemars::JsonSchema;
 use serde::{Deserialize, Serialize};
 use std::io;
 use std::time::Duration;
+
+/// The relay a hosted network's genesis names. The chain requires one, but a
+/// hosted network takes its relays from the cloud and never dials the chain's,
+/// so this fills the slot and resolves nowhere.
+const HOSTED_GENESIS_RELAY: &str = "https://relay.invalid";
 
 #[derive(Clone, Debug, Serialize, Deserialize, JsonSchema)]
 pub struct LoginResult {
@@ -98,10 +103,7 @@ pub(super) async fn start_hosted(
             (SecretKey::from_bytes(&pending.key), net_id, Some(pending.genesis), false)
         } else {
             let key = SecretKey::generate();
-            let relays = DEFAULT_PUBLIC_RELAYS
-                .iter()
-                .map(|url| RelayEndpoint { url: (*url).into(), qad_port: None, ca_sha256: None })
-                .collect();
+            let relays = vec![RelayEndpoint { url: HOSTED_GENESIS_RELAY.into(), qad_port: None, ca_sha256: None }];
             let op = Op::Genesis {
                 version: 1,
                 created_at: now,

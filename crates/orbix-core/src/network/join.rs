@@ -53,9 +53,6 @@ fn ordered_hosted_join_relays(invite: &Invite, boot_relays: &[String]) -> Vec<St
                 ordered.push(ep.url.clone());
             }
         }
-        if ordered.is_empty() {
-            ordered.extend(super::DEFAULT_PUBLIC_RELAYS.iter().map(|s| (*s).to_string()));
-        }
     }
     ordered
 }
