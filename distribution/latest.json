@@ -4,10 +4,12 @@
   "endpoint_generation": 1,
   "notes": "Initial stable release of **Orbix** \u2014 terminal workspace runtime and native GPUI desktop environment for AI coding agents.\n\n### Added\n- **Terminal agent workspace runtime (`orbix`)**: persistent server/client multiplexer powered by `libghostty-vt` with workspace, tab, BSP split, and popup pane management, mouse-first TUI controls, Kitty graphics pass-through, and JSON CLI/socket automation.\n- **Agent state detection and hooks**: decoupled bottom-buffer screen detection and lifecycle integration hooks for coding agents (`working`, `blocked`, `idle`), sub-agent blocker tracking, and instant blocked-pane jump navigation.\n- **Bloodhound Red brand and theme system**: visceral Bloodhound Red (`bloodhound` / `bloodhound-light`) default themes across the TUI, native desktop app, icons, macOS DMG installer, Windows resources, and Unix installer, plus the 1080p60 Cinetic Studio launch film (`assets/orbix-launch.mp4`).\n- **Native GPUI desktop app (`orbix-app`) & remote mesh (`orbix-core`)**: scriptable QuickJS mod runtime, multi-machine SSH/relay terminal sessions, worktree management, file and git diff panels, and first-class `.blood` / `blood` / `bgrep` program recognition.\n- **Blood (`anomalyco/blood`) verification & native plugin (`orbix.blood`)**: formal exhaustive BFS state-machine verification and shrinking property tests in `blood/orbix-verify/`, plus the native zero-GC `plugins/orbix-blood/` workflow plugin (`triage`, `focus-blocked`, `scan-logs`, `pulse`, and `worktree.created` event journaling).",
   "assets": {
-    "linux-x86_64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-x86_64"
+    "linux-x86_64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-x86_64",
+    "linux-aarch64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-aarch64"
   },
   "sha256": {
-    "linux-x86_64": "d17c8a63f7e9f6792be0c944922aabae0bf266b31c55bd03da7c970a39d9cfbc"
+    "linux-x86_64": "d17c8a63f7e9f6792be0c944922aabae0bf266b31c55bd03da7c970a39d9cfbc",
+    "linux-aarch64": "22480ccfc684591058c315db0ebfdc80395232d9f45841e54142563e52d3b83d"
   },
   "releases": {
     "1.0.0": {
@@ -15,10 +17,12 @@
       "protocol": 22,
       "endpoint_generation": 1,
       "assets": {
-        "linux-x86_64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-x86_64"
+        "linux-x86_64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-x86_64",
+        "linux-aarch64": "https://github.com/anubhavg-icpl/orbix/releases/download/v1.0.0/orbix-linux-aarch64"
       },
       "sha256": {
-        "linux-x86_64": "d17c8a63f7e9f6792be0c944922aabae0bf266b31c55bd03da7c970a39d9cfbc"
+        "linux-x86_64": "d17c8a63f7e9f6792be0c944922aabae0bf266b31c55bd03da7c970a39d9cfbc",
+        "linux-aarch64": "22480ccfc684591058c315db0ebfdc80395232d9f45841e54142563e52d3b83d"
       }
     }
   }
