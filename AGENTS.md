@@ -1,7 +1,7 @@
 # Orbix app
 
 The Orbix 2 desktop app (`orbix-app`): a native GPUI client of
-[orbix-core](https://github.com/herdrdev/orbix-core).
+[orbix-core](../orbix-core/).
 
 If AGENTS.local.md exists, read it too: the maintainer's local rules.
 

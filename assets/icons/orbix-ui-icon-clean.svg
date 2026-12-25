@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024" role="img" aria-labelledby="title desc">
   <title id="title">Orbix UI</title>
   <desc id="desc">Orbix's original ram and terminal prompt on a simple ivory tile.</desc>
-  <metadata>Ram path adapted from https://github.com/herdrdev/herdr/blob/HEAD/assets/logo.svg. Upstream project license: Apache-2.0. Preserve upstream attribution and applicable notices when distributing.</metadata>
+  <metadata>Ram path adapted from ../assets/logo.svg, the main project's logo (Apache-2.0). Preserve its attribution and applicable notices when distributing.</metadata>
   <defs>
     <clipPath id="tile-clip">
       <rect x="64" y="64" width="896" height="896" rx="192" />
