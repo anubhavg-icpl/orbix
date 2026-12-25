@@ -252,7 +252,7 @@ Choose a built-in theme:
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 ```
 
 Search `theme.name` in the [Config reference](/docs/config-reference/) for every built-in theme. Use `terminal` when you want Orbix UI colors to follow your host terminal's ANSI palette.
@@ -263,10 +263,10 @@ To let Orbix switch its own UI theme when the host terminal reports a light/dark
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 auto_switch = true
-light_name = "catppuccin-latte"
-dark_name = "catppuccin"
+light_name = "bloodhound-light"
+dark_name = "bloodhound"
 ```
 
 `auto_switch` defaults to `false`, so existing theme configs keep manual behavior. If `light_name` or `dark_name` is omitted, Orbix uses the matching built-in sibling for the configured `name` when one exists, such as `tokyo-night`/`tokyo-night-day` or `gruvbox`/`gruvbox-light`. Manual theme selection in Settings disables `auto_switch`.
@@ -275,15 +275,15 @@ You can override individual colors:
 
 ```toml
 [theme.custom]
-sidebar_bg = "#181825"
-active_row_bg = "#1e1e2e"
-selection_bg = "#313244"
+sidebar_bg = "#100407"
+active_row_bg = "#2a080e"
+selection_bg = "#4c0c17"
 panel_bg = "reset"
-accent = "#a6e3a1"
-green = "#a6e3a1"
-blue = "#89b4fa"
-red = "#f38ba8"
-yellow = "#f9e2af"
+accent = "#d90429"
+green = "#b8142c"
+blue = "#e51937"
+red = "#ff142a"
+yellow = "#ff3b30"
 ```
 
 `sidebar_bg` optionally gives the desktop sidebar its own background. When omitted, the sidebar keeps the host terminal background. `active_row_bg` changes the active Space and focused Agent row background without affecting separators or scrollbar tracks. `selection_bg` changes the Navigate-mode cursor row background in the sidebar.
@@ -294,15 +294,15 @@ When `auto_switch` is enabled, optional light and dark subtables layer on top of
 
 ```toml
 [theme.custom]
-accent = "#89b4fa"
+accent = "#d90429"
 
 [theme.custom.light]
-panel_bg = "#eff1f5"
-text = "#4c4f69"
+panel_bg = "#faf0f1"
+text = "#360810"
 
 [theme.custom.dark]
-panel_bg = "#1e1e2e"
-text = "#cdd6f4"
+panel_bg = "#100407"
+text = "#fae2e6"
 ```
 
 The active palette is applied in this order: built-in theme, `[theme.custom]`, then `[theme.custom.light]` or `[theme.custom.dark]`. Omitting the mode subtables preserves the existing shared override behavior.

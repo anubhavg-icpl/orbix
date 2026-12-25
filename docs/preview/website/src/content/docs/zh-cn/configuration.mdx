@@ -248,7 +248,7 @@ description = "apply layout"
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 ```
 
 在[配置参考](/docs/config-reference/)中搜索 `theme.name` 可查看所有内置主题。如果想让 Orbix UI 颜色跟随宿主终端的 ANSI 调色板，请使用 `terminal`。
@@ -259,10 +259,10 @@ name = "catppuccin"
 
 ```toml
 [theme]
-name = "catppuccin"
+name = "bloodhound"
 auto_switch = true
-light_name = "catppuccin-latte"
-dark_name = "catppuccin"
+light_name = "bloodhound-light"
+dark_name = "bloodhound"
 ```
 
 `auto_switch` 默认为 `false`，因此现有主题配置会保持手动行为。如果省略 `light_name` 或 `dark_name`，且配置的 `name` 存在对应的内置姊妹主题，Orbix 会使用该主题，例如 `tokyo-night`/`tokyo-night-day` 或 `gruvbox`/`gruvbox-light`。在设置中手动选择主题会禁用 `auto_switch`。
@@ -271,15 +271,15 @@ dark_name = "catppuccin"
 
 ```toml
 [theme.custom]
-sidebar_bg = "#181825"
-active_row_bg = "#1e1e2e"
-selection_bg = "#313244"
+sidebar_bg = "#100407"
+active_row_bg = "#2a080e"
+selection_bg = "#4c0c17"
 panel_bg = "reset"
-accent = "#a6e3a1"
-green = "#a6e3a1"
-blue = "#89b4fa"
-red = "#f38ba8"
-yellow = "#f9e2af"
+accent = "#d90429"
+green = "#b8142c"
+blue = "#e51937"
+red = "#ff142a"
+yellow = "#ff3b30"
 ```
 
 `sidebar_bg` 可单独设置桌面侧边栏的背景色。省略时，侧边栏继续使用宿主终端背景。`active_row_bg` 可更改当前 Space 和已聚焦 Agent 行的背景色，而不会影响分隔线或滚动条轨道。`selection_bg` 可更改侧边栏中 Navigate 模式光标行的背景色。
@@ -290,15 +290,15 @@ yellow = "#f9e2af"
 
 ```toml
 [theme.custom]
-accent = "#89b4fa"
+accent = "#d90429"
 
 [theme.custom.light]
-panel_bg = "#eff1f5"
-text = "#4c4f69"
+panel_bg = "#faf0f1"
+text = "#360810"
 
 [theme.custom.dark]
-panel_bg = "#1e1e2e"
-text = "#cdd6f4"
+panel_bg = "#100407"
+text = "#fae2e6"
 ```
 
 有效调色板按以下顺序应用：内置主题、`[theme.custom]`，然后是 `[theme.custom.light]` 或 `[theme.custom.dark]`。省略模式子表时，会保留现有的共享覆盖行为。
