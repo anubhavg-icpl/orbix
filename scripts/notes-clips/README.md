@@ -23,9 +23,8 @@ modifiers and smooth pointer movement. Coordinates are relative to the
 1280×820 app window. Inspect the generated clip before uploading.
 
 Output: `/var/tmp/orbix-notes-media/<version>/<scene>.webp`.
-Override the base with `ORBIX_NOTES_MEDIA_DIR`. Launch the app with that
-same variable to preview CHANGELOG images pointing at the final URLs:
-`https://media.orbix.dev/<version>/<scene>.webp`. No CHANGELOG rewrite needed.
+Override the base with `ORBIX_NOTES_MEDIA_DIR`. Host the clips wherever a
+CHANGELOG entry links them; the app downloads and caches the images.
 
 `just notes-upload <version>` uploads the version's WebP files to
 `orbix-media`, using Bun's S3Client and credentials in

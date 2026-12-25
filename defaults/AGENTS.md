@@ -1022,11 +1022,6 @@ What's about the user, never a look:
   Notes expose `items` with `headline`, `detail`, `fixed`, and cached `media`
   objects (`path`, pixel `width`, pixel `height`). Highlights use matching cards:
   edge-to-edge media at its original aspect ratio, then headline and detail.
-  For local release-media previews only, launch with
-  `ORBIX_NOTES_MEDIA_DIR=/var/tmp/orbix-notes-media`: URLs under
-  `https://media.orbix.dev/<version>/<scene>.webp` use that directory's
-  `<version>/<scene>.webp` instead of downloading. Without the variable,
-  media uses the normal HTTPS cache.
   Mods use `updates().notes` and `presentUpdateNotes([version])` only
   for spotlight entries actually shown expanded, not collapsed headlines.
   macOS releases require Apple Silicon; Intel Macs must build from source.
