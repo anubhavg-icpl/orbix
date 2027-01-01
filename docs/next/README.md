@@ -60,6 +60,7 @@ watch the Bloodhound Red film suite (1080p stereo-scored masters with editable s
 - **desktop, mesh & blood showcase (1080p60, Cinetic Studio v3)**: [`assets/orbix-blood-showcase.mp4`](assets/orbix-blood-showcase.mp4) — source in [`assets/showcase-film/`](assets/showcase-film/CREDITS.md)
 - **launch film (1080p60, Cinetic Studio v3)**: [`assets/orbix-launch.mp4`](assets/orbix-launch.mp4) — source in [`assets/launch-film/`](assets/launch-film/CREDITS.md)
 - **json motion video (1080p30, Nakkash v1.1.0)**: [`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) — editable JSON scene in [`assets/motion-film/`](assets/motion-film/README.md)
+- **the stuck one (1080p60, silent, Nakkash v1.3.0)**: [`assets/orbix-stuck.mp4`](assets/orbix-stuck.mp4) — TypeScript, JSON scene, and images in [`assets/stuck-film/`](assets/stuck-film/README.md)
 
 ## install
 

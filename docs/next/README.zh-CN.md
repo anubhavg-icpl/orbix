@@ -59,6 +59,7 @@
 - **桌面端、网格与 Blood 演示（1080p60，Cinetic Studio v3）**：[`assets/orbix-blood-showcase.mp4`](assets/orbix-blood-showcase.mp4) — 源码位于 [`assets/showcase-film/`](assets/showcase-film/CREDITS.md)
 - **发布影片（1080p60，Cinetic Studio v3）**：[`assets/orbix-launch.mp4`](assets/orbix-launch.mp4) — 源码位于 [`assets/launch-film/`](assets/launch-film/CREDITS.md)
 - **JSON 动态影片（1080p30，Nakkash v1.1.0）**：[`assets/orbix-motion.mp4`](assets/orbix-motion.mp4) — 可编辑 JSON 场景位于 [`assets/motion-film/`](assets/motion-film/README.md)
+- **卡住的那一个（1080p60，无声，Nakkash v1.3.0）**：[`assets/orbix-stuck.mp4`](assets/orbix-stuck.mp4) — TypeScript 脚本、JSON 场景和图片位于 [`assets/stuck-film/`](assets/stuck-film/README.md)
 
 ## 安装
 
